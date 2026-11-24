@@ -141,7 +141,9 @@ def spearman(a, b):
 
 def main() -> int:
     stage = sys.argv[1] if len(sys.argv) > 1 else "sp"
-    res_dir = B701 / "preflight_12" / f"results_{stage}"
+    cohort = sys.argv[2] if len(sys.argv) > 2 else "preflight"
+    sub = "preflight_12" if cohort == "preflight" else "production_239"
+    res_dir = B701 / sub / f"results_{stage}"
     jobs = res_dir / "jobs"
     if not jobs.is_dir():
         print(f"FATAL: no results at {jobs}", file=sys.stderr)
@@ -173,7 +175,7 @@ def main() -> int:
         })
 
     ok = [r for r in rows if r["status"] == "OK"]
-    path = B701 / "preflight_12" / f"parsed_{stage}.csv"
+    path = B701 / sub / f"parsed_{stage}.csv"
     if rows:
         with path.open("w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
@@ -254,7 +256,7 @@ def main() -> int:
     }
     # one report PER STAGE: a single filename let the opt pass overwrite the sp
     # result, which would quietly erase the fixed-geometry comparison
-    (B701 / "preflight_12" / f"preflight_report_{stage}.json").write_text(
+    (B701 / sub / f"preflight_report_{stage}.json").write_text(
         json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(f"[B701-02] {stage}: {len(ok)}/{len(rows)} terminated normally")
