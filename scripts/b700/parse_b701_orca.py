@@ -252,7 +252,9 @@ def main() -> int:
         },
         "records": rows,
     }
-    (B701 / "preflight_12" / "preflight_report.json").write_text(
+    # one report PER STAGE: a single filename let the opt pass overwrite the sp
+    # result, which would quietly erase the fixed-geometry comparison
+    (B701 / "preflight_12" / f"preflight_report_{stage}.json").write_text(
         json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(f"[B701-02] {stage}: {len(ok)}/{len(rows)} terminated normally")
