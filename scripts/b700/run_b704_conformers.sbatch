@@ -1,22 +1,25 @@
 #!/bin/bash
-#SBATCH --partition=hpib
+#-------------------------------------------------------------------------------
+# ORCA r2SCAN-3c single-point for one B704 conformer on WHU hpxg.
+# ORCA invokes mpirun itself, so Slurm must give it N TASK slots, not 1 task with
+# N cpus: the latter fails at startup with "not enough slots".
+# Usage: sbatch --array=1-<N> run_b704_conformers.sbatch <joblist>
+#-------------------------------------------------------------------------------
+#SBATCH --partition=hpxg
 #SBATCH --job-name=b704_conformer
 #SBATCH --output=output_%A_%a.out
 #SBATCH --error=output_%A_%a.err
 #SBATCH --time=02:00:00
 #SBATCH --nodes=1
-#SBATCH --ntasks=1
+#SBATCH --ntasks=4
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
-
-# B704: r2SCAN-3c single-point for one conformer
-# Usage: sbatch --array=1-<N> run_b704_batch.sh <joblist>
 
 set -u
 JOBS_DIR="$(pwd)/jobs"
 JOBLIST="${1:-joblist.txt}"
 
-LINE=$(sed -n "${SLURM_ARRAY_TASK_ID}p" "$JOBLIST")
+LINE=$(sed -n "${SLURM_ARRAY_TASK_ID}p" "$JOBLIST" | tr -d '\r\n')
 if [ -z "$LINE" ]; then
     echo "No job at index ${SLURM_ARRAY_TASK_ID}"
     exit 0
@@ -31,14 +34,12 @@ if [ ! -f "$INP" ]; then
     exit 1
 fi
 
-module purge
+# ORCA shells out to mpirun itself, so the MPI runtime must be on PATH.
 module load openmpi/5.0
-
-export ORCA_BIN="/home/pengqihang/project/soft/orca/orca"
-export PATH="/home/pengqihang/project/soft/orca:\$PATH"
+source "$HOME/project/soft/orca/env.sh"
 
 cd "$TARGET"
-"$ORCA_BIN" "$INP" > job.out 2>&1
+$ORCA_DIR/orca job.inp > job.out 2>&1
 RC=$?
 echo "orca_exit=$RC"
 

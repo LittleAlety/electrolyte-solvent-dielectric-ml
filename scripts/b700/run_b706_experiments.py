@@ -36,7 +36,16 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 OUT = REPO_ROOT / "outputs" / "b700"
 GEN = "run_b706_experiments/1.0.0"
 
-DESCRIPTORS = OUT / "orca_r2scan3c_descriptors.csv"
+import argparse
+_ap = argparse.ArgumentParser(description="B706 experiments on a v7.0 descriptor table")
+_ap.add_argument("--descriptors", default="orca_r2scan3c_descriptors.csv",
+                 help="descriptor CSV in outputs/b700")
+_ap.add_argument("--tag", default="sp",
+                 help="output tag, e.g. sp or opt")
+_ARGS, _ = _ap.parse_known_args()
+
+DESCRIPTORS = OUT / _ARGS.descriptors
+TAG = _ARGS.tag
 B100_DIR = REPO_ROOT / "outputs" / "b100"
 
 # X0 structure columns (same as v6.0)
@@ -140,10 +149,25 @@ def predict(Z, w):
     return [sum(Z[i][j] * w[j] for j in range(len(w))) for i in range(len(Z))]
 
 
-def design(X, with_intercept=True):
-    if with_intercept:
-        return [[1.0] + list(row) for row in X]
-    return [list(row) for row in X]
+def fit_predict(Xtr, ytr, Xte, lam):
+    """Ridge WITH an intercept, standardised on the TRAINING fold only.
+
+    This matches scripts/b100/run_b100_experiments.py::fit_predict exactly. The
+    earlier v0 of this script fitted raw (unstandardised) features with an explicit
+    intercept column, which makes the ridge penalty scale-dependent: a feature on
+    the 1e-54 scale (mu_sq_over_Vm) is shrunk to nothing while a feature on the 1e2
+    scale is barely penalised. That silently neutered the mu^2/Vm arm.
+    """
+    if not Xtr or not Xte:
+        return []
+    Ztr, means, sds = standardise(Xtr)
+    b = ridge_fit(Ztr, ytr, lam)
+    ybar = sum(ytr) / len(ytr)
+    out = []
+    for row in Xte:
+        z = [(row[j] - means[j]) / sds[j] for j in range(len(means))]
+        out.append(ybar + sum(z[j] * b[j] for j in range(len(b))))
+    return out
 
 
 def kfold(n, k, seed):
@@ -157,8 +181,10 @@ def kfold(n, k, seed):
 
 
 def choose_lam(X, y, k=5, seed=SEED):
+    """Nested lambda selection: k-fold CV inside the training data only."""
     n = len(X)
-    Z = design(X)
+    if n < k * 3:
+        return 1.0
     folds = kfold(n, k, seed)
     best, bl = float("inf"), LAMBDA_GRID[0]
     for lam in LAMBDA_GRID:
@@ -168,9 +194,9 @@ def choose_lam(X, y, k=5, seed=SEED):
             tr = [i for j in range(k) if j != fi for i in folds[j]]
             if not te or len(tr) < 5:
                 continue
-            w = ridge_fit([Z[i] for i in tr], [y[i] for i in tr], lam)
-            for i in te:
-                errs.append(abs(predict([Z[i]], w)[0] - y[i]))
+            p = fit_predict([X[i] for i in tr], [y[i] for i in tr],
+                            [X[i] for i in te], lam)
+            errs.extend(abs(p[t] - y[te[t]]) for t in range(len(te)))
         if errs:
             mm = sum(errs) / len(errs)
             if mm < best:
@@ -179,13 +205,13 @@ def choose_lam(X, y, k=5, seed=SEED):
 
 
 def loo(X, y, lam):
+    """Leave-one-out at a fixed lambda, standardising inside each training fold."""
     n = len(X)
-    Z = design(X)
     out = []
     for h in range(n):
         tr = [i for i in range(n) if i != h]
-        w = ridge_fit([Z[i] for i in tr], [y[i] for i in tr], lam)
-        out.append(predict([Z[h]], w)[0])
+        out.append(fit_predict([X[i] for i in tr], [y[i] for i in tr],
+                               [X[h]], lam)[0])
     return out
 
 
@@ -448,10 +474,9 @@ def main() -> int:
         X = X2
         if any(v is None for row in X for v in row):
             continue
-        Z = design(X)
-        lam = choose_lam(X, eps, k=3)
-        w = ridge_fit([Z[i] for i in tr_idx], [eps[i] for i in tr_idx], lam)
-        p_test = [predict([Z[i]], w)[0] for i in idxs]
+        lam = choose_lam([X[i] for i in tr_idx], [eps[i] for i in tr_idx], k=3)
+        p_test = fit_predict([X[i] for i in tr_idx], [eps[i] for i in tr_idx],
+                             [X[i] for i in idxs], lam)
         y_test = [eps[i] for i in idxs]
         e_test = [abs(p_test[j] - y_test[j]) for j in range(len(y_test))]
         # constant baseline for family
@@ -510,7 +535,7 @@ def main() -> int:
                 "n": n,
             })
         # Save predictions for this arm
-        pred_fname = OUT / f"B706_pred_{label.replace('+', '_')}.csv"
+        pred_fname = OUT / f"B706_pred_{TAG}_{label.replace('+', '_')}.csv"
         with pred_fname.open("w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["inchikey", "name", "epsilon", "prediction", "rank_by_prediction"])
@@ -542,8 +567,9 @@ def main() -> int:
         "E2": e2,
         "E4": e4,
         "E6": e6,
+        "descriptor_layer": TAG,
     }
-    out_json = OUT / "B706_experiments_report.json"
+    out_json = OUT / f"B706_experiments_report_{TAG}.json"
     out_json.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # CSV summary
@@ -562,7 +588,7 @@ def main() -> int:
                              "oracle_mean": arm["oracle_mean"],
                              "model_top_mean": arm["model_top_mean"],
                              "regret": arm["regret"]})
-    out_csv = OUT / "B706_experiments_summary.csv"
+    out_csv = OUT / f"B706_experiments_summary_{TAG}.csv"
     if summary_rows:
         # Use union of keys, pad missing with ""
         all_keys = []

@@ -26,7 +26,7 @@ B100 = REPO_ROOT / "outputs" / "b100" / "deliverables"
 DATA_CONF = REPO_ROOT / "data" / "interim" / "xtb_conformers_b100"
 GEN = "build_b704_conformers/1.0.0"
 
-ORCA_TEMPLATE = """! r2SCAN-3c TightSCF
+ORCA_TEMPLATE = """! r2SCAN-3c
 
 %pal
   nprocs 4
@@ -140,7 +140,7 @@ def main() -> None:
             job_dir = out_jobs / ik / conf.name
             job_dir.mkdir(parents=True, exist_ok=True)
             (job_dir / "job.inp").write_text(ORCA_TEMPLATE, encoding="utf-8")
-            (job_dir / "geom.xyz").write_text("\n".join([str(n_atoms)] + geom_lines) + "\n", encoding="utf-8")
+            (job_dir / "geom.xyz").write_text("\n".join([str(n_atoms)] + lines[1:2] + geom_lines) + "\n", encoding="utf-8")
             n_ok += 1
             records.append({
                 "inchikey": ik,
