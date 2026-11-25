@@ -215,6 +215,26 @@ def loo(X, y, lam):
     return out
 
 
+def nested_loo(X, y):
+    """Fully nested leave-one-out: per-fold lambda chosen by inner CV.
+
+    This is the v6.0 E1/E6 protocol (scripts/b100/run_b100_experiments.py:
+    nested_loo). It matters: at a single shared lambda the LOO predictions are
+    over-smoothed and the top-k ranking is destroyed (measured on v6.0 data:
+    regret 30.1 at shared lambda vs 2.94 nested). The plan requires keeping the
+    original evaluation rule, so this is the primary estimator here.
+    """
+    n = len(X)
+    pred, lams = [], []
+    for h in range(n):
+        tr = [i for i in range(n) if i != h]
+        lam = choose_lam([X[i] for i in tr], [y[i] for i in tr])
+        lams.append(lam)
+        pred.append(fit_predict([X[i] for i in tr], [y[i] for i in tr],
+                                [X[h]], lam)[0])
+    return pred, lams
+
+
 def metrics(y, p):
     n = len(y)
     e = [p[i] - y[i] for i in range(n)]
@@ -320,8 +340,8 @@ def main() -> int:
         if any(v is None for row in X for v in row):
             print(f"  [E1] {label}: incomplete columns, skipping")
             continue
-        lam = choose_lam(X, eps)
-        p = loo(X, eps, lam)
+        p, lams = nested_loo(X, eps)
+        lam = statistics.median(lams)
         e1_preds[label] = p
         m = metrics(eps, p)
         # Top-k
@@ -380,8 +400,8 @@ def main() -> int:
     cols_v7 = X0_COLS + ["dipole_D_v7"]
     X_v7 = build_X(cols_v7)
     if not any(v is None for row in X_v7 for v in row):
-        lam = choose_lam(X_v7, eps)
-        p = loo(X_v7, eps, lam)
+        p, lams = nested_loo(X_v7, eps)
+        lam = statistics.median(lams)
         m = metrics(eps, p)
         order = sorted(range(n), key=lambda i: -p[i])
         oracle = statistics.mean(sorted(eps, reverse=True)[:TOPK])
@@ -403,8 +423,8 @@ def main() -> int:
     cols_xtb = X0_COLS + ["dipole_D"]
     X_xtb = build_X(cols_xtb)
     if not any(v is None for row in X_xtb for v in row):
-        lam2 = choose_lam(X_xtb, eps)
-        p2 = loo(X_xtb, eps, lam2)
+        p2, lams2 = nested_loo(X_xtb, eps)
+        lam2 = statistics.median(lams2)
         m2 = metrics(eps, p2)
         order2 = sorted(range(n), key=lambda i: -p2[i])
         oracle2 = statistics.mean(sorted(eps, reverse=True)[:TOPK])
@@ -519,8 +539,8 @@ def main() -> int:
         X = X2
         if any(v is None for row in X for v in row):
             continue
-        lam = choose_lam(X, eps)
-        p = loo(X, eps, lam)
+        p, lams = nested_loo(X, eps)
+        lam = statistics.median(lams)
         # rankings for Top-k
         order = sorted(range(n), key=lambda i: -p[i])
         for k in [TOPK] + TOPK_SENS:
@@ -542,7 +562,8 @@ def main() -> int:
             for rank, i in enumerate(order, 1):
                 w.writerow([usable[i]["inchikey"], usable[i]["name"],
                             eps[i], round(p[i], 4), rank])
-        print(f"  [E6] {label:30s} Top-{TOPK} regret={e6_arms[-1]['regret']:8.4f}")
+        primary = next(a for a in e6_arms if a["arm"] == label and a["k"] == TOPK)
+        print(f"  [E6] {label:30s} Top-{TOPK} regret={primary['regret']:8.4f}")
     e6 = {"arms": e6_arms, "n": n}
 
     # ---------------- Output ----------------

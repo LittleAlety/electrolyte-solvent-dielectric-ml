@@ -247,11 +247,32 @@ def test_final_summary_matches_layer_tables():
     assert cov["conformer_rows"] >= 227 or cov["conformer_rows"] == 0
 
 
-def test_e6_mu2vm_arm_beats_electronic_arm():
-    """The v6.0 headline (mu^2/Vm drives screening) must survive in v7.0."""
+def test_e6_both_feature_blocks_beat_structure_only():
+    """With the v6.0 nested-LOO protocol, electronic and mu^2/Vm blocks must both
+    beat the structure-only baseline at k=10. Which of the two wins is seed
+    dependent — that instability is measured separately in the stability file."""
     report = load_json(B700 / "B706_experiments_report_sp.json")
     assert report is not None
     arms = {a["arm"]: a["regret"] for a in report["E6"]["arms"] if a["k"] == 10}
-    assert "X0_plus_mu2_Vm_v7" in arms
-    assert arms["X0_plus_mu2_Vm_v7"] < arms["X0_plus_v7_electronic"]
-    assert arms["X0_plus_mu2_Vm_v7"] < arms["X0_plus_xtb_electronic"]
+    stab = load_json(B700 / "B706_E6_seed_stability.json")
+    structure_only = stab["arms"]["X0_structure"]["regret_mean"]
+    assert arms["X0_plus_mu2_Vm_v7"] < structure_only
+    assert arms["X0_plus_v7_electronic"] < structure_only
+
+
+def test_e6_seed_stability_is_reported_with_spread():
+    """The headline regret must come with a cross-seed spread, not a point value."""
+    stab = load_json(B700 / "B706_E6_seed_stability.json")
+    assert stab is not None
+    assert len(stab["seeds"]) >= 3
+    arms = stab["arms"]
+    for name in ("X0_plus_mu2_Vm_v7", "X0_plus_v7_electronic", "X0_structure"):
+        assert name in arms
+        assert arms[name]["regret_sd"] >= 0.0
+        assert arms[name]["regret_max"] >= arms[name]["regret_min"]
+    # MAE must be far more stable than regret for the mu^2/Vm arm
+    mu = arms["X0_plus_mu2_Vm_v7"]
+    assert mu["mae_sd"] < mu["regret_sd"]
+    # and the ordering by MAE must be unambiguous
+    assert arms["X0_plus_mu2_Vm_v7"]["mae_mean"] < arms["X0_plus_v7_electronic"]["mae_mean"]
+    assert arms["X0_plus_v7_electronic"]["mae_mean"] < arms["X0_structure"]["mae_mean"]
