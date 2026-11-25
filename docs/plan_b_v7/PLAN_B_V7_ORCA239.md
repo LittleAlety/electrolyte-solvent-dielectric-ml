@@ -134,7 +134,12 @@ total effect    = L2 - xTB
 ## 8. 尚未关闭的问题
 
 1. **来源独立性**：239 分子仍以单一编校来源为主，独立印证分子少；所有"239"只表示计算覆盖。
-2. **LOFO 失效区**：7/11 家族差于族内常数基线（ester、halocarbon、aromatic、ether、nitro、carboxylic_acid、other_neutral_liquid）。
+2. **LOFO 失效区已分解**：7/11 家族差于族内常数基线，但机制不同——
+   - 水平标定：halocarbon（bias 占 MAE 93.8%，去偏后 1.69 < 基线 1.95）、other_neutral_liquid（88%）；
+   - 单点外推：nitrile（HCN ε=114.9 一个点占 MAE 65%，去掉后 19.77 → 6.99）、ester（Triolein 900 Da，预测 −56.3）；
+   - 真实排序失效：仅 ether（ρ = −0.135，"醚"标签下氯代醚与脂肪醚化学异质）、nitro（ρ = 0.28）。
+   6/11 家族族内 ρ ≥ 0.69，说明描述符携带的排序信息在多数家族内可迁移。
+   证据见 `outputs/b700/B706_E4_family_diagnostics.json`。
 3. **构象信息无预测增量**：227 构象已完成，Boltzmann 平均改变 22.8% 偶极数值但不改善与 ε 的相关。
 4. **xTB on DFT 几何**（2×2 完整矩阵缺的一格）：可补，但 §4.2 已显示几何效应极小，优先级低。
 5. **液体相构象分布**：当前用气相电子能量权重，不是液体中的真实分布，也不是 Gibbs 自由能。

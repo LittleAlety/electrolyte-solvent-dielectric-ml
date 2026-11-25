@@ -276,3 +276,38 @@ def test_e6_seed_stability_is_reported_with_spread():
     # and the ordering by MAE must be unambiguous
     assert arms["X0_plus_mu2_Vm_v7"]["mae_mean"] < arms["X0_plus_v7_electronic"]["mae_mean"]
     assert arms["X0_plus_v7_electronic"]["mae_mean"] < arms["X0_structure"]["mae_mean"]
+
+
+# ------------------------------------------------- E4 failure-mode diagnostics
+def test_e4_diagnostics_decompose_failure_modes():
+    """The LOFO failure must be reported as level/outlier/ranking, not one number."""
+    d = load_json(B700 / "B706_E4_family_diagnostics.json")
+    assert d is not None
+    fams = {f["family"]: f for f in d["families"]}
+    assert len(fams) >= 10
+
+    # halocarbon is a LEVEL error: bias must dominate its MAE
+    hc = fams["halocarbon"]
+    assert hc["bias_share_of_mae"] > 0.8
+    assert hc["lofo_mae_demeaned"] < hc["lofo_mae"]
+
+    # nitrile is an OUTLIER problem: dropping the worst molecule must help a lot
+    ni = fams["nitrile"]
+    assert ni["mae_excluding_worst1"] < 0.5 * ni["lofo_mae"]
+
+    # ether is the genuine RANKING failure
+    assert fams["ether"]["spearman_within"] < 0.2
+
+    # most families still transfer their ordering
+    good = [f for f in d["families"]
+            if f["spearman_within"] is not None and f["spearman_within"] >= 0.69]
+    assert len(good) >= 6
+
+
+def test_e4_diagnostics_predictions_cover_lofo_eligible_molecules():
+    """LOFO needs >=3 members per family, so the 4 molecules sitting in the
+    singleton/doubleton families (amide, carbonate, phosphate) are excluded.
+    239 - 4 = 235."""
+    rows = load_csv(B700 / "B706_E4_lofo_predictions.csv")
+    assert len(rows) == 235
+    assert len({r["inchikey"] for r in rows}) == 235

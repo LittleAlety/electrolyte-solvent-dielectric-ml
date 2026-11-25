@@ -66,6 +66,7 @@ def main() -> None:
     conf_csv = OUT / "B704_conformers" / "parsed_conformers.csv"
     conf = load_csv(conf_csv) if conf_csv.exists() else []
     e6_stab = load_json(OUT / "B706_E6_seed_stability.json")
+    e4_diag = load_json(OUT / "B706_E4_family_diagnostics.json")
 
     summary = {
         "schema": "b700.final_summary/v1",
@@ -105,6 +106,7 @@ def main() -> None:
         },
         "B706_E3_conformer": e3,
         "B706_E6_seed_stability": (e6_stab or {}).get("arms"),
+        "B706_E4_family_diagnostics": (e4_diag or {}).get("families"),
         "input_hashes": {
             "parsed_sp": sha(B701 / "parsed_sp.csv"),
             "parsed_opt": sha(B701 / "parsed_opt.csv"),
