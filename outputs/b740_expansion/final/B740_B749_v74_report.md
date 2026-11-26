@@ -2,7 +2,7 @@
 
 **版本**：v7.4
 **基线**：v7.3 / commit `e819038`（122 条测试通过，工作区干净）
-**本轮测试**：44 条新增契约测试 + 122 条继承 = **166 条全部通过**（`tests/test_b700_orca`、`test_b710_evidence`、`test_b720_external`、`test_b730_mechanism`、`test_b740_expansion`，2.0 s）
+**本轮测试**：45 条新增契约测试 + 121 条继承 = **166 条全部通过**（`tests/test_b700_orca`、`test_b710_evidence`、`test_b720_external`、`test_b730_mechanism`、`test_b740_expansion`，2.0 s）
 **产出**：`outputs/b740_expansion/`（11 个子目录）+ `data/external_raw/pubchem_b740/`（144 个结构缓存）
 
 > 说明：`pytest tests/` 全树包含依赖网络的探针（ILThermo/WebBook 抓取等），本轮未纳入门禁；门禁范围与 v7.3 相同，即五个轮次目录。
@@ -487,4 +487,4 @@ python -m pytest tests/test_b700_orca tests/test_b710_evidence \
 
 依赖顺序：`scan` → `build_molecule_candidates` → `resolve_new_structures` →（`compute_conformer_entropy` / `compute_molar_refraction` / `analyze_mixture_dielectric`）→（`run_feature_ablation` / `run_new_molecule_transfer`）。`compute_polarizability_tensor` 依赖 b700 的 ORCA 结果，独立于本链。
 
-**全部 44 条契约测试覆盖**：静态/频率分离、混合物排除、语料"SUBSET"声明、队列准入规则、CORE239 身份不变、极化率张量四条恒等式、构象统计四条恒等式（含 `is_gibbs:false`）、V_m 物理范围与依赖列空值纪律、R_m/α_LL/Δf 定义式、Kirkwood 复算、V_m 来源分离、g_app 拒绝而非爆炸、MD `BLOCKED` 与禁止用法、多尺度选择偏差守卫、迁移的统计口径、结构身份校验、混合规则算术、以及 v6.0/v7.0/v7.2/v7.3 与外部原始数据的哈希不变。
+**全部 45 条契约测试覆盖**：静态/频率分离、混合物排除、语料"SUBSET"声明、队列准入规则、CORE239 身份不变、极化率张量四条恒等式、构象统计四条恒等式（含 `is_gibbs:false`）、V_m 物理范围与依赖列空值纪律、R_m/α_LL/Δf 定义式、Kirkwood 复算、V_m 来源分离、g_app 拒绝而非爆炸、MD `BLOCKED` 与禁止用法、多尺度选择偏差守卫、迁移的统计口径、结构身份校验、混合规则算术、以及 v6.0/v7.0/v7.2/v7.3 与外部原始数据的哈希不变。
