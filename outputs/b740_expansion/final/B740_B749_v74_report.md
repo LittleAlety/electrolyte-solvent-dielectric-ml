@@ -2,7 +2,7 @@
 
 **版本**：v7.4
 **基线**：v7.3 / commit `e819038`（122 条测试通过，工作区干净）
-**本轮测试**：45 条新增契约测试 + 121 条继承 = **166 条全部通过**（`tests/test_b700_orca`、`test_b710_evidence`、`test_b720_external`、`test_b730_mechanism`、`test_b740_expansion`，2.0 s）
+**本轮测试**：45 条新增契约测试 + 122 条继承 = **167 条全部通过**（`tests/test_b700_orca`、`test_b710_evidence`、`test_b720_external`、`test_b730_mechanism`、`test_b740_expansion`，2.0 s）
 **产出**：`outputs/b740_expansion/`（11 个子目录）+ `data/external_raw/pubchem_b740/`（144 个结构缓存）
 
 > 说明：`pytest tests/` 全树包含依赖网络的探针（ILThermo/WebBook 抓取等），本轮未纳入门禁；门禁范围与 v7.3 相同，即五个轮次目录。
@@ -482,7 +482,7 @@ python -m pytest tests/test_b740_expansion -q          # 44 passed
 # 轮次门禁（与 v7.3 同范围）
 python -m pytest tests/test_b700_orca tests/test_b710_evidence \
                  tests/test_b720_external tests/test_b730_mechanism \
-                 tests/test_b740_expansion -q          # 166 passed in 2.0s
+                 tests/test_b740_expansion -q          # 167 passed in 2.1s
 ```
 
 依赖顺序：`scan` → `build_molecule_candidates` → `resolve_new_structures` →（`compute_conformer_entropy` / `compute_molar_refraction` / `analyze_mixture_dielectric`）→（`run_feature_ablation` / `run_new_molecule_transfer`）。`compute_polarizability_tensor` 依赖 b700 的 ORCA 结果，独立于本链。
