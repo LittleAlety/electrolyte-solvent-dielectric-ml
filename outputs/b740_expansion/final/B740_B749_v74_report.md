@@ -3,7 +3,7 @@
 **版本**：v7.4
 **基线**：v7.3 / commit `e819038`（122 条测试通过，工作区干净）
 **本轮测试**：44 条新增契约测试 + 122 条继承 = **166 条全部通过**（`tests/test_b700_orca`、`test_b710_evidence`、`test_b720_external`、`test_b730_mechanism`、`test_b740_expansion`，2.0 s）
-**产出**：`outputs/b740_expansion/`（9 个子目录）+ `data/external_raw/pubchem_b740/`（144 个结构缓存）
+**产出**：`outputs/b740_expansion/`（11 个子目录）+ `data/external_raw/pubchem_b740/`（144 个结构缓存）
 
 > 说明：`pytest tests/` 全树包含依赖网络的探针（ILThermo/WebBook 抓取等），本轮未纳入门禁；门禁范围与 v7.3 相同，即五个轮次目录。
 
@@ -358,8 +358,9 @@ CM 加和规则在加权 g 达到 0.49 时**发散**，因此：
 | 起始几何 | RDKit ETKDG(seed 42) + MMFF（**与 CORE239 的 GFN2-xTB 起始几何不同**，已写入 manifest） |
 | 为什么不建 sp 层 | b700 的 `sp` 定义是"在 GFN2-xTB 几何上做单点"；新分子没有 xTB 几何，同名不同义会污染层定义 |
 | 集群 | `pengqihang@202.114.96.180`，hpxg，`--ntasks=4 --cpus-per-task=1` |
-| 提交状态 | 试点 `--array=1` 已提交（job `4592091_1`，RUNNING）；余下 8 个 chunk 待试点通过后提交 |
-| manifest 状态字段 | `BUILT_NOT_SUBMITTED` → 试点运行中 |
+| 提交状态 | 试点 `--array=1`：job **`4592091`**（RUNNING, n0356）；其余 `--array=2-9`：job **`4592244`**（2/3/4 RUNNING，5–9 PENDING，触发 `QOSMaxCpuPerUserLimit`＝每用户最多 4 个并发数组任务） |
+| 结果状态 | **`SUBMITTED_RUNNING_RESULTS_NOT_COLLECTED`** —— 尚无任何新分子描述符可引用 |
+| 记录文件 | `package_opt/submission_record.json`（含回收步骤；sbatch 脚本会跳过已完成作业，重提幂等） |
 
 **已修的部署 bug**：`joblist.txt` 在 Windows 文本模式下写成 CRLF，Slurm 端每条路径都带 `\r`，8 个作业全部 `cd ... No such file or directory` 后继续。改为显式 LF 后试点正常启动。
 

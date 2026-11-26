@@ -667,6 +667,25 @@ def test_mixture_records_never_become_single_molecule_labels():
     assert {r["cohort"] for r in ledger} <= allowed
 
 
+# ------------------------------------------------------- computation state
+def test_orca_package_is_a_computation_not_a_result():
+    """A built package must never be presented as a descriptor table."""
+    man = load_json(B740 / "dft_expansion" / "package_opt" / "manifest.json")
+    assert man is not None, "ORCA package manifest missing"
+    assert man["n_jobs"] == 67
+    assert man["layer"] == "opt"
+    assert "why_no_sp_layer" in man
+    assert man["geometry_source"]["difference_from_core239"]
+    rec = load_json(B740 / "dft_expansion" / "package_opt" / "submission_record.json")
+    assert rec is not None, "submission record missing"
+    assert rec["status"].startswith("SUBMITTED")
+    assert "NOT_COLLECTED" in rec["status"]
+    # no new-molecule descriptor table may exist while the jobs have not returned
+    assert not (B740 / "dft_expansion" / "new_molecule_descriptors.csv").exists()
+    joblist = (B740 / "dft_expansion" / "package_opt" / "joblist.txt").read_bytes()
+    assert b"\r" not in joblist, "joblist must be LF: Slurm paths break on CR"
+
+
 # ------------------------------------------- historical protection
 def test_v73_artefacts_unchanged():
     prov = load_json(
