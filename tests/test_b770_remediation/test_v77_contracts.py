@@ -498,6 +498,16 @@ def test_figure_digitisation_is_validated_and_not_admitted():
     assert 8 < eps < 25
 
 
+def test_charge_delocalisation_is_flagged_scheme_dependent_not_recommended():
+    d = load_json(REPO_ROOT / "outputs" / "b774_ionic_descriptors" / "b774_charge_summary.json")
+    assert d is not None
+    assert d["n_salts"] == 22
+    # the two classical charge schemes disagree a lot -> must not be presented as a usable descriptor
+    assert d["scheme_sensitivity"]["median_abs_gap"] > 0.3
+    assert "NOT_RECOMMENDED" in d["status"]
+    assert "QM ESP" in d["verdict"]
+
+
 # ------------------------------------------------------- B773 A0/A1
 def test_a0_a1_preregistration_is_frozen():
     txt = (REPO_ROOT / "outputs" / "b773_corrected_transfer"
