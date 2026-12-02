@@ -427,6 +427,18 @@ def test_candidate_register_is_discovery_not_capture():
     assert any(r["in_program"] == "true" for r in rows)
 
 
+def test_oa_extraction_scan_admits_no_fabricated_values():
+    d = load_json(REPO_ROOT / "outputs" / "b771_independent_data"
+                  / "oa_extraction_summary.json")
+    assert d is not None
+    assert d["status"] == "FEASIBILITY_SCAN_NO_EXTRACTABLE_TABLE"
+    # after manual check, zero true numeric tables -> zero values admitted
+    assert d["n_true_numeric_tables_after_manual_check"] == 0
+    assert "no dielectric value is admitted" in d["honesty_note"].lower()
+    # the loose "table-like" hits must be explicitly disowned
+    assert "captions/refs" in d["honesty_note"].lower() or "captions" in d["loose_hits_are_not_tables"]
+
+
 # --------------------------------------------------------------- B772 tooling
 def test_orca_parser_extracts_descriptors():
     import sys
