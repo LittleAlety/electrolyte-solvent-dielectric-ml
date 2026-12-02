@@ -293,6 +293,57 @@ def test_pilot_salts_carry_conformer_sensitivity():
     assert len(pilot) == 3
 
 
+def test_relaxation_decomposition_recovers_static_for_c2_only():
+    rows = load_csv(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
+                    / "nakamura_relaxation.csv")
+    assert len(rows) == 11
+    by = {r["salt_label"]: r for r in rows}
+    # C2 salts: the two processes recover the static value (deficit ~ 0)
+    for lbl in ("C2MIMBF4", "C2MIMTFSI"):
+        assert num(by[lbl]["deficit_fraction"]) == 0.0, lbl
+    # C8MIMPF6: a large deficit -> strength lives outside the resolved processes
+    assert num(by["C8MIMPF6"]["deficit_fraction"]) > 0.4
+
+
+def test_deficit_grows_with_alkyl_chain():
+    d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
+                  / "b775_relaxation_summary.json")
+    by_nc = d["Q2_relaxation_completeness"]["deficit_fraction_by_alkyl_carbon"]
+    # keys are strings after JSON round-trip
+    vals = [by_nc[k] for k in sorted(by_nc, key=lambda x: int(x))]
+    assert vals == sorted(vals), vals  # monotone non-decreasing
+    assert vals[0] == 0.0 and vals[-1] > 0.4
+
+
+def test_fast_relaxation_is_near_universal():
+    d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
+                  / "b775_relaxation_summary.json")
+    q1 = d["Q1_fast_process_tau1"]
+    assert 15 <= q1["median_ps"] <= 30
+    assert q1["max_ps"] - q1["min_ps"] <= 10
+
+
+# --------------------------------------------------------------- B776 transport
+def test_transport_declares_nernst_einstein_not_testable():
+    d = load_json(REPO_ROOT / "outputs" / "b776_liquid_properties" / "b776_summary.json")
+    assert d is not None
+    assert d["nernst_einstein"]["status"] == "NOT_TESTABLE"
+    assert "self-diffusion" in d["nernst_einstein"]["why"]
+
+
+def test_transport_numbers_are_physical():
+    rows = load_csv(REPO_ROOT / "outputs" / "b776_liquid_properties"
+                    / "transport_diagnostics.csv")
+    assert len(rows) == 11
+    for r in rows:
+        lam = num(r["molar_conductivity_S_cm2_per_mol"])
+        if lam is not None:
+            assert 0 < lam < 100, (r["salt_label"], lam)
+        eta = num(r["viscosity_Pa_s"])
+        if eta is not None:
+            assert 0 < eta < 100
+
+
 # --------------------------------------------------------------- B771 honesty
 def test_b771_does_not_claim_uncaptured_records():
     d = load_json(B771 / "availability_probe.json")
