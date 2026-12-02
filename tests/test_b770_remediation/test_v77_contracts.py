@@ -386,3 +386,26 @@ def test_b771_does_not_claim_uncaptured_records():
     assert d["status"] in ("PARTIAL", "BLOCKED_QUERY_FORMAT", "BLOCKED")
     # the existing database count must be stated truthfully
     assert d["existing_database"]["n_measurements"] == 48
+
+
+def test_bennett_inventory_counts_are_honest():
+    d = load_json(B771 / "b771_inventory_summary.json")
+    assert d is not None
+    assert d["n_bennett_salts"] == 64
+    assert d["n_non_imidazolium"] == 36
+    assert d["n_overlap_frozen_27"] == 9
+    assert d["n_new_independent_salts"] == 55
+    assert d["n_new_independent_non_imidazolium"] == 33
+
+
+def test_bennett_salts_are_not_relabelled_as_static():
+    d = load_json(B771 / "b771_inventory_summary.json")
+    assert d["static_epsilon_status"]["usable_as_static_labels"] is False
+    assert "re-labelling" in d["static_epsilon_status"]["why"]
+
+
+def test_ntf2_series_spans_multiple_cation_families():
+    d = load_json(B771 / "b771_inventory_summary.json")
+    series = d["fixed_anion_ntf2_series"]
+    assert series["n_salts"] >= 10
+    assert len(series["cation_families_spanned"]) >= 6
