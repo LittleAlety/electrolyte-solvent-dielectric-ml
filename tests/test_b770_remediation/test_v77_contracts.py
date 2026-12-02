@@ -400,6 +400,18 @@ def test_source_concordance_calibrates_the_threshold():
     assert "UPPER BOUND" in d["caveat"]
 
 
+def test_controlled_comparison_does_not_overclaim_one_ion():
+    d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
+                  / "b775_controlled_summary.json")
+    assert d is not None
+    fc = d["fix_cation_design"]["anion_series"]
+    fa = d["fix_anion_design"]["cation_series"]
+    # both controlled designs span a comparable, substantial range
+    assert fc["ratio_max_over_min"] > 4 and fa["ratio_max_over_min"] > 4
+    # the corrected conclusion must NOT claim a single ion dominates
+    assert "NEITHER" in d["which_ion_dominates"]
+
+
 # --------------------------------------------------------------- B772 tooling
 def test_orca_parser_extracts_descriptors():
     import sys
