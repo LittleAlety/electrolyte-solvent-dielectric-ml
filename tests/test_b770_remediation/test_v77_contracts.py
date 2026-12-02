@@ -387,6 +387,19 @@ def test_b776_local_ionic_properties_and_walden():
     assert fw["r2"] is not None and fw["r2"] > 0.8
 
 
+def test_source_concordance_calibrates_the_threshold():
+    d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation"
+                  / "b779_concordance_summary.json")
+    assert d is not None
+    assert d["n_salts"] == 6
+    assert d["n_independent_pairs"] == 10
+    # cross-team disagreements exceed the plan's 1.0 unit practical threshold
+    assert d["pair_abs_diff"]["max"] >= 3.0
+    assert d["pair_abs_diff"]["n_exceed_1p0"] >= 3
+    # the water-not-matched caveat must be kept (spread is an upper bound)
+    assert "UPPER BOUND" in d["caveat"]
+
+
 # --------------------------------------------------------------- B779 / B777 / B778
 def test_b779_multi_layer_ablation_is_declared_not_testable():
     d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "layer_readiness.json")
