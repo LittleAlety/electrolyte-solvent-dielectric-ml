@@ -439,7 +439,25 @@ def test_oa_extraction_scan_admits_no_fabricated_values():
     assert "captions/refs" in d["honesty_note"].lower() or "captions" in d["loose_hits_are_not_tables"]
 
 
-# --------------------------------------------------------------- B773 A0/A1
+# ------------------------------------------------------- B771 figure digitisation
+def test_figure_digitisation_is_validated_and_not_admitted():
+    d = load_json(REPO_ROOT / "outputs" / "b771_independent_data"
+                  / "figure_digitisation_poc.json")
+    assert d is not None
+    v = d["validation"]
+    assert v["verdict"].startswith("VALIDATED")
+    assert v["relative_error_vs_anchor"] < 0.05
+    # the digitised value must NOT be admitted to the static dataset
+    assert d["admitted_to_static_dataset"] is False
+    # lineage caveat must flag same-team (not independent)
+    assert "same team" in d["lineage_caveat"].lower()
+    assert "not" in d["lineage_caveat"].lower() and "source independence" in d["lineage_caveat"].lower()
+    # the digitised series has a plausible value
+    eps = d["digitised_series"]["eps_at_298.15K_from_fit"]
+    assert 8 < eps < 25
+
+
+# ------------------------------------------------------- B773 A0/A1
 def test_a0_a1_preregistration_is_frozen():
     txt = (REPO_ROOT / "outputs" / "b773_corrected_transfer"
            / "A0_A6_PREREGISTRATION.md").read_text(encoding="utf-8")
