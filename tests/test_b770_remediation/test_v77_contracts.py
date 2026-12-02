@@ -371,6 +371,22 @@ def test_l0_vs_l1_increment_does_not_overclaim():
     assert ci is not None and ci[0] < 0 < ci[1], ci
 
 
+def test_b776_local_ionic_properties_and_walden():
+    d = load_json(REPO_ROOT / "outputs" / "b776_liquid_properties"
+                  / "b776_extension_summary.json")
+    assert d is not None
+    loc = d["local_ionic_properties"]
+    assert loc["n_ionic_compounds"] >= 20
+    # BMIM NTf2 is a genuine gap in the frozen 27 but present locally
+    names = [n["name"] for n in loc["new_compounds"]]
+    assert any("bis(trifluoromethylsulfonyl)imide" in n for n in names), names
+    fw = d["fractional_walden"]
+    assert fw["n_salts"] == 11
+    # slope should be negative (higher viscosity -> lower conductivity)
+    assert fw["fitted_slope"] < 0
+    assert fw["r2"] is not None and fw["r2"] > 0.8
+
+
 # --------------------------------------------------------------- B779 / B777 / B778
 def test_b779_multi_layer_ablation_is_declared_not_testable():
     d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "layer_readiness.json")
