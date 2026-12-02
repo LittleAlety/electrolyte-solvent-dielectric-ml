@@ -439,6 +439,23 @@ def test_oa_extraction_scan_admits_no_fabricated_values():
     assert "captions/refs" in d["honesty_note"].lower() or "captions" in d["loose_hits_are_not_tables"]
 
 
+def test_bennett_nakamura_crosscheck_corroborates_H4():
+    d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
+                  / "b775_crosscheck_summary.json")
+    assert d is not None
+    assert d["n_overlap_salts"] == 8
+    # Q1: eps'(18GHz) tracks independent eps_inf, slightly above, all positive
+    assert d["Q1_eps18_vs_eps_inf"]["pearson_r"] > 0.9
+    assert d["Q1_eps18_vs_eps_inf"]["all_positive"] is True
+    # Q2: sub-GHz gap grows with chain length (two independent teams)
+    gap = d["Q2_low_frequency_gap_vs_chain"]["static_minus_eps1GHz_by_alkyl_carbon"]
+    vals = [gap[k] for k in sorted(gap, key=lambda x: int(x))]
+    assert vals == sorted(vals), vals
+    assert d["Q2_low_frequency_gap_vs_chain"]["pearson_r_gap_vs_chainlength"] > 0.9
+    # it must be labelled a genuine cross-team check
+    assert "cross-team" in d["significance"].lower() or "cross team" in d["significance"].lower()
+
+
 # ------------------------------------------------------- B771 figure digitisation
 def test_figure_digitisation_is_validated_and_not_admitted():
     d = load_json(REPO_ROOT / "outputs" / "b771_independent_data"
