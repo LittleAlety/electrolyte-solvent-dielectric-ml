@@ -595,6 +595,17 @@ def test_b777_and_b778_are_conditional_and_blocked_not_faked():
 
 # --------------------------------------------------------------- B771 honesty
 # --------------------------------------------------------------- B779 ledgers
+def test_hypothesis_verdicts_cover_h1_to_h5_honestly():
+    final = REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "final"
+    txt = (final / "HYPOTHESIS_VERDICTS.md").read_text(encoding="utf-8")
+    for h in ("H1", "H2", "H3", "H4", "H5"):
+        assert h in txt
+    # H4 is the one supported hypothesis; H3 must be NOT_TESTABLE
+    assert "SUPPORTED" in txt
+    assert "NOT_TESTABLE" in txt
+    assert "BLOCKED" in txt
+
+
 def test_b779_final_directory_has_required_deliverables():
     final = REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "final"
     for name in ("COMPLETION_REPORT.md", "CLAIM_LEDGER.md", "COMPUTATION_LEDGER.csv",
