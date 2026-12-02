@@ -581,6 +581,20 @@ def test_claim_ledger_is_complete_and_honest():
     assert "不臆造" in txt or "不声称" in txt
 
 
+def test_b778_md_capability_audit_has_three_concrete_gaps():
+    d = load_json(REPO_ROOT / "outputs" / "b778_md_preflight" / "md_capability_audit.json")
+    assert d is not None
+    assert d["verdict"]["status"] == "BLOCKED_ENVIRONMENT_INCOMPLETE"
+    # gap 1: BF4- missing B-F bond params
+    assert "MISSING" in d["gap1_ff_coverage"]["bond_assignment"]["BF4-"]
+    # gap 2: am1bcc unavailable
+    assert "UNAVAILABLE" in d["gap2_partial_charges"]["availability"]["am1bcc"]
+    # gap 3: no polarizable FF
+    assert d["gap3_polarizable"]["polarizable_ff_present"] is False
+    # must not claim any MD result
+    assert "no md" in d["honesty_note"].lower()
+
+
 def test_b771_does_not_claim_uncaptured_records():
     d = load_json(B771 / "availability_probe.json")
     assert d is not None
