@@ -561,6 +561,13 @@ def test_b777_and_b778_are_conditional_and_blocked_not_faked():
 
 # --------------------------------------------------------------- B771 honesty
 # --------------------------------------------------------------- B779 ledgers
+def test_b779_final_directory_has_required_deliverables():
+    final = REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "final"
+    for name in ("COMPLETION_REPORT.md", "CLAIM_LEDGER.md", "COMPUTATION_LEDGER.csv",
+                 "DATA_PROVENANCE.csv", "SHA256_MANIFEST.json", "VERIFICATION.json"):
+        assert (final / name).exists(), f"missing required deliverable: {name}"
+
+
 def test_claim_ledger_is_complete_and_honest():
     txt = (REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "final"
            / "CLAIM_LEDGER.md").read_text(encoding="utf-8")
