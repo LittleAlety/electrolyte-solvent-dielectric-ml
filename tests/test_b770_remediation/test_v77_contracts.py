@@ -185,8 +185,12 @@ def test_preflight_is_not_presented_as_a_result():
     man = load_json(pkg / "manifest.json")
     # a package may only be STAGED or SUBMITTED; results need job.out files
     assert man["status"] in ("STAGED_NOT_SUBMITTED", "SUBMITTED")
-    for e in man["jobs"]:
-        assert not (pkg / "jobs" / e["run"] / "job.out").exists() or True
+    # if it was submitted, a submission record must exist and say results are pending
+    rec = load_json(pkg / "submission_record.json")
+    assert rec is not None, "submitted package must carry a submission record"
+    assert rec["status"].startswith("SUBMITTED")
+    assert "NOT_COLLECTED" in rec["status"]
+    assert rec["submission"]["job_id"]
 
 
 def test_full_remediation_package_has_three_orientations_per_salt():
