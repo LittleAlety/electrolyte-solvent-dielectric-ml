@@ -456,6 +456,18 @@ def test_bennett_nakamura_crosscheck_corroborates_H4():
     assert "cross-team" in d["significance"].lower() or "cross team" in d["significance"].lower()
 
 
+def test_model_vs_measured_reproduces_measured_curve():
+    d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
+                  / "b775_model_vs_measured_summary.json")
+    assert d is not None
+    assert d["n_overlap_salts"] == 8
+    # Nakamura's model reproduces Bennett's measured eps'(f) with high correlation
+    assert d["agreement"]["pearson_r_median"] > 0.95
+    assert d["agreement"]["rmse_median"] < 0.6
+    # the beta assumption must be recorded
+    assert "beta" in d["assumption"].lower()
+
+
 # ------------------------------------------------------- B771 figure digitisation
 def test_figure_digitisation_is_validated_and_not_admitted():
     d = load_json(REPO_ROOT / "outputs" / "b771_independent_data"
