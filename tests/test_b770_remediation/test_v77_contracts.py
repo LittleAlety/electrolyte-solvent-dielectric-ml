@@ -400,6 +400,37 @@ def test_source_concordance_calibrates_the_threshold():
     assert "UPPER BOUND" in d["caveat"]
 
 
+# --------------------------------------------------------------- B772 tooling
+def test_orca_parser_extracts_descriptors():
+    import sys
+    sys.path.insert(0, str(REPO_ROOT / "scripts" / "b772_multiconformer_orca"))
+    from postprocess_orca import parse_output
+    out = REPO_ROOT / "outputs" / "b750_completion" / "retry_final_20261129" / "results" \
+        / "LSBXQLQATZTAPE-UHFFFAOYSA-N" / "job.out"
+    assert out.exists(), "reference ORCA output missing"
+    r = parse_output(out)
+    assert r["terminated_normally"] is True
+    assert r["energy_hartree"] is not None
+    assert r["dipole_magnitude_D"] is not None and r["dipole_magnitude_D"] > 0
+    assert r["alpha_iso_au"] is not None and r["alpha_iso_au"] > 0
+
+
+def test_bond_integrity_detects_fragment_explosion():
+    import sys, copy
+    sys.path.insert(0, str(REPO_ROOT / "scripts" / "b772_multiconformer_orca"))
+    from postprocess_orca import read_geom_xyz, bond_integrity
+    g = REPO_ROOT / "outputs" / "b770_geometry_remediation" / "optimization_inputs" \
+        / "FRZPYEHDSAQGAS-UHFFFAOYSA-M_1" / "geom.xyz"
+    atoms = read_geom_xyz(g)
+    # a corrected geometry checked against itself has no broken source bonds
+    assert bond_integrity(atoms, atoms)["n_broken"] == 0
+    # displacing one atom 8 A must be flagged as a broken source bond
+    bad = copy.deepcopy(atoms)
+    last = len(bad) - 1
+    bad[last] = (bad[last][0], bad[last][1] + 8.0, bad[last][2], bad[last][3])
+    assert bond_integrity(atoms, bad)["n_broken"] >= 1
+
+
 # --------------------------------------------------------------- B779 / B777 / B778
 def test_b779_multi_layer_ablation_is_declared_not_testable():
     d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "layer_readiness.json")
