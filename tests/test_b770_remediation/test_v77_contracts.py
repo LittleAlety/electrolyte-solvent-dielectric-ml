@@ -259,6 +259,40 @@ def test_spectral_indices_are_per_curve_not_per_point():
     assert len(keys) == len(rows)
 
 
+# --------------------------------------------------------------- B774 descriptors
+def test_ionic_descriptors_cover_22_salts_and_30plus_columns():
+    rows = load_csv(REPO_ROOT / "outputs" / "b774_ionic_descriptors"
+                    / "ionic_multiscale_descriptors_v77.csv")
+    assert len(rows) == 22
+    assert len(rows[0]) >= 30
+
+
+def test_size_asymmetry_is_a_normalised_fraction():
+    rows = load_csv(REPO_ROOT / "outputs" / "b774_ionic_descriptors"
+                    / "ionic_multiscale_descriptors_v77.csv")
+    for r in rows:
+        av = num(r["size_asymmetry_AV"])
+        if av is not None:
+            assert 0.0 <= av < 1.0, (r["name"], av)
+
+
+def test_interaction_descriptors_are_declared_not_testable():
+    d = load_json(REPO_ROOT / "outputs" / "b774_ionic_descriptors" / "b774_summary.json")
+    nt = d["NOT_TESTABLE_this_round"]
+    for key in ("interaction_energy_E_int", "deformation_energy_E_def",
+                "non_additive_polarizability_delta_alpha"):
+        assert key in nt
+    # the vdW-volume caveat must be stated
+    assert any("NOT a liquid molar volume" in c for c in d["caveats"])
+
+
+def test_pilot_salts_carry_conformer_sensitivity():
+    rows = load_csv(REPO_ROOT / "outputs" / "b774_ionic_descriptors"
+                    / "ionic_multiscale_descriptors_v77.csv")
+    pilot = [r for r in rows if r["dipole_sensitivity_S_mu"] not in ("", "None")]
+    assert len(pilot) == 3
+
+
 # --------------------------------------------------------------- B771 honesty
 def test_b771_does_not_claim_uncaptured_records():
     d = load_json(B771 / "availability_probe.json")
