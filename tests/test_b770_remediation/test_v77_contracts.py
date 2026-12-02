@@ -344,6 +344,22 @@ def test_transport_numbers_are_physical():
             assert 0 < eta < 100
 
 
+def test_bennett_extrapolation_is_shown_invalid():
+    d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
+                  / "b775_reconciliation_summary.json")
+    assert d is not None
+    assert d["n_matched"] >= 8
+    # the extrapolation systematically undershoots the independent static value
+    assert d["mean_signed_diff_poly0_minus_static"] < 0
+    assert d["n_negative"] >= 7
+    # protic salts fail catastrophically
+    protic_diffs = [abs(float(p["diff"])) for p in d["protic_salts"]]
+    assert protic_diffs and max(protic_diffs) > 40
+    # both interpretations must be kept unresolved
+    assert len(d["two_interpretations_not_separable_here"]) >= 2
+    assert "UNRESOLVED" in d["status"]
+
+
 # --------------------------------------------------------------- B779 / B777 / B778
 def test_b779_multi_layer_ablation_is_declared_not_testable():
     d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "layer_readiness.json")
