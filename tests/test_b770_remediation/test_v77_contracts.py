@@ -560,6 +560,20 @@ def test_b777_and_b778_are_conditional_and_blocked_not_faked():
 
 
 # --------------------------------------------------------------- B771 honesty
+# --------------------------------------------------------------- B779 ledgers
+def test_claim_ledger_is_complete_and_honest():
+    txt = (REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "final"
+           / "CLAIM_LEDGER.md").read_text(encoding="utf-8")
+    # headline claims present
+    assert "r=0.986" in txt            # A15 cross-team H4
+    assert "18.106" in txt             # A4 retraction
+    assert "2.45" in txt               # A5 dipole ratio
+    # blocked items present and honest
+    assert "BLOCKED" in txt and "NOT_TESTABLE" in txt
+    assert "wp6" in txt                # the concrete blocking condition
+    assert "不臆造" in txt or "不声称" in txt
+
+
 def test_b771_does_not_claim_uncaptured_records():
     d = load_json(B771 / "availability_probe.json")
     assert d is not None
