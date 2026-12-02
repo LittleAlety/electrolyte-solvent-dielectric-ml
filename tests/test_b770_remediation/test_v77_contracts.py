@@ -230,6 +230,35 @@ def test_b773_scope_is_honestly_three_salts():
     assert "explorer" in d["ordering_check_n3"]["caveat"].lower()
 
 
+# --------------------------------------------------------------- B775 spectra
+def test_spectral_window_is_declared_uncovered():
+    d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra" / "b775_summary.json")
+    assert d is not None
+    assert d["n_curves"] == 64
+    # the window is 1-18 GHz, which does not span a full relaxation
+    assert d["frequency_window_Hz"] == [1.0e9, 1.8e10]
+    cov = d["coverage_class_counts"]
+    # almost no curve reaches both plateaus
+    assert cov.get("FULL_RELAXATION", 0) <= 2, cov
+    assert cov.get("WINDOW_PARTIAL_NEITHER_PLATEAU", 0) >= 20, cov
+
+
+def test_spectra_refuse_to_fit_unidentifiable_parameters():
+    d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra" / "b775_summary.json")
+    ident = d["identifiability"]
+    for key in ("delta_eps_relaxation_strength", "tau_characteristic_time", "f_peak"):
+        assert "NOT_TESTABLE" in ident[key], (key, ident[key])
+    assert "COMPUTABLE" in ident["microwave_dispersion"]
+
+
+def test_spectral_indices_are_per_curve_not_per_point():
+    """No random frequency split: indices are one row per (salt, T) curve."""
+    rows = load_csv(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
+                    / "spectral_indices.csv")
+    keys = {(r["salt_label"], r["temperature_K"]) for r in rows}
+    assert len(keys) == len(rows)
+
+
 # --------------------------------------------------------------- B771 honesty
 def test_b771_does_not_claim_uncaptured_records():
     d = load_json(B771 / "availability_probe.json")
