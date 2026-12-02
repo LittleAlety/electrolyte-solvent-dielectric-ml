@@ -439,6 +439,27 @@ def test_oa_extraction_scan_admits_no_fabricated_values():
     assert "captions/refs" in d["honesty_note"].lower() or "captions" in d["loose_hits_are_not_tables"]
 
 
+# --------------------------------------------------------------- B773 A0/A1
+def test_a0_a1_preregistration_is_frozen():
+    txt = (REPO_ROOT / "outputs" / "b773_corrected_transfer"
+           / "A0_A6_PREREGISTRATION.md").read_text(encoding="utf-8")
+    for arm in ("A0", "A1", "A2", "A3", "A4", "A5", "A6"):
+        assert arm in txt
+    assert "1.0" in txt and "预注册" in txt
+
+
+def test_a0_a1_result_is_honest_negative():
+    d = load_json(REPO_ROOT / "outputs" / "b773_corrected_transfer" / "a0_a1_summary.json")
+    assert d is not None
+    assert d["status"] == "EXECUTED_A0_A1_ONLY"
+    assert d["verdict"] in ("NOT_DISTINGUISHABLE_FROM_NOISE", "A1_helps")
+    # the pre-registered rule: help only if CI upper < 0 AND |delta|>1.0
+    ci = d["paired_salt_bootstrap_ci95"]
+    delta = d["delta_mae_A1_minus_A0"]
+    helps = ci[1] < 0 and abs(delta) > d["threshold"]
+    assert (d["verdict"] == "A1_helps") == helps
+
+
 # --------------------------------------------------------------- B772 tooling
 def test_orca_parser_extracts_descriptors():
     import sys
