@@ -456,6 +456,18 @@ def test_bennett_nakamura_crosscheck_corroborates_H4():
     assert "cross-team" in d["significance"].lower() or "cross team" in d["significance"].lower()
 
 
+def test_synthesized_loss_spectra_are_labelled_model_not_measured():
+    d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
+                  / "b775_loss_spectra_summary.json")
+    assert d is not None
+    assert d["n_salts"] == 11
+    # must be explicitly flagged as model synthesis, not a measurement
+    assert "MODEL-SYNTHESISED" in d["PROVENANCE_WARNING"] or "MODEL-SYNTH" in d["PROVENANCE_WARNING"]
+    assert d["status"].startswith("MODEL_SYNTHESIS")
+    # each salt has a loss peak reported as a MODEL value
+    assert all(p["loss_peak_freq_Hz"] for p in d["per_salt"])
+
+
 def test_model_vs_measured_reproduces_measured_curve():
     d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
                   / "b775_model_vs_measured_summary.json")
