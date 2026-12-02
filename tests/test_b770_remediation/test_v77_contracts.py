@@ -360,6 +360,17 @@ def test_bennett_extrapolation_is_shown_invalid():
     assert "UNRESOLVED" in d["status"]
 
 
+def test_l0_vs_l1_increment_does_not_overclaim():
+    d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation"
+                  / "b779_increment_summary.json")
+    assert d is not None
+    assert d["status"] == "EXPLORATORY"
+    assert d["scope"].startswith("L0 vs L1 only")
+    # the bootstrap interval must straddle zero -> no significant gain claimed
+    ci = d["paired_bootstrap_over_salts"]["ci95"]
+    assert ci is not None and ci[0] < 0 < ci[1], ci
+
+
 # --------------------------------------------------------------- B779 / B777 / B778
 def test_b779_multi_layer_ablation_is_declared_not_testable():
     d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "layer_readiness.json")
