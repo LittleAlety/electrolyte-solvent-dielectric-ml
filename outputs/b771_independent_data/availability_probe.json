@@ -1,0 +1,41 @@
+{
+  "schema": "b771.availability_probe/v1",
+  "generated_at_utc": "2026-12-03T02:20:00+08:00",
+  "generator": "b771 probe (manual, this round)",
+  "purpose": "record what ionic experimental data is actually reachable, before claiming any expansion number",
+  "existing_database": {
+    "path": "data/ionic_database/normalized/measurements.csv",
+    "n_measurements": 48,
+    "n_primary_sources": 7,
+    "columns": ["measurement_id", "experiment_id", "doi", "team_id", "salt_id",
+                 "frozen_inchikey", "source_name", "value", "T_K", "frequency_hz",
+                 "endpoint_id", "system_type"],
+    "note": "this is the v7.6 main-endpoint set: 48 records / 40 salts / 6 DOIs / 3 teams"
+  },
+  "network_reachability_from_windows_workspace": [
+    {"url": "https://ilthermo.boulder.nist.gov/", "http": 200, "time_s": 2.03},
+    {"url": "https://doi.org/10.1016/j.molliq.2019.111571 (Bennett 2019)", "http": 200, "time_s": 2.02},
+    {"url": "https://doi.org/10.1021/jp0114586 (EAN dielectric)", "http": 403, "time_s": 1.01}
+  ],
+  "ilthermo_query_attempt": {
+    "endpoint": "https://ilthermo.boulder.nist.gov/ILT2/ilsearch",
+    "attempts": [
+      "cmp=ethylammonium nitrate&ncmp=1&year=0-0&type=0",
+      "cmp=...&year=1900-2030&type=0",
+      "cmp=...&year=1900;2030&type=0"
+    ],
+    "result": "HTTP 200 JSON with errors=['wrong year of publication'], res=[]",
+    "diagnosis": "the service is REACHABLE and answers JSON, but the publication-year parameter format I tried is not the one it expects; this is an API-format problem, not an access or paywall problem"
+  },
+  "status": "PARTIAL",
+  "what_is_confirmed": [
+    "ILThermo host answers HTTP 200",
+    "Bennett 2019 (Elsevier) DOI page resolves with 200 (abstract+figures may be open)",
+    "ACS/Wiley full text returns 403 (paywall / bot block)"
+  ],
+  "what_is_blocked": [
+    "automated ILThermo property extraction until the correct query format is established (needs their JS client or a documented API version)",
+    "paywalled primary text for ACS journals: numeric tables are not machine-readable without institutional access"
+  ],
+  "honesty_note": "no new ionic measurement has been downloaded this round. The plan's 80-150 record target is a resource goal, not an achieved count. Numbers must not be reported as if captured."
+}

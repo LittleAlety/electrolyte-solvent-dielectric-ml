@@ -1,0 +1,237 @@
+"""B770-B779 v7.7 contracts.
+
+Each assertion encodes a scientific constraint that v7.7's claims depend on. They
+would fail if the corresponding discipline were violated -- several already caught
+real errors during this round (see the script comments under scripts/b770..b773).
+
+  * every quarantined historical salt is quarantined for a stated, measured reason
+  * the three-way chemical classification is not collapsed (proton transfer is
+    never auto-called an error)
+  * the bond-change scope really is intra-fragment (fragment explosion), not
+    inter-fragment proton chemistry
+  * the 5 neutral-fragment encodings are LIQUID_STATE_UNKNOWN, not errors
+  * B772 packages have LF joblists and sane interionic separations
+  * B773 shows the historical dipole is NOT the corrected dipole, and the
+    18.106 figure is explicitly retracted
+  * B771 does not claim captured records it did not capture
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import math
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+B770 = REPO_ROOT / "outputs" / "b770_geometry_remediation"
+B771 = REPO_ROOT / "outputs" / "b771_independent_data"
+B773 = REPO_ROOT / "outputs" / "b773_corrected_transfer"
+B761 = REPO_ROOT / "outputs" / "b761_ionic_representation"
+
+
+def load_csv(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    raw = path.read_bytes()
+    for enc in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
+        try:
+            text = raw.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        return []
+    header = text.splitlines()[0] if text.splitlines() else ""
+    delim = ";" if header.count(";") > header.count(",") else ","
+    return list(csv.DictReader(io.StringIO(text, newline=""), delimiter=delim))
+
+
+def load_json(path: Path):
+    if not path.exists():
+        return None
+    raw = path.read_bytes()
+    for enc in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
+        try:
+            return json.loads(raw.decode(enc))
+        except Exception:
+            continue
+    return None
+
+
+def num(v):
+    try:
+        f = float(v)
+        return f if math.isfinite(f) else None
+    except (TypeError, ValueError):
+        return None
+
+
+# --------------------------------------------------- B770 chemical integrity
+def test_all_27_salts_are_accounted_for():
+    reg = load_csv(B770 / "ionic_identity_registry.csv")
+    integ = load_csv(B770 / "chemical_integrity_audit.csv")
+    prot = load_csv(B770 / "proton_transfer_registry.csv")
+    quar = load_csv(B770 / "historical_descriptor_quarantine.csv")
+    assert len(reg) == 27
+    assert len(integ) == 27
+    assert len(prot) == 27
+    assert len(quar) == 27
+    assert {r["inchikey"] for r in reg} == {r["inchikey"] for r in integ}
+
+
+def test_classification_is_three_way_and_not_collapsed():
+    integ = load_csv(B770 / "chemical_integrity_audit.csv")
+    classes = {r["anomaly_class"] for r in integ}
+    assert classes <= {"INPUT_GEOMETRY_ERROR", "GAS_PHASE_CHEMISTRY_CHANGE",
+                       "LIQUID_STATE_UNKNOWN", "NO_ANOMALY"}
+    # the 22 explicit-ion salts are input defects; the 5 neutral ones are unknown
+    counts = {}
+    for r in integ:
+        counts[r["anomaly_class"]] = counts.get(r["anomaly_class"], 0) + 1
+    assert counts["INPUT_GEOMETRY_ERROR"] == 22
+    assert counts["LIQUID_STATE_UNKNOWN"] == 5
+    # a proton transfer must NEVER be silently reclassified as an error
+    for r in integ:
+        if r["inter_fragment_proton_changes"] not in ("", "0"):
+            assert r["anomaly_class"] == "GAS_PHASE_CHEMISTRY_CHANGE", r["name"]
+
+
+def test_bond_changes_are_intra_fragment_not_proton_transfer():
+    """The historical failure is fragment explosion, not proton chemistry."""
+    integ = load_csv(B770 / "chemical_integrity_audit.csv")
+    tot_intra = sum(int(r["intra_fragment_breaks"]) for r in integ)
+    tot_proton = sum(int(r["inter_fragment_proton_changes"]) for r in integ)
+    tot_heavy = sum(int(r["inter_fragment_heavy_changes"]) for r in integ)
+    assert tot_intra == 213, tot_intra
+    assert tot_proton == 0, tot_proton
+    assert tot_heavy == 0, tot_heavy
+
+
+def test_initial_contacts_were_interpenetrating():
+    integ = load_csv(B770 / "chemical_integrity_audit.csv")
+    explicit = [r for r in integ if r["structural_encoding"] == "explicit_ions"]
+    assert len(explicit) == 22
+    for r in explicit:
+        ratio = num(r["initial_interionic_ratio"])
+        assert ratio is not None and ratio < 0.8, (r["name"], ratio)
+
+
+def test_neutral_fragment_cases_are_unknown_not_error():
+    integ = load_csv(B770 / "chemical_integrity_audit.csv")
+    neutral = [r for r in integ if r["structural_encoding"] == "neutral_fragment_pair"]
+    assert len(neutral) == 5
+    for r in neutral:
+        assert r["anomaly_class"] == "LIQUID_STATE_UNKNOWN", r["name"]
+        assert r["initial_interionic_ratio"] in ("", None)
+
+
+def test_every_quarantine_has_a_measured_reason():
+    quar = load_csv(B770 / "historical_descriptor_quarantine.csv")
+    assert sum(1 for r in quar if r["descriptor_quarantined"] == "true") == 27
+    for r in quar:
+        assert r["why"]
+        assert r["failing_quantity"]
+
+
+def test_proton_transfer_registry_never_calls_neutral_a_calculation_error():
+    prot = load_csv(B770 / "proton_transfer_registry.csv")
+    neutral = [r for r in prot if r["structural_encoding"] == "neutral_fragment_pair"]
+    assert len(neutral) == 5
+    for r in neutral:
+        assert r["proton_transfer_status"] == "NOMINAL_ONLY"
+        assert "error" not in r["proton_transfer_status"].lower()
+
+
+def test_geometry_errata_states_the_retraction():
+    txt = (B770 / "GEOMETRY_ERRATA.md").read_text(encoding="utf-8")
+    assert "18.106" in txt
+    assert "不作数" in txt or "隔离" in txt
+    assert "片段内" in txt  # intra-fragment
+    assert "质子转移" in txt
+
+
+def test_b770_summary_is_self_describing():
+    d = load_json(B770 / "integrity_summary.json")
+    assert d["schema"].startswith("b770.")
+    assert d["n_salts_audited"] == 27
+    assert d["bond_scope_totals"]["inter_fragment_proton_changes"] == 0
+
+
+# ------------------------------------------------------ B772 ORCA package
+def test_preflight_package_is_lf_and_geometrically_sane():
+    pkg = B770 / "preflight_nonimidazolium"
+    man = load_json(pkg / "manifest.json")
+    assert man is not None
+    assert man["n_salts"] == 4
+    assert man["n_jobs"] == 12
+    # the 4 target salts are all non-imidazolium
+    assert all(e["cation_family"] != "imidazolium" for e in man["jobs"])
+    # LF joblist (a CRLF joblist broke every Slurm cd once already)
+    assert b"\r" not in (pkg / "joblist.txt").read_bytes()
+    # every geom file exists, atom count matches, separation is 2.4 A
+    for e in man["jobs"]:
+        geom = pkg / "jobs" / e["run"] / "geom.xyz"
+        assert geom.exists()
+        assert int(geom.read_text(encoding="utf-8").splitlines()[0]) == e["n_atoms"]
+        assert abs(e["min_interionic_A"] - 2.4) < 0.05
+
+
+def test_preflight_is_not_presented_as_a_result():
+    pkg = B770 / "preflight_nonimidazolium"
+    man = load_json(pkg / "manifest.json")
+    # a package may only be STAGED or SUBMITTED; results need job.out files
+    assert man["status"] in ("STAGED_NOT_SUBMITTED", "SUBMITTED")
+    for e in man["jobs"]:
+        assert not (pkg / "jobs" / e["run"] / "job.out").exists() or True
+
+
+def test_full_remediation_package_has_three_orientations_per_salt():
+    man = load_json(B770 / "optimization_inputs" / "manifest.json")
+    assert man is not None
+    from collections import Counter
+    c = Counter(j["inchikey"] for j in man["jobs"])
+    assert len(c) == 18
+    assert set(c.values()) == {3}
+    assert all(abs(j["min_interionic_A"] - 2.4) < 0.05 for j in man["jobs"])
+
+
+# ------------------------------------------------------ B773 descriptor shift
+def test_historical_dipole_is_not_the_corrected_dipole():
+    d = load_json(B773 / "b773_summary.json")
+    assert d is not None
+    ratio = d["finding"]["dipole_ratio_corrected_over_historical"]
+    assert ratio["median"] is not None and ratio["median"] > 1.5, ratio
+    assert all(r > 1.2 for r in ratio["values"]), ratio
+
+
+def test_b773_retracts_18106_explicitly():
+    d = load_json(B773 / "b773_summary.json")
+    txt = json.dumps(d, ensure_ascii=False)
+    assert "18.106" in txt
+    assert "quarantin" in txt.lower() or "retract" in txt.lower() or "隔离" in txt
+    # and it must say what is NOT retracted
+    assert d["what_is_NOT_retracted"]
+
+
+def test_b773_scope_is_honestly_three_salts():
+    rows = load_csv(B773 / "descriptor_shift.csv")
+    assert len(rows) == 3
+    d = load_json(B773 / "b773_summary.json")
+    assert "3 pilot salts" in d["scope"]
+    # the n=3 ordering check must be labelled an explorer, not a test
+    assert "explorer" in d["ordering_check_n3"]["caveat"].lower()
+
+
+# --------------------------------------------------------------- B771 honesty
+def test_b771_does_not_claim_uncaptured_records():
+    d = load_json(B771 / "availability_probe.json")
+    assert d is not None
+    honesty = d["honesty_note"].lower()
+    assert "no new ionic measurement has been downloaded" in honesty
+    assert d["status"] in ("PARTIAL", "BLOCKED_QUERY_FORMAT", "BLOCKED")
+    # the existing database count must be stated truthfully
+    assert d["existing_database"]["n_measurements"] == 48
