@@ -412,6 +412,21 @@ def test_controlled_comparison_does_not_overclaim_one_ion():
     assert "NEITHER" in d["which_ion_dominates"]
 
 
+def test_candidate_register_is_discovery_not_capture():
+    d = load_json(REPO_ROOT / "outputs" / "b771_independent_data"
+                  / "b771_candidate_summary.json")
+    assert d is not None
+    assert d["status"] == "DISCOVERY_ONLY"
+    assert d["n_new"] >= 20
+    assert d["n_new_open_access"] >= 5
+    # a discovered DOI must never be called a captured measurement
+    assert "not a captured" in d["honesty_note"].lower()
+    rows = load_csv(REPO_ROOT / "outputs" / "b771_independent_data"
+                    / "candidate_doi_register.csv")
+    # existing program DOIs must be flagged, not re-counted as new
+    assert any(r["in_program"] == "true" for r in rows)
+
+
 # --------------------------------------------------------------- B772 tooling
 def test_orca_parser_extracts_descriptors():
     import sys
