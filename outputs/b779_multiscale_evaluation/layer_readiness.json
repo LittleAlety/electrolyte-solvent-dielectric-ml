@@ -1,0 +1,60 @@
+{
+  "schema": "b779.layer_readiness/v1",
+  "generated_at_utc": "2026-12-02T18:33:11.780496+00:00",
+  "generator": "build_multiscale_ledgers/1.0.0",
+  "stage": "PHASE_1_SCAFFOLDING",
+  "n_layers_ready": 2,
+  "n_layers_partial_or_pending": 4,
+  "layers": {
+    "L0_whole_salt_structure": {
+      "ready": true,
+      "source": "v7.4 X0 RDKit + B774 ion-level",
+      "n_salts_with_features": 22,
+      "note": "structure only, no label needed"
+    },
+    "L1_ion_roles": {
+      "ready": true,
+      "source": "B774 ionic_multiscale_descriptors_v77.csv",
+      "n_salts_with_features": 22,
+      "note": "cation/anion volume, charge density, HBD/HBA"
+    },
+    "L2_ion_pair_electronic": {
+      "ready": false,
+      "source": "corrected DFT, B772 Stage B",
+      "n_salts_with_features": 3,
+      "note": "only 3 pilot salts have corrected multi-conformer dipole/alpha; 12 pending, 42 staged"
+    },
+    "L3_conformer_interaction": {
+      "ready": false,
+      "source": "B772 multi-conformer",
+      "n_salts_with_features": 3,
+      "note": "S_mu computed for 3 salts; E_int/E_def/delta-alpha NOT_TESTABLE without monomer runs"
+    },
+    "L4_liquid_environment": {
+      "ready": "PARTIAL",
+      "source": "Nakamura 11-salt panel + Bennett 64 salts + v7.6 static 48",
+      "n_salts_with_features": 11,
+      "note": "single temperature, partly single team"
+    },
+    "L5_collective": {
+      "ready": false,
+      "source": "MD",
+      "n_salts_with_features": 0,
+      "note": "BLOCKED_NO_POLARIZABLE_FF"
+    }
+  },
+  "multi_layer_model_status": {
+    "status": "NOT_TESTABLE_THIS_ROUND",
+    "why": "a six-layer information-gain ablation needs matched labels and features across layers; L2/L3 corrected descriptors exist for only 3 salts (8 labels), so any fitted multi-layer model would be a 3-point overfit, not an ablation. B772 Stage B must return first."
+  },
+  "what_IS_testable_now": [
+    "L0 vs L1 ion-role increment (b762 M0 vs M1) — already reported EXPLORATORY, MAE 8.212 vs 8.190, DOI-cluster CI [-1.098, 1.329]",
+    "L4 spectral/transport descriptive structure (B775/B776) — EXPLORATORY, single temperature/team"
+  ],
+  "deferred_models": [
+    "Ridge/ElasticNet multi-layer ablation",
+    "graph vs additive",
+    "per-layer information gain",
+    "GNN (out of scope at n=40)"
+  ]
+}

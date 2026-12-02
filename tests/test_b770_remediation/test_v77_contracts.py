@@ -344,6 +344,39 @@ def test_transport_numbers_are_physical():
             assert 0 < eta < 100
 
 
+# --------------------------------------------------------------- B779 / B777 / B778
+def test_b779_multi_layer_ablation_is_declared_not_testable():
+    d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "layer_readiness.json")
+    assert d is not None
+    assert d["multi_layer_model_status"]["status"] == "NOT_TESTABLE_THIS_ROUND"
+    assert "3 salts" in d["multi_layer_model_status"]["why"]
+    # L2/L3 must not be falsely marked ready
+    assert d["layers"]["L2_ion_pair_electronic"]["ready"] is False
+    assert d["layers"]["L5_collective"]["ready"] is False
+
+
+def test_b779_ledgers_exist_and_have_hashes():
+    out = REPO_ROOT / "outputs" / "b779_multiscale_evaluation"
+    assert (out / "COMPUTATION_LEDGER.csv").exists()
+    assert (out / "CLAIM_LEDGER.md").exists()
+    prov = load_csv(out / "DATA_PROVENANCE.csv")
+    assert prov
+    # at least the single-file sources carry a sha256
+    with_sha = [r for r in prov if r["sha256"]]
+    assert with_sha
+
+
+def test_b777_and_b778_are_conditional_and_blocked_not_faked():
+    b777 = load_json(REPO_ROOT / "outputs" / "b777_ionic_clusters" / "preflight_status.json")
+    b778 = load_json(REPO_ROOT / "outputs" / "b778_md_preflight" / "md_status.json")
+    assert b777["status"] == "CONDITIONAL_NOT_STARTED"
+    assert b777["results"] == "none (not started)"
+    assert b778["status"] == "BLOCKED"
+    assert "polarizable" in b778["blocking_reason"].lower()
+    # the neutral total-dipole formula must be forbidden for conductive liquids
+    assert "total-dipole" in b778["method_requirement_if_unblocked"]
+
+
 # --------------------------------------------------------------- B771 honesty
 def test_b771_does_not_claim_uncaptured_records():
     d = load_json(B771 / "availability_probe.json")
