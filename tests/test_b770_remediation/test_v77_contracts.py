@@ -480,6 +480,12 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_full_archive_compare_script_exists():
+    for name in ("scan_full_thermoml_ionic.py", "compare_ionic_coverage.py",
+                 "parallel_download_thermoml.sh"):
+        assert (REPO_ROOT / "scripts" / "b771_independent_data" / name).exists(), name
+
+
 def test_full_archive_scanner_is_prepared_and_honest():
     # the scanner code exists and the download status is honestly "in progress"
     sc = REPO_ROOT / "scripts" / "b771_independent_data" / "scan_full_thermoml_ionic.py"
