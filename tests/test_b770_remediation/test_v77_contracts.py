@@ -480,6 +480,19 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_full_archive_findings_confirm_dielectric_scarcity():
+    d = load_json(REPO_ROOT / "outputs" / "b771_independent_data" / "full_archive_findings.json")
+    assert d is not None
+    assert d["n_ionic_candidate_docs"] >= 1000
+    assert d["n_new_doi_vs_local_subset"] >= 1000
+    # dielectric is scarce: only a handful of docs, mostly the already-used one
+    assert d["dielectric"]["n_docs_with_dielectric"] <= 6
+    assert d["dielectric"]["n_instances_in_already_used_je101184s"] >= 20
+    # density/RI are abundant -> the real usable new data
+    assert d["density"]["n_instances"] > 1000
+    assert d["refractive_index"]["n_instances"] > 500
+
+
 def test_full_archive_scanner_parses_real_xml():
     """Validate the full-archive scanner's XML parser on a real local ThermoML doc."""
     import sys
