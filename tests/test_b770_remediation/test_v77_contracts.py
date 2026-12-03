@@ -480,6 +480,19 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_full_archive_expands_ionic_liquid_properties():
+    d = load_json(REPO_ROOT / "outputs" / "b771_independent_data"
+                  / "full_thermoml_properties_summary.json")
+    assert d is not None
+    # a large expansion of ionic density/RI coverage beyond the local subset
+    assert d["n_ionic_with_density"] >= 500
+    assert d["n_new_ionic_with_density_vs_local"] >= 500
+    assert d["n_ionic_with_refractive"] >= 150
+    assert d["total_ionic_density_records"] >= 10000
+    # must be honestly labelled as needing per-value checks
+    assert "per-value" in d["note"].lower()
+
+
 def test_full_archive_findings_confirm_dielectric_scarcity():
     d = load_json(REPO_ROOT / "outputs" / "b771_independent_data" / "full_archive_findings.json")
     assert d is not None
