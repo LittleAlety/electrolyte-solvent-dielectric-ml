@@ -480,6 +480,21 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_structure_dynamics_explains_H4():
+    d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
+                  / "b775_structure_dynamics_summary.json")
+    assert d is not None
+    assert d["n_salts"] == 11
+    t = d["trends_vs_chain_length"]
+    # static RISES with chain while resolved Delta-eps FALLS -> mechanistic H4
+    assert t["epsilon_static"]["r_vs_chain"] > 0.7
+    assert t["delta_eps_1"]["r_vs_chain"] < -0.7
+    # Cole-Cole beta narrows (broadens relaxation) with chain
+    bbc = d["cole_cole_beta_by_chain"]
+    vals = [bbc[k] for k in sorted(bbc, key=lambda x: int(x))]
+    assert vals == sorted(vals, reverse=True), vals
+
+
 def test_power_analysis_gives_sample_size_requirement():
     d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "b779_power_analysis.json")
     assert d is not None
