@@ -480,6 +480,23 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_full_archive_scanner_parses_real_xml():
+    """Validate the full-archive scanner's XML parser on a real local ThermoML doc."""
+    import sys
+    import glob
+    import xml.etree.ElementTree as ET
+    sys.path.insert(0, str(REPO_ROOT / "scripts" / "b771_independent_data"))
+    import scan_full_thermoml_ionic as S
+    files = sorted(glob.glob(str(REPO_ROOT / "data" / "raw" / "thermoml" / "*.xml")))
+    assert files, "no local ThermoML xml to validate against"
+    root = ET.parse(files[0]).getroot()
+    names = [S.txt(next((x for x in c if S.loc(x.tag) == "sCommonName"), None))
+             for c in root.iter() if S.loc(c.tag) == "Compound"]
+    assert names  # parsed some compound names
+    props = [S.find(p, "ePropName") for p in root.iter() if S.loc(p.tag) == "Property"]
+    assert props  # parsed some property names
+
+
 def test_full_archive_compare_script_exists():
     for name in ("scan_full_thermoml_ionic.py", "compare_ionic_coverage.py",
                  "parallel_download_thermoml.sh"):
