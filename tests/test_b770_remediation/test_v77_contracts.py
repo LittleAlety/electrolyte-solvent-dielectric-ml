@@ -480,6 +480,21 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_expanded_ionic_polarizability_is_physical():
+    rows = load_csv(REPO_ROOT / "outputs" / "b776_liquid_properties"
+                    / "ionic_polarizability_expanded.csv")
+    assert len(rows) >= 150, f"only {len(rows)} ionic polarizabilities"
+    NA = 6.02214076e23
+    for r in rows:
+        n = num(r["n_D"]); vm = num(r["molar_volume_cm3_mol"])
+        rm = num(r["molar_refraction"]); a = num(r["alpha_LL_A3"])
+        assert None not in (n, vm, rm, a)
+        assert abs((n * n - 1) / (n * n + 2) * vm - rm) < 0.02
+        assert abs(3 * rm / (4 * 3.141592653589793 * NA) * 1e24 - a) < 0.05
+    bmim = [r for r in rows if "1-butyl-3-methylimidazolium tetrafluoroborate" in r["name"]]
+    assert bmim and 15 < num(bmim[0]["alpha_LL_A3"]) < 23
+
+
 def test_expanded_ionic_molar_volume_is_physical():
     rows = load_csv(REPO_ROOT / "outputs" / "b776_liquid_properties"
                     / "ionic_molar_volume_expanded.csv")
