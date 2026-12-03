@@ -480,6 +480,21 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_ionicity_vs_deficit_controls_for_chain_length():
+    d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation"
+                  / "b779_ionicity_coupling.json")
+    assert d is not None
+    assert d["n_salts"] == 11
+    c = d["correlations"]
+    # raw deficit strongly anti-correlates with conductivity
+    assert c["deficit_vs_molar_conductivity"] < -0.7
+    # and it survives controlling for chain length
+    assert c["PARTIAL_deficit_vs_lam_controlling_chain"] < -0.5
+    # must be labelled exploratory
+    assert d["status"] == "EXPLORATORY"
+    assert "chain length" in d["caveat"] or "chain" in d["finding"]
+
+
 # ------------------------------------------------------- B771 figure digitisation
 def test_figure_digitisation_is_validated_and_not_admitted():
     d = load_json(REPO_ROOT / "outputs" / "b771_independent_data"
