@@ -480,6 +480,21 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_expanded_ionic_molar_volume_is_physical():
+    rows = load_csv(REPO_ROOT / "outputs" / "b776_liquid_properties"
+                    / "ionic_molar_volume_expanded.csv")
+    assert len(rows) >= 500, f"only {len(rows)} ionic molar volumes"
+    # unit consistency: V_m == (MW/1000)/rho*1e6
+    for r in rows:
+        mw = num(r["mw_g_mol"]); rho = num(r["density_kg_m3"]); vm = num(r["molar_volume_cm3_mol"])
+        assert None not in (mw, rho, vm) and rho > 0
+        assert abs((mw / 1000.0) / rho * 1e6 - vm) < 0.05, r["name"]
+    # a well-known salt lands on its literature value
+    bmim = [r for r in rows if "1-butyl-3-methylimidazolium tetrafluoroborate" in r["name"]]
+    assert bmim, "BMIM BF4 missing"
+    assert abs(num(bmim[0]["molar_volume_cm3_mol"]) - 188) < 8
+
+
 def test_full_archive_expands_ionic_liquid_properties():
     d = load_json(REPO_ROOT / "outputs" / "b771_independent_data"
                   / "full_thermoml_properties_summary.json")
