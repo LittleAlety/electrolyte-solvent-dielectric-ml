@@ -517,15 +517,18 @@ def test_full_archive_compare_script_exists():
 
 
 def test_full_archive_scanner_is_prepared_and_honest():
-    # the scanner code exists and the download status is honestly "in progress"
+    # the scanner code exists and the download status is honestly tracked
     sc = REPO_ROOT / "scripts" / "b771_independent_data" / "scan_full_thermoml_ionic.py"
     assert sc.exists()
     d = load_json(REPO_ROOT / "outputs" / "b771_independent_data"
                   / "full_archive_download_status.json")
     assert d is not None
+    # status is either downloading or downloaded-verified
     assert "DOWNLOAD" in d["status"] or "SCAN" in d["status"]
     assert d["sha256_expected"] and d["size_bytes_expected"] == 189433115
-    assert "not verified complete" in d["honesty_note"].lower()
+    note = d["honesty_note"].lower()
+    # before completion it says not verified; after, it must mention sha256 verification
+    assert ("not verified complete" in note) or ("sha256" in note)
 
 
 def test_structure_dynamics_explains_H4():
