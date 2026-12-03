@@ -480,6 +480,19 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_b773_feature_pipeline_verified_but_inference_not_testable():
+    d = load_json(REPO_ROOT / "outputs" / "b773_corrected_transfer" / "b773_feature_pipeline.json")
+    assert d is not None
+    assert d["pipeline_status"] == "VERIFIED_ON_PILOT"
+    assert d["n_salts"] == 3
+    assert "NOT_TESTABLE" in d["status"]
+    rows = load_csv(REPO_ROOT / "outputs" / "b773_corrected_transfer" / "corrected_features_pilot.csv")
+    assert len(rows) == 3
+    # A2 and A3 columns present and populated
+    for r in rows:
+        assert r["A2_dipole_D"] != "" and r["A3_S_mu"] != ""
+
+
 def test_iondesc_corr_refutes_AV_but_supports_polarity():
     d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation"
                   / "b779_iondesc_corr.json")
