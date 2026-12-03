@@ -480,6 +480,16 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_density_is_weakly_related_to_molecular_size():
+    d = load_json(REPO_ROOT / "outputs" / "b776_liquid_properties" / "density_vs_mw.json")
+    assert d is not None
+    assert d["n_molecules"] >= 500
+    # density only weakly tracks MW -> narrow density band independent of size
+    assert abs(d["pearson_density_vs_mw"]) < 0.5
+    meds = [v["density_median"] for v in d["density_by_mw_quartile"].values()]
+    assert all(1000 < m < 1450 for m in meds), meds
+
+
 def test_ionic_packing_characterisation_is_physical():
     d = load_json(REPO_ROOT / "outputs" / "b776_liquid_properties"
                   / "ionic_packing_characterisation.json")
