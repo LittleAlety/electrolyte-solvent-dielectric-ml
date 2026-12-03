@@ -1,8 +1,8 @@
 # PLAN B v7.7 — 阶段完成报告（Interim Completion Report）
 
-**日期**：2026-12-03（Round 10）
+**日期**：2026-12-03（Round 10 首版；Round 23 更新，追加 Round 13–22 的分析）
 **状态**：**进行中（非最终验收）** — 核心计算（B772→B773）因集群资源被另一项目占用而阻塞
-**契约测试**：215 条通过（本插件 48 条）
+**契约测试**：226 条通过（本插件 59 条）
 **基线**：v7.6 结题 / `f40f402`
 
 > 本报告汇总 v7.7 全部 10 个工作包的真实状态、关键数字与证据路径。凡未完成者如实标 `BLOCKED`/`NOT_TESTABLE`，保留分母，无一处编造。
@@ -88,6 +88,24 @@
 | 数据发现/抽取 | `outputs/b771_independent_data/{b771_inventory_summary.json,oa_extraction_summary.json,figure_digitisation_poc.json}` |
 | 整合与验收 | `outputs/b779_multiscale_evaluation/final/{CLAIM_LEDGER.md,COMPUTATION_LEDGER.csv,DATA_PROVENANCE.csv,SHA256_MANIFEST.json,VERIFICATION.json}` |
 | 计算包 | `outputs/b770_geometry_remediation/{optimization_inputs,frequency_inputs,preflight_nonimidazolium}` |
+
+---
+
+## 7. Round 13–22 追加的分析（首版后新增）
+
+| 编号 | 内容 | 关键结果 | 等级 |
+|---|---|---|---|
+| B775f | 跨团队模型-测量全曲线（Nakamura 模型 vs Bennett 实测 ε′(f)，8 盐 144 点） | r=0.996，RMSE 0.38 | SUPPORTED |
+| B775g | 由拟合参数合成 ε″(f) 与损耗峰（11 盐） | 明确 `MODEL_SYNTHESIS` 非实测 | 模型合成 |
+| B775h | 含水量混淆自审（B775e/f） | Bennett 全空、Nakamura 仅 <1% → 不可定量 | SELF_AUDIT_NEGATIVE |
+| B774b | 电荷离域指标（Gasteiger+MMFF 双方案） | 方案差异中位 0.65 → 经典不可靠，需 QM ESP | NOT_RECOMMENDED |
+| B779d | H5 检验：低频缺口 vs 电导 | r=−0.944，控链长偏相关 −0.857 | EXPLORATORY（H5 支持） |
+| B779e | 数据集重叠矩阵 | B774∩Naka=2（阻断）；B774→静态=21 可行 | 可行性图谱 |
+| B779f | 离子描述符 vs 静态 ε（21 盐，控 MW） | A_V r=−0.21（否证）；阳离子极性 r≈0.5–0.6（有效） | EXPLORATORY |
+| B773c | A2/A3 特征组装管线 | 3 试点盐验证，54 作业回传即可跑 | PIPELINE_VERIFIED |
+| — | H1–H5 科学验收 | 仅 H4 SUPPORTED；其余半程/探索/阻塞 | 见 HYPOTHESIS_VERDICTS.md |
+
+**三层 H4 证据链**（B775b 内部缺失比例 0→54% / B775e 跨队缺口 r=0.986 / B775f 跨队全曲线 r=0.996），并由 B775h 明确限定为"未含水匹配的定性方向"。
 
 ---
 
