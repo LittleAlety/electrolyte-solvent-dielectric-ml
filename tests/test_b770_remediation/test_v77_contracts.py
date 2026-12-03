@@ -480,6 +480,17 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_power_analysis_gives_sample_size_requirement():
+    d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation" / "b779_power_analysis.json")
+    assert d is not None
+    req = d["required_n_by_effect"]
+    # ~36 salts to detect a 1.0-unit gain (matches the ~40-salt plan target)
+    assert 25 <= req["1.0"] <= 50, req
+    # a 2.0-unit effect needs far fewer
+    assert req["2.0"] < req["1.0"]
+    assert d["status"] == "PLANNING_ESTIMATE"
+
+
 def test_b773_feature_pipeline_verified_but_inference_not_testable():
     d = load_json(REPO_ROOT / "outputs" / "b773_corrected_transfer" / "b773_feature_pipeline.json")
     assert d is not None
