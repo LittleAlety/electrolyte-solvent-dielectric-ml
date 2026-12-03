@@ -32,6 +32,13 @@
 | A19 | 本地 ThermoML 29 离子化合物物性覆盖，含 BMIM NTf₂（冻结集外） | CONFIRMED（覆盖） | `b776/ionic_liquid_properties_local.csv` |
 | A20 | 跨团队同盐 \|Δε\| 中位 0.8、最大 3.9，4/10 超 1.0 阈值 → 1.0 实用阈值小于来源离散 | SUPPORTED（上限） | `b779/source_concordance.csv` |
 | A21 | L0 vs L0+离子描述符 21 盐：MAE 7.341→7.124（+0.217），CI 跨零 | EXPLORATORY（无显著） | `b779/b779_increment_summary.json` |
+| A22 | 全 ThermoML 归档下载完成、sha256 精确匹配（189,433,115 B） | CONFIRMED | `b771/full_archive_download_status.json` |
+| A23 | 全归档：11,923 XML、2,387 含离子文档、1,228 候选、1,215 新 DOI | CONFIRMED（计数） | `b771/full_thermoml_ionic_summary.json` |
+| A24 | **离子静态介电在全归档极稀缺**：31 实例、27 条在已用 je101184s、新 3 篇各 1–2 条（含 1 篇 KCl/NaBr 水溶液） | CONFIRMED（负） | `b771/full_archive_findings.json` |
+| A25 | 离子密度大扩展：743 分子（717 新）/ 31,122 记录；RI 280 分子（263 新）/3,630 | CONFIRMED（覆盖） | `b771/full_thermoml_properties_summary.json` |
+| A26 | 700 个离子摩尔体积 V_m（单位 700/700 一致；BMIM BF₄=189.6 vs 文献~188） | CONFIRMED | `b776/ionic_molar_volume_expanded.csv` |
+| A27 | 262 个离子光学极化率 α_LL（公式 0 误差；BMIM BF₄=19.0 Å³） | CONFIRMED | `b776/ionic_polarizability_expanded.csv` |
+| A28 | 光学 α vs DFT 静态 α：BF₄/PF₆ 比 ~1.05，乙基硫酸盐 0.913（柔性偏离）→ 近似非恒等 | SUPPORTED | `b776/b776_expanded_validation.json` |
 
 ## B. 已查实为不可行 / 不足的（诚实负结果）
 
@@ -63,4 +70,4 @@
 
 ---
 
-**结论**：v7.7 的证据链在**化学保真修复（B770）、描述符层（B774）、频率响应（B775）、液相物性（B776）、内部验证（B779 脚手架）**上已闭环；**核心的修正后迁移实验（B772/B773）因集群资源被另一项目持续占用而阻塞**。这不是科学难点，是资源调度问题。
+**结论**：v7.7 的证据链在**化学保真修复（B770）、描述符层（B774）、频率响应（B775）、液相物性（B776）**上已闭环；**B771 全归档（sha256 已验证）确认离子静态介电稀缺、但解锁 700 个离子摩尔体积+262 光学极化率，实质扩展了 B776 液相物性**；**核心的修正后迁移实验（B772/B773）因集群资源被另一项目持续占用而阻塞**。这不是科学难点，是资源调度问题。
