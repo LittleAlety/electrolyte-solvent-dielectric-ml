@@ -480,6 +480,17 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_water_confound_audit_is_honest():
+    d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
+                  / "b775_water_confound_audit.json")
+    assert d is not None
+    assert d["n_overlap_salts"] == 8
+    # Bennett omits water content for all overlap salts -> confound not quantifiable
+    assert d["bennett_water_blank"] == 8
+    assert "NOT QUANTIFIABLE" in d["verdict"]
+    assert d["status"].startswith("SELF_AUDIT_NEGATIVE")
+
+
 def test_ionicity_vs_deficit_controls_for_chain_length():
     d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation"
                   / "b779_ionicity_coupling.json")
