@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts/b740_expansion"))
 sys.path.insert(0, str(ROOT / "scripts/b772_multiconformer_orca"))
 import validate_new_orca_results as gate
 from audit_pair_geometries import PACKAGE, digest, read_xyz, write_csv
+from diagnose_preflight_rejections import classify_proton_ownership
 from postprocess_orca import parse_output
 from validate_pair_remediation import audit_result
 
@@ -130,7 +131,12 @@ def main():
                 values = gate.parse_validated(text, parser(text))
                 properties = parse_output(folder / "job.out")
                 row.update(info)
+                row["geometry_screen_status"] = info["status"]
+                values["scf_total_energy_hartree"] = values.pop("total_energy_hartree")
                 row["numerical_gate"] = values
+                row["canonical_energy_definition"] = (
+                    "Stationary-point FINAL SINGLE POINT ENERGY including D4 and gCP"
+                )
                 row["dipole_unit_consistent"] = properties["dipole_unit_consistent"]
                 if "Program Version 6.1.1" not in text:
                     row["status"] = "REJECTED_ORCA_VERSION"
@@ -142,6 +148,15 @@ def main():
                     properties["dipole_magnitude_D"], values["dipole_D"], abs_tol=1e-6, rel_tol=1e-6
                 ):
                     row["status"] = "REJECTED_PROPERTY_PARSER_DISAGREEMENT"
+                if info["status"] in {
+                    "ACCEPTED_GEOMETRY_PROXY",
+                    "REJECTED_SOURCE_CONNECTIVITY_SCREEN",
+                }:
+                    final = read_xyz((folder / "job.xyz").read_text())
+                    candidates = classify_proton_ownership(molecule, initial.points, final.points)
+                    row["proton_ownership_candidates"] = candidates
+                    if candidates and values["status"] == "ACCEPTED":
+                        row["status"] = "GAS_PHASE_PROTON_TRANSFER_CANDIDATE"
                 if row["status"] == "ACCEPTED_GEOMETRY_PROXY" and proxy is not None:
                     features.append(
                         {

@@ -1,5 +1,6 @@
 """Collect terminal v7.7 frequency jobs and retain numerical minimum-screen evidence."""
 
+import argparse
 import hashlib
 import json
 import re
@@ -51,12 +52,18 @@ def parse_frequencies(text, n_atoms):
 
 
 def main():
-    receipt = json.loads((BASE / "frequency_submission.json").read_bytes())
-    inputs = BASE / "frequency_inputs"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--inputs", type=Path)
+    parser.add_argument("--receipt", type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    receipt = json.loads((args.receipt or BASE / "frequency_submission.json").read_bytes())
+    inputs = args.inputs or BASE / "frequency_inputs"
     manifest_bytes = (inputs / "manifest.json").read_bytes()
     if hashlib.sha256(manifest_bytes).hexdigest() != receipt["manifest_sha256"]:
         raise ValueError("Receipt and frequency manifest differ")
-    jobs = json.loads(manifest_bytes)["jobs"]
+    document = json.loads(manifest_bytes)
+    jobs = document["jobs"]
     if receipt["array_index"] != {str(i): j["run"] for i, j in enumerate(jobs, 1)}:
         raise ValueError("Array map mismatch")
     raw = Path(f"E:/workspace/b77-frequency-return-{receipt['job_id']}")
@@ -93,6 +100,7 @@ def main():
             "accounting": acct,
             "queue": command(f"squeue -h -j {job_id} -o '%i|%T|%R'"),
             "negative_mode_screen_cm_inverse": -20.0,
+            "input_scope": document.get("scope", "PILOT_ION_PAIR_FREQUENCIES"),
             "runs": [],
             "scope": "Numerical frequency screen. Electronic-state and chemical review remain required.",
         }
@@ -146,7 +154,7 @@ def main():
                         row["status"] = "MISSING_TERMINAL_OUTPUT"
                 report["runs"].append(row)
     report["statuses"] = dict(Counter(row["status"] for row in report["runs"]))
-    (BASE / "frequency_acceptance.json").write_text(
+    (args.output or BASE / "frequency_acceptance.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf8"
     )
     print(json.dumps(report["statuses"]))

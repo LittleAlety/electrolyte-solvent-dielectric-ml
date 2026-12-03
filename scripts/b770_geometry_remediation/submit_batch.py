@@ -16,8 +16,11 @@ BASE = ROOT / "outputs/b770_geometry_remediation"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=["optimization", "frequency"])
+    parser.add_argument("--inputs", type=Path)
+    parser.add_argument("--receipt", type=Path)
+    parser.add_argument("--job-name")
     args = parser.parse_args()
-    source = BASE / (args.kind + "_inputs")
+    source = args.inputs or BASE / (args.kind + "_inputs")
     manifest = (source / "manifest.json").read_bytes()
     jobs = json.loads(manifest)["jobs"]
     digest = hashlib.sha256(manifest).hexdigest()
@@ -36,7 +39,9 @@ def main():
             if hashlib.sha256(data).hexdigest() != job[field]:
                 raise ValueError(f"Checksum mismatch {name}/{file}")
             payloads[f"{name}/{file}"] = data
-    name = "b77_" + args.kind[:3]
+    name = args.job_name or "b77_" + args.kind[:3]
+    if not re.fullmatch(r"b77_[a-z0-9_]+", name):
+        raise ValueError("Invalid scheduler job name")
     script = f"""#!/bin/bash
 #SBATCH --job-name={name}
 #SBATCH -p hpxg
@@ -134,7 +139,7 @@ cd "$SLURM_SUBMIT_DIR/$name"
             "accounting": must(f"sacct -nPX -j {numeric} -o JobID,State,Elapsed,ExitCode"),
             "array_index": {str(i): job["run"] for i, job in enumerate(jobs, 1)},
         }
-        (BASE / (args.kind + "_submission.json")).write_text(
+        (args.receipt or BASE / (args.kind + "_submission.json")).write_text(
             json.dumps(receipt, indent=2) + "\n", encoding="utf8"
         )
         print(json.dumps(receipt))

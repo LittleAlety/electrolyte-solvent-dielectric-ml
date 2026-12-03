@@ -1,3 +1,5 @@
+执行状态更新见 [子代理推进报告](../../outputs/b779_multiscale_evaluation/final/SUBAGENT_PROGRESS_20261203.md)。本方案中的早期进度快照保留，最新计算分母与科学勘误由后续报告记录。
+
 # PLAN B v7.7 — 离子体系化学保真性修复、独立数据扩展与多尺度介电响应
 
 **基线**：v7.6 结题（`outputs/b762_ionic_transfer/closure/CLOSURE_STATUS.md`）
@@ -73,9 +75,9 @@ B771 / B775 / B776 可与超算计算并行。
 | `historical_descriptor_quarantine.csv`（禁止复用） | ✅（27/27 隔离） |
 | `GEOMETRY_ERRATA.md`（对 v7.5.1 勘误） | ✅ |
 
-### 3.3 待授权
+### 3.3 执行授权
 
-GitHub 分支合并与原始 ORCA 输出归档须单独授权；本轮未动。
+用户已授权使用现有 WHU-HPC 资源、普通技术调整、原始计算证据归档、代码与数据更新、测试及 Git 提交推送，并明确允许每4小时持续推进至结题。实际定时任务的服务状态见 V77_GOAL_STATUS.json。
 
 ---
 
