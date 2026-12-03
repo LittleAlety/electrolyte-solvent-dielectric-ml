@@ -480,6 +480,20 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_iondesc_corr_refutes_AV_but_supports_polarity():
+    d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation"
+                  / "b779_iondesc_corr.json")
+    assert d is not None
+    assert d["n_salts"] == 21
+    c = d["correlations"]
+    # A_V (size asymmetry) does NOT predict static eps even controlling for MW
+    assert abs(c["size_asymmetry_AV"]["partial_r_controlling_mw"]) < 0.3
+    # cation polarity descriptors DO survive the MW partial
+    assert c["charge_density_cat"]["partial_r_controlling_mw"] > 0.4
+    assert c["cat_tpsa"]["partial_r_controlling_mw"] > 0.4
+    assert d["status"] == "EXPLORATORY"
+
+
 def test_dataset_overlap_maps_integration_feasibility():
     d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation"
                   / "b779_overlap_feasibility.json")
