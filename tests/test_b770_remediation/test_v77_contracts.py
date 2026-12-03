@@ -480,6 +480,20 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_dataset_overlap_maps_integration_feasibility():
+    d = load_json(REPO_ROOT / "outputs" / "b779_multiscale_evaluation"
+                  / "b779_overlap_feasibility.json")
+    assert d is not None
+    ov = {(m["set_a"], m["set_b"]): m["n_overlap"] for m in d["matrix"]}
+    # A_V -> transport is blocked by non-overlap
+    assert ov[("B774_22", "NAKA_11")] < 5
+    # structure -> static eps is well populated
+    assert ov[("B774_22", "STATIC_40")] >= 15
+    # the blocked pair must be reported as blocked
+    assert any(p["pair"] == ["B774_22", "NAKA_11"] or tuple(p["pair"]) == ("B774_22", "NAKA_11")
+               for p in d["blocked_by_nonoverlap_n_lt_5"])
+
+
 def test_water_confound_audit_is_honest():
     d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
                   / "b775_water_confound_audit.json")
