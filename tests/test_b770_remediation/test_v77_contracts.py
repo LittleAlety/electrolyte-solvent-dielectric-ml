@@ -480,6 +480,18 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_full_archive_scanner_is_prepared_and_honest():
+    # the scanner code exists and the download status is honestly "in progress"
+    sc = REPO_ROOT / "scripts" / "b771_independent_data" / "scan_full_thermoml_ionic.py"
+    assert sc.exists()
+    d = load_json(REPO_ROOT / "outputs" / "b771_independent_data"
+                  / "full_archive_download_status.json")
+    assert d is not None
+    assert "DOWNLOAD" in d["status"] or "SCAN" in d["status"]
+    assert d["sha256_expected"] and d["size_bytes_expected"] == 189433115
+    assert "not verified complete" in d["honesty_note"].lower()
+
+
 def test_structure_dynamics_explains_H4():
     d = load_json(REPO_ROOT / "outputs" / "b775_dielectric_spectra"
                   / "b775_structure_dynamics_summary.json")
