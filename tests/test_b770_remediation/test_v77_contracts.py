@@ -480,6 +480,17 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_ionic_packing_characterisation_is_physical():
+    d = load_json(REPO_ROOT / "outputs" / "b776_liquid_properties"
+                  / "ionic_packing_characterisation.json")
+    assert d is not None
+    assert d["n_molecules"] >= 500
+    # ionic liquid densities cluster in a physical band (~1-1.5 g/cm3)
+    assert 900 < d["density_kg_m3"]["median"] < 1500
+    # V_m per heavy atom is a plausible few cm3/mol/atom
+    assert 8 < d["Vm_per_heavy_atom"]["median"] < 18
+
+
 def test_expanded_alpha_crosscheck_quantifies_optical_vs_static():
     d = load_json(REPO_ROOT / "outputs" / "b776_liquid_properties"
                   / "b776_expanded_validation.json")
