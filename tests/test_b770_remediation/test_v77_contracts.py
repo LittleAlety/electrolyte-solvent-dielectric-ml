@@ -480,6 +480,20 @@ def test_model_vs_measured_reproduces_measured_curve():
     assert "beta" in d["assumption"].lower()
 
 
+def test_expanded_alpha_crosscheck_quantifies_optical_vs_static():
+    d = load_json(REPO_ROOT / "outputs" / "b776_liquid_properties"
+                  / "b776_expanded_validation.json")
+    assert d is not None
+    cc = d["alpha_crosscheck"]
+    assert cc["n_salts"] == 3
+    # optical ~5% above static for rigid salts, but not universal (a salt deviates)
+    ratios = cc["ratios"]
+    assert max(ratios) > 1.0 and min(ratios) < 0.95
+    # V_m family medians are physical (small anions small, NTf2 large)
+    fam = d["vm_by_anion_family"]
+    assert fam["formate"]["median"] < fam["bis(trifluoromethylsulfonyl)imide"]["median"]
+
+
 def test_expanded_ionic_polarizability_is_physical():
     rows = load_csv(REPO_ROOT / "outputs" / "b776_liquid_properties"
                     / "ionic_polarizability_expanded.csv")
