@@ -18,9 +18,9 @@
 | A3 | 27 盐 = 22 输入几何错误 + 5 液相未知 + 0 气相化学变化 | CONFIRMED | `b770/integrity_summary.json` |
 | A4 | v7.5.1「偶极臂 MAE 18.106」作废（破损输入） | CONFIRMED | `b770/GEOMETRY_ERRATA.md` |
 | A5 | 历史偶极比修正后小 2.45×（中位，n=3 盐） | SUPPORTED | `b773/descriptor_shift.csv` |
-| A6 | A0（结构）vs A1（+历史破损偶极）：Δ=−0.318，CI[−1.24,+0.53] 跨零、<1.0 → 无可辨作用 | CONFIRMED（阴性对照） | `b773/a0_a1_summary.json` |
+| A6 | 历史偶极诊断，共同队列 21 盐、26 条。留盐 ΔMAE（A1−A0）−0.211，来源聚类区间 [−0.308, 0.322]；留来源 +0.917；留阳离子家族 +0.880，留阴离子家族 −0.230 | EXPLORATORY（隔离的历史描述符） | [分组验证及各自区间](SUBAGENT_PROGRESS_20261203.md) |
 | A7 | 22 显式盐离子级描述符 33 列（体积/A_V/电荷密度/逐离子 HBD 等） | EXPLORATORY（描述性） | `b774/ionic_multiscale_descriptors_v77.csv` |
-| A8 | 构型敏感度 S_μ：EMIM EtSO₄ 0.41 ≫ BF₄/PF₆ 0.08（n=3 试点） | EXPLORATORY | `b774_summary.json` |
+| A8 | Sμ = population σμ/均值。EMIM EtSO₄ 0.1842、BMIM BF₄ 0.0342、BMIM PF₆ 0.0335；EMIM EtSO₄ 的相对极差为 0.4095 | EXPLORATORY（三盐几何试点，频率待验） | [定义与样本](SUBAGENT_PROGRESS_20261203.md) |
 | A9 | Bennett 64 盐 = 36 非咪唑鎓；55 独立新盐（33 非咪唑鎓） | CONFIRMED（计数） | `b771/b771_inventory_summary.json` |
 | A10 | NTf₂ 固定阴离子系列 13 盐横跨 8 阳离子家族 | CONFIRMED（计数） | `b771/b771_inventory_summary.json` |
 | A11 | Bennett 1–18 GHz 窗口**不覆盖完整弛豫**（34/64 两端平台都未到） | CONFIRMED | `b775/b775_summary.json` |
@@ -46,7 +46,7 @@
 
 | # | 结论 | Grade | 证据 |
 |---|---|---|---|
-| B1 | OA 论文静态 ε 在**图**里，非表；12/23 PDF 可下但 0 个机器可读数值表 | CONFIRMED（负） | `b771/oa_extraction_summary.json` |
+| B1 | Sonnleitner 论文恢复两张介电拟合参数表和一张物性表。14/14 个普通 EAN/PAN 静态温度点已属同实验记录 | CONFIRMED（同实验去重） | [原文与恢复清单](SUBAGENT_PROGRESS_20261203.md) |
 | B2 | 图数字化**方法**可行（S221 斜率误差 3.2%），但多系列矢量路径混叠、仅单系列可分离 | SUPPORTED | `b771/figure_digitisation_poc.json` |
 | B3 | Sonnleitner 数字化源为**同 Regensburg 组**，非独立，不入库 | CONFIRMED | `b771/figure_digitisation_poc.json` lineage_caveat |
 
@@ -77,3 +77,7 @@
 ## B776 同盐输运温度响应（2026-12-03）
 
 EXPLORATORY。EAN 在同一实验的 6/14 个温度有完整 Walden 三元组，288.15–338.15 K 的分数 Walden 指数为 0.885725。逐温度删除范围为 0.858472–0.902348。PAN 为 0/12。来源簇和团队均为 1，跨来源与跨家族稳健性尚不可识别。[证据和分母](../../b776_liquid_properties/SONNLEITNER_WALDEN.md)
+
+## B770/B772 频率回收审计（2026-12-03）
+
+归档调度文本明确给出 11 个等待起点。修复后的逐项表保留三盐 0/9、气相候选 0/3 的终态频率证据分母。后续数值筛查合格需同时满足调度成功及远端输入、坐标哈希匹配。[调度快照与验收条件](FREQUENCY_ACCOUNTING_AUDIT.md)

@@ -7,8 +7,6 @@ import re
 from collections import Counter
 from pathlib import Path
 
-import paramiko
-
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / "outputs/b770_geometry_remediation"
 TERMINAL = {
@@ -51,7 +49,45 @@ def parse_frequencies(text, n_atoms):
     }
 
 
+def array_states(accounting, job_id, count):
+    """Expand Slurm's compressed pending ranges, preferring explicit task records."""
+    pending = {}
+    explicit = {}
+    for line in accounting.splitlines():
+        task, state, exit_code = line.split("|")[:3]
+        prefix = f"{job_id}_"
+        if not task.startswith(prefix):
+            continue
+        suffix = task[len(prefix):]
+        if suffix.isdecimal():
+            explicit[suffix] = [state, exit_code]
+            continue
+        group = re.fullmatch(r"\[([0-9,-]+)(?:%\d+)?\]", suffix)
+        if state != "PENDING" or not group:
+            continue
+        for item in group[1].split(","):
+            bounds = re.fullmatch(r"(\d+)(?:-(\d+))?", item)
+            if bounds:
+                first = int(bounds[1])
+                last = int(bounds[2] or first)
+                for index in range(max(1, first), min(count, last) + 1):
+                    pending[str(index)] = [state, exit_code]
+    return pending | explicit
+
+
+def terminal_screen(numerical_status, scheduler_state, exit_code, inputs_match):
+    if numerical_status != "NUMERICAL_MINIMUM_SCREEN_PASS":
+        return numerical_status
+    if scheduler_state != "COMPLETED" or exit_code != "0:0":
+        return "REVIEW_SCHEDULER_EXIT"
+    if not inputs_match:
+        return "REVIEW_REMOTE_INPUT_IDENTITY"
+    return numerical_status
+
+
 def main():
+    import paramiko
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inputs", type=Path)
     parser.add_argument("--receipt", type=Path)
@@ -88,12 +124,7 @@ def main():
 
         job_id = receipt["job_id"]
         acct = command(f"sacct -nPX -j {job_id} -o JobID,State,ExitCode")
-        states = {}
-        for line in acct.splitlines():
-            fields = line.split("|")
-            match = re.fullmatch(job_id + r"_(\d+)", fields[0])
-            if match:
-                states[match[1]] = fields[1:]
+        states = array_states(acct, job_id, len(jobs))
         report = {
             "job_id": job_id,
             "checked_at": command("date -Is"),
@@ -125,7 +156,7 @@ def main():
                     folder = raw / job["run"]
                     folder.mkdir(parents=True, exist_ok=True)
                     hashes = {}
-                    for file in ("job.out", "job.hess"):
+                    for file in ("job.out", "job.hess", "job.inp", "geom.xyz"):
                         try:
                             sftp.stat(receipt["remote_directory"] + "/" + job["run"] + "/" + file)
                         except FileNotFoundError:
@@ -139,6 +170,10 @@ def main():
                         partial.replace(folder / file)
                         hashes[file] = hashlib.sha256((folder / file).read_bytes()).hexdigest()
                     row["output_sha256"] = hashes
+                    row["remote_inputs_match_manifest"] = (
+                        hashes.get("geom.xyz") == job["geometry_sha256"]
+                        and hashes.get("job.inp") == job["input_sha256"]
+                    )
                     if "job.out" in hashes:
                         n_atoms = int(
                             (inputs / job["run"] / "geom.xyz").read_text().splitlines()[0]
@@ -148,8 +183,11 @@ def main():
                                 (folder / "job.out").read_text(errors="replace"), n_atoms
                             )
                         )
-                        if row["status"] == "NUMERICAL_MINIMUM_SCREEN_PASS" and state[1] != "0:0":
-                            row["status"] = "REVIEW_SCHEDULER_EXIT"
+                        row["numerical_status"] = row["status"]
+                        row["status"] = terminal_screen(
+                            row["numerical_status"], state[0], state[1],
+                            row["remote_inputs_match_manifest"],
+                        )
                     else:
                         row["status"] = "MISSING_TERMINAL_OUTPUT"
                 report["runs"].append(row)
