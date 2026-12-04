@@ -89,3 +89,7 @@ EXPLORATORY。EAN 在同一实验的 6/14 个温度有完整 Walden 三元组，
 ## B773 · 历史描述符的来源与家族敏感性
 
 EXPLORATORY。固定预测后删除 Huang 来源的 21/26 条评分，留盐、留来源和留阴离子家族三个方案的 ΔMAE 变号。单独删除咪唑鎓评分行后，留阳离子家族 ΔMAE 从 +0.880 变为 −0.107（剩 4 条）。留来源且要求全新盐时，逐来源删除可使改善幅度从 1.061 降至 0.912。[完整分母与逐组结果](../../b773_corrected_transfer/a0_a1_audited/DELETION_SENSITIVITY.md)
+
+## B772 · 气相质子转移候选构型
+
+EXPLORATORY。三个优化终点中，起点 1 与 3 的重原子 RMSD 为 0.0245 Å；起点 2 与两者相差 1.21–1.22 Å，复合电子能低 7.20–7.24 kJ/mol。保留所有候选，频率待验。[原生日志核对及逐对结果](../../b772_multiconformer_orca/preflight/PROTON_CANDIDATE_PAIRS.md)
