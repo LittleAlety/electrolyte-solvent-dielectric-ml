@@ -37,3 +37,11 @@
 第一版把 new 的 unit 写成 `doi|pair|T`（把同一 pair 的不同温度拆到不同 fold），
 产生泄漏（n=59 单位，GBM 均值 1.489 优于 Looyenga 1.800 被夸大）。已改为
 `doi|pair`（与 dev 的 `ik1|ik2` 一致）；本文件与 json 均为修正后结果。
+
+
+## 4. LODO 更新（2026-12-17）
+
+按 **DOI（来源）** 留一（leave-one-DOI-out，19 个 DOI）重做后：
+GBM-on-Licht 残差模型系统等权 MAE **1.952**，差于 Lichtenecker 1.807 与 Looyenga 1.660
+—— 之前 LOSO 上的提升（1.544）主要来自同 DOI 体系留在训练中的来源泄漏。
+详见 `MIXTURE_ML_LODO_20261217.md`。
