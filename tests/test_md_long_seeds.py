@@ -22,3 +22,7 @@ def test_two_long_seeds_per_system():
     vals = [x["eps_M5_gMD"] for x in m5["rows"] if x["file"].startswith("md_methanol_2000ps")]
     assert len(vals) == 2 and 30.0 < min(vals) and max(vals) < 33.0
     assert (INN4 / "INNOV4_MD_LONG_SEEDS_20261217.md").exists()
+
+
+def test_md_convergence_figure_exists():
+    assert (ROOT / "PUBLICATION_FIGURES" / "09_md_convergence.png").exists()
