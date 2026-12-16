@@ -16,6 +16,7 @@
 | 冻结外部混合集 | `outputs/b752_mixture/independent_mixture_points.csv` | 55 点 / 5 体系 / 1 DOI | DOI 10.1021/acs.jced.8b00755 | 独立 DOI、298.15 K、全 PROTIC | INNOV3 外部 |
 | 新独立混合体系 je9002515 | 全归档扫描输出 + `je9002515_new_mixture_eval.csv` | 110 点/10 T；评测 33 点/3 T | DOI 10.1021/je9002515（NMA+DMAc） | 新 DOI；纯端点同 DOI；密度取本地 density_v01 | INNOV1/3 post-hoc |
 | NBS Circ. 514 结构候选 | `data/processed/nbs514_structure_candidates.csv`（原扫描 `data/interim/nbs514_organic_part1-4.csv`，636 行/626 化合物） | 215 结构解析；121 与 CORE 重叠；73 新静态；21 新频变 | NBS Circ. 514（doi:10.6028/nbs.circ.514），PubChem/CACTUS 名称解析 | compilation-disjoint；主来源独立性未核实；化学排除标签保留 | INNOV1/5 |
+| 外部基准 v2（188 新分子）| `outputs/innovation/innov1/nbs514_open_benchmark_v2.csv` | 188 分子（167 NBS514 expansion + 10 PubChem + 7 open_data_1 + 4 open_data_2）；T 289–303 K；ε 1.89–181 | `data/raw/nbs514_expansion/`、`data/raw/open_data_eps{,2}/`、`data/raw/pubchem_eps/`（W17 既有提取，含 URL/license/sha 字段）| 与 CORE、v1 均不重叠；167 与 v1 同编译；21 为开放文献/PubChem，本轮未重核原始 PDF；静态（freq NaN/0）| INNOV1（V8） |
 | 密度主表 | `data/density_v01.csv` | 182,155 行 | ThermoML 子集 | 用于 je9002515 的 molar volume（≤0.6 K 匹配） | INNOV1 |
 | B100 DFT 描述符 | `outputs/b100/dft_descriptors_b100.csv` | 235 行（status=OK）；125 与 dielectric_v04 重叠 | ORCA / DFT，气相偶极矩、HOMO-LUMO gap 等 | 结构来源与 CORE 对齐；μ 是气相单构象值 | INNOV2/5 |
 | INNOV2 扩展 g_eff 集 | `outputs/innovation/innov2/innov2_expanded_g_eff.csv` | 79 分子 | 上五项交集（ε、T、μ、ρ、n_D） | μ≥0.2 D；T 匹配 ≤5 K；LOOCV | INNOV2/5 |
