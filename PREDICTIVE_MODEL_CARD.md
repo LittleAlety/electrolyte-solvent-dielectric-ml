@@ -12,6 +12,7 @@
 | **M2** | L2 物理（g=1）| ε∞=n_D²、实验 ρ、DFT μ、T、M | ε（Kirkwood–Fröhlich 解） | n=79（条件场景）| MAE 7.52，bias −6.31 |
 | **M4** | L2 预测 g | 结构+μ+gap → log g_eff → 方程反演（需 ρ、n_D） | ε | n=79 LOOCV | MAE **6.96**（vs M1 Δ −2.56，CI 不含 0；vs M2 Δ −0.56，CI 跨 0） |
 | **M3** | L2（文献强基线）| SMILES → GFN2-xTB 构象系综 → CRAFT-ε 有效偶极/ε∞ → ε | ε（298.15 K） | 77 共同分子（LOOCV 对照）| **MAE 4.799**；显著优于 M0/M1/M2/M4（配对 CI 均不含 0） |
+| **M5** | L3 MD 关联（探索）| MD 的 g_MD + ε∞=n_D²、实验 ρ、DFT μ | ε（Kirkwood–Fröhlich 解）| 2 体系（methanol 2 ns；bromobenzene 1 ns），各 2 seed | 初步（n=2，未收敛）：methanol **30.9–32.0**（exp 33.6）；bromobenzene **6.16–7.12**（exp 5.4）；MD 直接 ε 仅 0.5–0.6× 实验；**不能作为预测结论** |
 | **Looyenga / power04 / Bruggeman / Lichtenecker / CM / 线性** | 混合规则 | 纯组分 ε（同 DOI/T）、体积分数 φ、摩尔分数 x | 二元混合 ε(x) | 2,278 点/36 体系/13 DOI LOBO；外部 5 体系 + 1 新体系 | 开发集 Looyenga 0.729、Lichtenecker 0.873；外部 **Lichtenecker 更好** |
 | **超额模型** | INNOV3 | P_ref + x(1−x)θ（protic、|ln ε1/ε2|） | 二元混合 ε(x) | 同上 | 未超过最佳传统规则；外部未确认 |
 
@@ -81,7 +82,9 @@
   不得声称我们的结构→ε 模型优于 CRAFT-ε（见 `INNOV2_M3_CRAFT_EPSILON_20261216.md`）；
 - 不声称 g_eff 可以跨家族预测，或可解释为真实分子间关联；
 - 不将条件场景（ρ、n_D 已知）的精度当作结构筛选精度；
-- 不把混合规则（Looyenga）的开发集优势当通用结论。
+- 不把混合规则（Looyenga）的开发集优势当通用结论；
+- 不把 M5 的 30.9–32.0 / 6.16–7.12 当作模型性能：仅 2 个体系、bromobenzene 1 ns 种子差 15%、
+  固定电荷力场低估 ε ~0.5×、且 M5 的 MD g 与 DFT μ 口径未统一。
 
 ## 6. 复现
 
