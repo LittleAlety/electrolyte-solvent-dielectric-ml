@@ -8,16 +8,19 @@
 
 | # | 研究 | DOI/出处 | 数据规模 | 研究对象 | 预测目标 | 模型 | 独立验证 | 实际候选/实验 |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Yang et al., Data–Knowledge-Dual-Driven Electrolyte Design for Fast-Charging LIBs (2025) | [10.1002/anie.202505212](https://doi.org/10.1002/anie.202505212) | 未核实（高通量计算+ML+实验） | 高温快充电解液 | 电解液配方/溶剂筛选 | 高通量计算 + ML + 知识规则 | 电池实验 | 筛出 ethyl trimethylacetate 等；有电池验证 |
+| 1 | Yang et al., Data–Knowledge-Dual-Driven Electrolyte Design for Fast-Charging LIBs (2025) | [10.1002/anie.202505212](https://doi.org/10.1002/anie.202505212) | 高通量计算 + ML + 实验（摘要/补充材料片段） | 高温快充电解液 | 电解液配方/溶剂筛选 | 高通量计算 + ML + 知识规则 | 电池实验（ETMA/EDMB 电解质 60°C 0.2C 35 循环容量衰减 5.0%/6.5%；见补充材料片段） | 筛出 ethyl trimethylacetate (ETMA)、EDMB 等；有电池验证；补充材料还提及 64 个分子与 Mn²⁺ 结合能筛选 |
 | 2 | Gao et al., Knowledge–Data Dual-Driven Framework for Molecular Properties of Battery Electrolytes (2025) | [10.1002/anie.202416506](https://doi.org/10.1002/anie.202416506) | 未核实 | 电解液分子 | 熔点、沸点、闪点（MP/BP/FP） | KPI 知识–数据双驱动 | 未核实 | 无（分子性质预测） |
 | 3 | Luo et al., PINN + symbolic regression for dielectric constants in organic liquids and water mixtures (2025) | [10.1016/j.molliq.2024.126544](https://doi.org/10.1016/j.molliq.2024.126544) | 未核实 | 有机液体与水混合物 | 介电常数 | PINN + 符号回归（GPTS "Dielectric Constant Predictor"） | 未核实 | 无 |
-| 4 | CRAFT-ε: conformer-resolved atom- and fragment-based theory for static relative permittivity of pure organic liquids | [ScienceDirect S0378381226002700](https://www.sciencedirect.com/science/article/pii/S0378381226002700) | 1,393 种液体（文字片段） | 纯有机液体 | 静态相对介电常数 ε | 构象系综 + 原子/片段偶极理论（仅结构输入） | 交叉验证（对比 Bouteloup–Mathieu：平均 CV RMSE 3.65） | 无；发布 Python 包 craft-epsilon |
+| 4 | CRAFT-ε: conformer-resolved atom- and fragment-based theory for static relative permittivity of pure organic liquids | [ScienceDirect S0378381226002700](https://www.sciencedirect.com/science/article/pii/S0378381226002700)；arXiv [2610.28850](https://arxiv.org/abs/2610.28850) | **1,393 种液体（ε 1.5–183）**；41 个拟合参数 | 纯有机液体 | 静态相对介电常数 ε（298.15 K） | GFN2-xTB/ALPB 构象系综 + 原子/片段有效偶极理论（仅结构输入）| **5-fold CV AAD 2.40，R² 0.93**（arXiv 摘要）；in-sample AAD 2.158 / RMSE 3.814；对比 Bouteloup–Mathieu CV RMSE 3.65（片段）| 无；发布 Python 包 craft-epsilon（MIT） |
 | 5 | Accelerated Screening of Electrolyte Solvents for High Safety Batteries Using ML (2026) | [10.1021/acs.jpcb.5c07717](https://doi.org/10.1021/acs.jpcb.5c07717) | DIPPR 801 | 电解液溶剂 | 闪点、熔点、介电常数、黏度 | 图神经网络（结构→性质） | 未核实 | 两路筛选（Mcule、GDB-13）；介电常数阈值 ≥7；候选可商购 |
 | 6 | Yang et al., A Unified Predictive and Generative Solution for Liquid Electrolyte Formulation (2026) | [10.1038/s42256-025-01173-w](https://doi.org/10.1038/s42256-025-01173-w) / arXiv:2504.18728 | 计算+实验文献数据 + 大量 MD 模拟 | 液体电解液配方（含盐/浓度） | 离子电导率、溶剂化结构等 | 前向预测（置换不变、T/盐浓度依赖）+ 反向生成（首个分子混合物生成框架） | 实验验证 | 3 个电解质；实验确认高电导与阴离子富集溶剂化 |
 
-补充：CRAFT-ε 的相关结果页面（arXiv 文档片段）报告 1,393 种液体内样本 AAD = 2.16、
-RMSE = 3.81，且其柯克伍德关联“未显式计算而吸收进有效偶极”——这一点与本项目
-g_eff 反演的口径直接相关，需取得全文核对。
+补充：CRAFT-ε（arXiv:2610.28850）报告 1,393 种液体 ε 1.5–183 上 5-fold CV AAD 2.40、
+R² 0.93；in-sample AAD 2.158 / RMSE 3.814；41 个参数；构象平均对含多个极性基团的
+液体是必要的；其取向关联“未显式计算而吸收进有效偶极”——这与本项目 g_eff 反演口径
+直接相关。**本轮已在本仓库实际安装并运行 craft-epsilon 1.0.0 + xtb 6.7.1**（n=79：
+77 成功，MAE 4.82；2 个因 <2 碳被模型域拒绝），作为 M3 基线（见
+`outputs/innovation/innov2/INNOV2_M3_CRAFT_EPSILON_20261216.md`）。
 
 ## 2. 已有研究尚未充分解决的问题（我们的机会）
 
@@ -28,7 +31,8 @@ g_eff 反演的口径直接相关，需取得全文核对。
 2. **非理想混合的体系级泛化**：现有混合规律（线性/Lichtenecker/CM/幂平均等）在
    单一体系内拟合好，但**留一体系**的严格评估少；我们在 36 个开发体系上发现
    Looyenga 显著优于 Lichtenecker（16.5%），但冻结外部 5 体系与新发现的强氢键体系
-   都没有复现——说明"哪种混合规律更好"强烈依赖化学家族，需要体系级适用域。
+   都没有复现；修正后全归档的 20 个新体系（23 组）上又是 Lichtenecker 最好但含水体系
+   摩尔线性最好——说明"哪种混合规律更好"强烈依赖评价单位、是否含水与化学家族。
 3. **数据来源独立性与测量口径**：多数数据集把不同来源、温度、频率、导电体系放到
    一起，缺乏严格的分子/家族/DOI/体系级独立划分。我们的全归档扫描发现纯液体静态 ε
    在 ThermoML 中已基本被本地集覆盖（仅新增 1 分子），说明**新增数据必须靠文献/图表**，
