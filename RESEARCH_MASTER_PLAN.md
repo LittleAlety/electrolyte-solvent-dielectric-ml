@@ -35,7 +35,7 @@ L3 显式分子间关联或 MD、L4 独立实验，哪一层已经足够；并�
 | P0 | INNOVATION-0 竞争研究表 `NOVELTY_MAP.md` | 待做（需读 6 篇文献） |
 | P0 | INNOVATION-1 独立实验基准（≥30 新增中性分子 / ≥10 混合体系目标） | 待做 |
 | P0 | INNOVATION-3 非理想混合 | 第一轮完成（PASS/FAIL 见 `HYPOTHESIS_REGISTER.md`） |
-| P0 | INNOVATION-2 极化分解与 g_eff 反演（M0–M5） | 待做 |
+| P0 | INNOVATION-2 极化分解与 g_eff 反演（M0–M5） | **第一轮已跑（n=18；M3/M5 未运行）**；见 `docs/innovation/INNOV2_RESULTS_20261216.md` |
 | P1 | INNOVATION-4 MD 验证（先 B755 复核） | 待做 |
 | P1 | INNOVATION-5 物理信息充分性分级 | 待做 |
 | P1 | INNOVATION-6 逆向溶剂设计 | 待做（依赖可靠模型） |

@@ -19,6 +19,22 @@
 且共享一个组分，`excess_cm` 出现与 LOBO 相反的高外推（0.2695 vs LOBO 1.0839）——记为
 开放异常，不当作证据。
 
+
+## 1b. 本轮已跑第一轮（描述性，未设数值判据）：INNOVATION-2 极化分解与 g_eff 反演
+
+脚本：`scripts/innovation/innov2_g_eff.py`；报告：`docs/innovation/INNOV2_RESULTS_20261216.md`；
+数据：`outputs/innovation/innov2/innov2_polarization.json`。
+
+- 方程与自检：Kirkwood–Fröhlich（SI），g→ε→g 往返最大误差 < 1e-9。
+- 可用匹配集：22 个中性分子（ε, n_D, ρ, DFT μ, DFT α 五项齐全）；μ<0.2 D 的 4 个
+  非极性分子 g 不可辨识，剔除 → **n=18**。
+- g_eff：中位 3.224，范围 [0.603, 10.817]（g<1: 4；g>1: 14）。
+- 模型（LOOCV ridge，目标 ε）：M0 结构 7.873；**M1 结构+DFT 5.485**；
+  M2 g=1 物理 7.465（bias −6.39）；M4 预测 log g 反演 7.009。
+- M3（CRAFT-ε，需 xtb 构象记录）与 M5（MD，无匹配中性数据）**未运行**。
+- 结论：这一轮只作物理分解与可行性演示（n=18，未设门槛、不能作显著结论）；
+  `M1>M0` 与 `M4>M2` 是描述性观察。下一步：扩样、并列 ε∞ 定义、按 H 键家族分层。
+
 ## 2. 待检验（尚未预注册数值判据）
 
 | 编号 | 方向 | 当前状态 |
