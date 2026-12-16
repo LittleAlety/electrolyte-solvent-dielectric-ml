@@ -93,3 +93,17 @@
 - 高 ε 共溶剂（DMI/DMSO/DMF/DMA/TMP）都是**强极性、H 键/配位溶剂**，与 Li⁺ 强配位、
   可能影响 SEI/氧化稳定性；本报告不声称它们是好电解液。
 - 候选的 De 来自 COMBAT 编译（只有两个冲突 NMA/ACN 被剔除），其**主来源未核实**。
+
+## 8. 2026-12-17 更新：外部验证信息对设计排序的启示
+
+- **CRAFT-ε 是当前最强的 ε 预测基线**：benchmark v2 的 146 共同分子上 MAE 1.57 vs
+  M0 7.50；排序可靠性 Kendall τ 0.738（Top-10 重叠 0.90）vs M0 0.217（0.30）。
+  因此**任何基于预测的候选排序都应优先用 CRAFT-ε/M3，而不是我们的 M0**；同样必须
+  注明 CRAFT 训练集未知（可能重叠，分数可能偏乐观）。
+- **筛选 v2（CRAFT 补缺测）**：COMBAT 56 个溶剂全部有 CRAFT 预测；对 27 个有实测 De 的
+  分子 CRAFT MAE 3.63。允许缺测用 CRAFT 预测后，严格候选从 7（5+2）→ **8（6+2）**；
+  新增 **MEIM（1-甲基咪唑，ε_CRAFT=33.92，无实测 De）**，`eps_source=CRAFT_predicted`
+  （`outputs/innovation/innov6/innov6_candidates_v2.csv`）。
+- 本报告的表仍以 **COMBAT 实测 De** 为主（不是模型预测）；MTBE 的 2.6 vs 4.5 文献分歧
+  已标注（benchmark v2 交叉核对）。
+- 状态不变：**所有候选均无电解液实验验证（SCREENING_ONLY）**，纯溶剂物性 ≠ 电解液性能。
