@@ -151,3 +151,15 @@ LOOCV 会把同源样本当独立。按 DOI 分组后，M0/M1 的 MAE 接近翻�
   它对我们 M0 是外部测试（M0 只在 n=79 上拟合）。
 - 输出：`outputs/innovation/innov2/{craft_epsilon_benchmark_v2.json, craft_epsilon_benchmark_v2_eval.json, INNOV2_CRAFT_BENCHMARK_V2_20261217.md}`；
   脚本 `scripts/innovation/{run_craft_epsilon_benchmark_v2.py, analyze_craft_epsilon_benchmark_v2.py}`。
+
+## 9. 2026-12-17 追加：CRAFT-ε 在 COMBAT 实测 ε（29 个，含 8 个 new）上的准确度（V17）
+
+- COMBAT 56 个溶剂中 29 个有实测 De；CRAFT-ε 对全部 56 个有预测（298.15 K）。
+- **全部 29**：CRAFT MAE 10.27（中位 2.16），M0 15.56，CRAFT 更好 24/29。
+- **剔除 NMA/ACN 文献冲突后 27 个**：CRAFT **3.63**（中位 2.01）vs M0 14.90，CRAFT 更好 24/27。
+- **new 8（V7 同一组 8 个非 v04/非 NBS514 分子）**：CRAFT **4.06** vs M0 **17.42**，7/8 更好
+  （唯一更差是 DMT：5.53 vs 0.95）。
+- 与 v04/NBS514 重叠的 21 个：CRAFT MAE 12.63（含 NMA 178.47→22.33 的 156 大误差；剔除冲突后 3.63）。
+- 输出：`outputs/innovation/innov6/{craft_epsilon_combat_accuracy.json, INNOV2_CRAFT_COMBAT_20261217.md}`。
+- 边界：COMBAT 的 De 为文献汇编、有 NMA/ACN 冲突；new 8 只有 8 个分子，CI 很宽；
+  CRAFT 训练集未公开（重叠未知）。CRAFT-ε 仍是最强基线、我们尚未超过。
