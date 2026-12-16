@@ -32,3 +32,7 @@ def test_craft_cache_has_150_entries():
 
 def test_report_exists():
     assert (INN2 / "INNOV2_CRAFT_BENCHMARK_V2_20261217.md").exists()
+
+
+def test_figure_08_exists():
+    assert (ROOT / "PUBLICATION_FIGURES" / "08_craft_external_v2.png").exists()
