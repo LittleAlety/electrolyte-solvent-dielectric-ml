@@ -12,24 +12,25 @@
 
 ## 2. 二元混合静态介电
 
-| 指标 | 数值 |
+> **修正（2026-12-16）**：初版扫描遗漏了"温度是 ThermoML Constraint 而非 Variable"的
+> 文件（ThermoML v2020 格式）。修正后重新扫描的数字如下（旧数字 3,064/43/15 已过时）。
+
+| 指标 | 修正后数值 |
 |---|---:|
-| 候选数据点 | 3,064 |
-| 二元体系 | 43 |
-| DOI | 15 |
+| 候选数据点 | 3,737 |
+| 二元体系 | 85 |
+| DOI | 25 |
 | 对照开发集 | 36 体系 / 13 DOI / 2,278 点 |
-| 相对开发集新增体系 | 7 |
-| 其中有纯端点、可完整建模的**新 DOI 体系** | **1**（10.1021/je9002515） |
-| 新 DOI（另一个） | 10.1021/acs.jced.5b00369（2 体系，仅稀溶液 x≤0.09，无端点） |
-| 已有 DOI 但开发集未含的体系 | 10.1021/je600515j 的 4 个胺+水体系（x∈[0.2,0.8]，无端点） |
+| 相对开发集新增体系 | 49（来自 13 个 DOI） |
+| 其中有纯端点、可完整评测的新体系组 | 20 体系 / 23 个 (DOI,pair,T) 组（见 `innov3_new_mixtures`） |
 | 离子体系 | 0 行 |
 
-**新独立体系 10.1021/je9002515**：N-methylacetamide + N,N-dimethylethanamide，
-110 点、10 个温度（303.15–393.15 K）、x∈[0,1]、每温度含纯端点，
-ε 范围 24.9–178.5。这是本轮唯一"同 DOI、同温度、含纯端点"的全新独立二元体系。
+**新独立体系例：10.1021/je9002515**（N-methylacetamide + N,N-dimethylethanamide，
+110 点、10 个温度 303.15–393.15 K、x∈[0,1]、每温度含纯端点、ε 24.9–178.5）。
+另外新增有端点的体系还包括 glycerol+酰胺、DMSO+醇、水+醇/乙酸/1-甲基咪唑等
+（详见 `outputs/innovation/innov3_new_mixtures/NEW_MIXTURE_EXTERNAL_20261216.md`）。
 
-跳过计数：`binary_without_static_eps`=58,157（多数为密度/黏度等），
-`binary_without_mole_fraction`=19，`missing_T_or_x`=566。
+跳过计数：`binary_without_static_eps`=58,157，`binary_without_mole_fraction`=16。
 
 ## 3. 纯液体静态介电
 

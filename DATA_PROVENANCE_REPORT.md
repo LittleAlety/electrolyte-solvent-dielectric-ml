@@ -11,7 +11,7 @@
 | 全 ThermoML 归档 | `data/raw/thermoml_full_dl/Thermoml_full.tgz` | 189,433,115 B；11,923 XML | NIST ThermoML 全归档；sha256 `231161b5e443dc1ae0e5da8429d86a88474cb722016e5b790817bb31c58d7ec2` | 下载并校验（B771） | INNOV1/INNOV2 扫描 |
 | 全归档密度/折射率（CORE 分子） | `outputs/innovation/innov2/archive_density_ri_records.csv` | 59,735 条；覆盖 247 中 180 密度 / 151 折射率 / 148 两者 | 全归档单组分，纯液体 | 匹配容差 ≤5 K；未逐值人工复核 | INNOV2 |
 | 全归档纯液体静态 ε 扫描 | `outputs/innovation/innov1/termoml_pure_dielectric_candidates.csv` | 1,644 点 / 102 分子 / 34 DOI | 全归档 zero-frequency | 相对 `dielectric_v04` 仅新增 1 分子 | INNOV1 |
-| 全归档二元混合静态 ε 扫描 | `outputs/innovation/innov1/termoml_binary_dielectric_candidates.csv` | 3,064 点 / 43 体系 / 15 DOI | 全归档（2 组分，摩尔分数） | 新增 7 体系，其中仅 1 个新 DOI 体系含端点可用 | INNOV1/3 |
+| 全归档二元混合静态 ε 扫描（2026-12-16 修正）| `outputs/innovation/innov1/termoml_binary_dielectric_candidates.csv` | **3,737 点 / 85 体系 / 25 DOI**（修正前 3,064/43/15）| 全归档（2 组分，摩尔分数；含 Constraint 温度/组成）| 相对开发集新增 49 体系/13 DOI；20 个新体系有同 T 双端点（23 组）可完整评测 | INNOV1/3 |
 | 二元混合开发集 | `outputs/b750_completion/mixtures/mixture_cm_corrected.csv` | 2,278 点 / 36 体系 / 13 DOI | ThermoML 子集，纯组分同 DOI/T 匹配 | 开发集（LOBO/LODO/LOMO） | INNOV3 |
 | 冻结外部混合集 | `outputs/b752_mixture/independent_mixture_points.csv` | 55 点 / 5 体系 / 1 DOI | DOI 10.1021/acs.jced.8b00755 | 独立 DOI、298.15 K、全 PROTIC | INNOV3 外部 |
 | 新独立混合体系 je9002515 | 全归档扫描输出 + `je9002515_new_mixture_eval.csv` | 110 点/10 T；评测 33 点/3 T | DOI 10.1021/je9002515（NMA+DMAc） | 新 DOI；纯端点同 DOI；密度取本地 density_v01 | INNOV1/3 post-hoc |

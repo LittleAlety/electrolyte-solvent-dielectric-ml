@@ -140,8 +140,24 @@ def main():
                         vinfo[vn] = ("P", "", "")
                     else:
                         vinfo[vn] = ("O", "", "")
+                # constraints: in many ThermoML v2020 files the temperature (and/or a
+                # fixed composition) is a Constraint, not a Variable.  Handle both.
+                cinfo_T = None
+                cinfo_X = []
+                for c in ds:
+                    if loc(c.tag) != "Constraint":
+                        continue
+                    tags = {loc(e.tag) for e in c.iter()}
+                    if "eTemperature" in tags:
+                        v = fnum(find(c, "nConstraintValue"))
+                        if v is not None:
+                            cinfo_T = v
+                    elif "eComponentComposition" in tags:
+                        cinfo_X.append((find(c, "eComponentComposition"),
+                                        fnum(find(c, "nConstraintValue")), find(c, "nOrgNum")))
                 comp_kinds = {k: inf[1] for k, inf in vinfo.items() if inf[0] == "X"}
-                if not any("mole" in (s or "").lower() for s in comp_kinds.values()):
+                if not (any("mole" in (s or "").lower() for s in comp_kinds.values())
+                        or any("mole" in (t or "").lower() for t, _, _ in cinfo_X)):
                     skip["binary_without_mole_fraction"] += 1
                     continue
                 for nv in ds:
@@ -168,6 +184,12 @@ def main():
                             temp = val
                         elif inf[0] == "X" and "mole" in (inf[1] or "").lower():
                             xparts[vn] = (val, inf[2] or "")
+                    if temp is None:
+                        temp = cinfo_T
+                    if not xparts and cinfo_X:
+                        for i, (ctext, cval, cnum) in enumerate(cinfo_X):
+                            if cval is not None and "mole" in (ctext or "").lower():
+                                xparts[f"c{i}"] = (cval, cnum or "")
                     if temp is None or not xparts:
                         skip["missing_T_or_x"] += 1
                         continue
