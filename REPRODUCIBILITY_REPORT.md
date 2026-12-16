@@ -188,3 +188,35 @@ python scripts/innovation/make_publication_figures.py
 `test_craft_epsilon_m3.py`、`test_mixture_rule_domain.py`、`test_mixture_ml_lobo.py`、`test_mixture_ml_lodo.py`、
 `test_md_time_convergence.py`、`test_craft_epsilon_benchmark_v2.py`、`test_innov6_screening_v2.py`、
 `test_conformal_external_v2.py`、`test_md_finitesize.py`、`test_md_structure.py`。
+
+## 10. 2026-12-17 最终补充（rounds 29–50）
+
+### 10.1 长时 MD（120 分子，固定电荷 OpenFF/NAGL，200–4000 ps）
+
+- 脚本：`scripts/innovation/innov4_md_small.py`（运行）、`innov4_long_run_summary.py`（汇总所有 md_*.json）、
+  `innov4_finitesize_methanol.py`、`innov4_compare_seeds.py`、`innov4_time_convergence.py`、`innov4_md_structure.py`。
+- 长时运行输出：`outputs/innovation/innov4/md_methanol_{2000ps_seed20261221,2000ps_seed20261222,4000ps_seed20261223}.json`、
+  `md_bromobenzene_{1000ps_seed20261221,1000ps_seed20261222,2000ps_seed20261223}.json`
+  （另有 200/600 ps、N=60/240、structure 100 ps）。
+- 关键结果：methanol 2 ns 两种子 17.712/17.121（3.4%），4 ns 18.582（n_eff 114.8）；
+  bromobenzene 1 ns 3.140/3.628、2 ns 3.514（n_eff 43.8）；均仍为实验的 0.5–0.65×。
+- M5（MD g → KF）：methanol 30.9–33.6；bromobenzene 6.16–7.12；见 `INNOV2_M5_SENSITIVITY_20261217.md`。
+- 图：`PUBLICATION_FIGURES/07_md_structure.png`、`PUBLICATION_FIGURES/09_md_convergence.png`。
+
+### 10.2 其它新分析
+
+- 排序可靠性（benchmark v2，146 同分子）：CRAFT τ 0.738/Top-10 0.90 vs M0 0.217/0.30
+  （`outputs/innovation/innov5/ranking_reliability_v2.json`、`innov5_ranking_metrics.py`）。
+- CRAFT 误差按家族（benchmark v2）：amide/aldehyde/ketone/alcohol 较差；alkane/aromatic 近完美
+  （`craft_epsilon_benchmark_v2_by_family.json`）。
+- CRAFT 在 COMBAT 实测（29，含 new 8）：剔 NMA/ACN 冲突 27 → MAE 3.63；new 8 → 4.06 vs M0 17.42
+  （`craft_epsilon_combat_accuracy.json`）。
+- 图：`PUBLICATION_FIGURES/08_craft_external_v2.png`。
+- G1–G6 验收状态更新：`docs/innovation/GATES_G1_G6_20261216.md`（判定不变：G2 FAIL，G5/G6 NOT_ACHIEVED）。
+
+### 10.3 测试
+
+本轮新增测试：`test_md_1ns_bromobenzene.py`、`test_md_bromobenzene_2ns.py`、`test_md_2ns_methanol.py`、
+`test_md_4ns_methanol.py`、`test_md_long_seeds.py`、`test_m5_md_g_sensitivity.py`、`test_craft_epsilon_combat_accuracy.py`、
+`test_craft_v2_by_family.py`、`test_ranking_reliability.py` 等。
+创新相关测试合集（`test_innov*`、`test_md*`、`test_craft*`、`test_mixture*` 等）**72 passed**（2026-12-17）。
