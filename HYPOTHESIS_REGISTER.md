@@ -146,3 +146,6 @@ g_tilde = g_eff·(μ_dft/μ_eff)² 使 protic/nonprotic 的 g_eff 差异消失�
   n_eff 34.5）→ 与 seed 20261221 的 17.712 差 3.4%（g 差 3.6%）→ **2 ns 下 methanol 种子稳定**；
   bromobenzene 1 ns seed 20261222 ε_MD 3.628（g 1.089，n_eff 25.6）vs seed 20261221 的 3.140
   → 差 15%，**1 ns 仍未收敛**。详见 `outputs/innovation/innov4/INNOV4_MD_LONG_SEEDS_20261217.md`。
+- **bromobenzene 2 ns（seed 20261223）**：ε_MD 3.514（g 1.0416，n_eff 43.8）→ 落在 1 ns 两种子
+  （3.140/3.628）之间，跨 1–2 ns 仍 3.14–3.63（±15%），约为实验 5.4 的 0.65×；M5 6.89。
+  → bromobenzene 收敛仍慢；甲醇 4 ns 运行中。
