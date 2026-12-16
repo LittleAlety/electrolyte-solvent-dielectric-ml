@@ -116,3 +116,17 @@ g_tilde = g_eff·(μ_dft/μ_eff)² 使 protic/nonprotic 的 g_eff 差异消失�
 - v7.7 当前 `IN_PROGRESS`、定时 PAUSED；科学准入 7 起点/4 盐/4 极小值；A3 不可识别；
   正式 H1 共同队列未运行（`V77_GOAL_STATUS.json`、`CURRENT_STAGE.json`）。
 - 不因本轮新计划改写 v7.7 已冻结的结论与失败分母。
+
+## 2g. 2026-12-17 后续（rounds 29–34 的补充与更正）
+
+| 项 | 结果 / 更正 |
+|---|---|
+| INNOV4 有限尺寸（同种子） | seed 20261219：N=60 12.52 → N=120 13.50 → N=240 17.06；N=120 跨 3 seed **13.5–16.65** → 200 ps 下**有限尺寸与 seed/采样噪声不可分离**；**撤回初版 "N=60 明显偏小 −23%"**（那是 seed 混淆）|
+| INNOV4 结构/动力学（100 ps，单 seed）| O–O RDF 0.27 nm（g 3.73）、O–H 0.17 nm；给体 H-bond 0.79/分子；粗略 D 1.99e-9 m²/s（未有限尺寸校正）|
+| INNOV2 M5 敏感性（全部 MD 运行）| methanol 22.4–30.8（N=60 22.4；N=120/240 28.7–30.8）、bromobenzene 4.3–7.1（exp 5.4）→ 强依赖未收敛 g；按 μ 换算"一致口径"后 methanol 36.6、溴苯 10.1（更差）|
+| INNOV2 CRAFT 误差家族（v2）| amide 15.6、aldehyde 6.0、ketone 3.5、alcohol 3.4；alkane 0.14、aromatic 0.43 → CRAFT 优势在非质子/弱极性 |
+| INNOV2 CRAFT @ COMBAT 实测 | 剔除 NMA/ACN 冲突后 27 个 MAE 3.63；new 8 4.06 vs M0 17.42（7/8）|
+| INNOV5 排序可靠性（benchmark v2，146） | CRAFT Kendall τ 0.738、Top-10 重叠 0.90、regret@10 −0.40；M0 τ 0.217、0.30、−8.08 |
+
+- **G2 仍未通过**（最强公平基线 CRAFT-ε，我们无模型超过）。
+- 需保留的 caveat：CRAFT 训练集未公开、外部数值可能偏乐观；N=60 结论已撤回。
