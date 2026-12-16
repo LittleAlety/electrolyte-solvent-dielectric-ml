@@ -87,3 +87,21 @@ build_nbs514_benchmark.py, evaluate_structure_model_nbs514.py,
 make_publication_figures.py}`；混合规则：
 `scripts/innov3_mixture/mixture_rules_evaluation.py`。
 全部输出在 `outputs/innovation/`、`outputs/innov3_mixture/`；测试 `tests/test_innov*.py`。
+
+## 7. 可调用预测程序（CLI）
+
+`scripts/innovation/predict_dielectric.py`（三种模式，研究原型，不是生产模型）：
+
+```
+python scripts/innovation/predict_dielectric.py --smiles "CCO" --mode structure
+python scripts/innovation/predict_dielectric.py --smiles "CCO" --mode conditional \
+    --mu-d 1.69 --density 789 --n-d 1.361
+python scripts/innovation/predict_dielectric.py --smiles "CCO" --mode g-predicted \
+    --mu-d 1.69 --gap 7.5 --density 789 --n-d 1.361
+```
+
+- `structure` = M0（结构描述符+T→ε）；`conditional` = M2（g=1 物理方程，需实验
+  ρ、n_D、DFT μ）；`g-predicted` = M4（预测 log g_eff 再反演）。
+- 每个模式打印 `epsilon_hat` 与训练集 LOOCV MAE（M0 11.04 / M2 7.52 / M4 6.96）。
+- 测试：`tests/test_predict_dielectric_cli.py`（3 项，通过）。
+- 未包含在 CLI 中的模型：CRAFT-ε（M3，外部包）与 MD（M5，无收敛数据）。
