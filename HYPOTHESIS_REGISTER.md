@@ -101,6 +101,16 @@ g_tilde = g_eff·(μ_dft/μ_eff)² 使 protic/nonprotic 的 g_eff 差异消失�
   （显式 H 键网络/MD）或更好构象系综。这是“物理信息充分性分级”第一个可检验的边界。
 - 不改变 G2 FAIL（总体 MAE CRAFT 仍胜）。
 
+
+## 2f. M5 首次尝试（2026-12-17）
+
+- `scripts/innovation/innov2_m5_md_g.py`：把 600 ps 固定电荷 MD 的 kirkwood_g 代入我们的
+  Kirkwood–Fröhlich 方程（ε∞=n_D²、μ=DFT μ）。
+- methanol：M2(g=1) 10.39 → **M5(g_MD) 29.12**（ε_exp 33.6）；bromobenzene：6.69 → **7.11**
+  （ε_exp 5.4）。
+- n=2；MD 未收敛（n_eff 14.4/25.4）；口径不同（μ_MD vs μ_dft）→ 不能宣称成立；
+  但 M5 从 NOT RUN 变成“有条件的首次结果”。
+
 ## 3. 继承的 v7.7 状态（不属本轮新假设）
 
 - v7.7 当前 `IN_PROGRESS`、定时 PAUSED；科学准入 7 起点/4 盐/4 极小值；A3 不可识别；
