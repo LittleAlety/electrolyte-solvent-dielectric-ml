@@ -143,3 +143,46 @@ python scripts/innovation/make_publication_figures.py
 - `505fd4d` INNOV1 NBS514 benchmark v1
 - `f169620` INNOV2 n=79 models
 - `a5faef4` INNOV2 g_eff expansion n=18→79
+
+## 9. 2026-12-17 补充（rounds 14–28）
+
+### 9.1 新增脚本
+
+| 主题 | 脚本 |
+|---|---|
+| CRAFT-ε 运行（n=79 / benchmark v2 / COMBAT）| `scripts/innovation/{run_craft_epsilon_n79.py, run_craft_epsilon_benchmark_v2.py, run_craft_epsilon_combat.py}` |
+| CRAFT-ε 分析 | `scripts/innovation/{analyze_craft_epsilon_n79.py, analyze_craft_epsilon_benchmark_v2.py, analyze_craft_combat.py}` |
+| CRAFT 残差 Δ-learning（负结果）| `scripts/innovation/innov2_delta_craft.py` |
+| 混合规则适用域 / ML 残差 / LODO | `scripts/innovation/{mixture_rule_domain.py, mixture_ml_lobo.py, mixture_ml_lodo.py}` |
+| MD 时间收敛 / 有限尺寸 / 结构 | `scripts/innovation/{innov4_compare_seeds.py, innov4_time_convergence.py, innov4_finitesize_methanol.py, innov4_md_structure.py, innov4_md_structure_figure.py}` |
+| 共形区间外覆盖 | `scripts/innovation/innov5_conformal_external.py` |
+
+### 9.2 新结果要点
+
+- CRAFT-ε（M3）n=79：77/79 成功，MAE 4.823（与另一会话 4.799 一致）；benchmark v2 148 个：
+  MAE 1.693 vs M0 7.496（Δ−5.92 CI [−7.99,−4.47]）；NBS514 v1 65 in-domain：2.451 vs 6.455；
+  CRAFT 训练集未公开、可能重叠 → 外部数值可能偏乐观。
+- CRAFT 残差 Δ-learning：LOOCV 相关 ≈−0.05，M3+残差 MAE 6.39–11.99（差于 4.80）→ 无信号。
+- 混合规则适用域：water→mole_linear 改善新集（3.10→2.33）但 dev 变差（0.87→0.98）；
+  GBM-on-Licht 残差 LOSO 1.544 **在 LODO(19 DOI) 为 1.952**（劣于 Licht 1.807 / Looyenga 1.660）→ 来源泄漏。
+- MD：200 ps×2 seed + 600 ps（methanol 16.65/15.95/16.15，n_eff 8.5/10/14.4；
+  bromobenzene 2.15/3.04/3.63，n_eff 15.1/5.0/25.4）→ 未收敛；有限尺寸 methanol：
+  N=60 12.52、N=120 ~16.3、N=240 17.06（n_eff 3.4）→ N=60 不可用；
+  RDF O–O 峰 0.27 nm（g 3.73）、O–H 0.17 nm、H-bond 0.79/分子、粗略 D 1.99e-9 m²/s（100 ps）。
+- 共形：M0 q90=18.03 覆盖 benchmark v2 的 92.9%（n=184）；CRAFT q90=7.46 覆盖 97.3%（n=148）。
+- INNOV6 筛选 v2：用 CRAFT 补 27 个缺 De 溶剂（CRAFT vs 27 实测 De MAE 3.63）→ 严格候选 6+2=8
+  （新增 MEIM，ε 为 CRAFT 预测 33.9，已标 `eps_source=CRAFT_predicted`）。
+
+### 9.3 新增输出
+
+`outputs/innovation/innov2/{craft_epsilon_n79*.json, craft_epsilon_benchmark_v2*.json, innov2_delta_craft.json, INNOV2_CRAFT_*.md}`、
+`outputs/innovation/innov3_new_mixtures/{mixture_rule_domain.json, mixture_ml_lobo.json, mixture_ml_lodo.json, *.md}`、
+`outputs/innovation/innov4/{md_*600ps*, md_finitesize_methanol.json, md_methanol_structure.json, INNOV4_MD_*.md}`（含 `PUBLICATION_FIGURES/07_md_structure.png`）、
+`outputs/innovation/innov5/conformal_external_v2.json`、`outputs/innovation/innov6/{craft_epsilon_combat.json, innov6_screening_v2.json, innov6_candidates_v2.csv}`。
+
+### 9.4 测试
+
+新增测试文件：`test_new_mixture_external.py`、`test_reproducibility_report.py`、`test_innov4_seed_repeat.py`、
+`test_craft_epsilon_m3.py`、`test_mixture_rule_domain.py`、`test_mixture_ml_lobo.py`、`test_mixture_ml_lodo.py`、
+`test_md_time_convergence.py`、`test_craft_epsilon_benchmark_v2.py`、`test_innov6_screening_v2.py`、
+`test_conformal_external_v2.py`、`test_md_finitesize.py`、`test_md_structure.py`。
