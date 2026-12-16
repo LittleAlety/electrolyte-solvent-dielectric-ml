@@ -1,0 +1,64 @@
+# PREDICTIVE MODEL CARD — REPO B 创新计划（2026-12-16，round 6）
+
+状态：**研究原型，非生产模型**。所有指标来自小样本（n=18–79）内部交叉验证与
+3 次外部尝试；**没有任何模型通过预注册的外部 ≥10% 改善门槛**。
+
+## 1. 模型清单
+
+| 模型 | 层级 | 输入 | 输出 | 训练/评估数据 | 主要指标 |
+|---|---|---|---|---|---|
+| **M0** | L0 结构 | RDKit 10 描述符 + T | ε | n=79 LOOCV；外测 73 NBS514 | LOOCV MAE 11.04；外测 8.46（均值基线 9.67） |
+| **M1** | L1 结构+DFT | M0 + DFT 气相 μ + HOMO-LUMO gap | ε | n=79 LOOCV | MAE 9.53（vs M0 Δ −1.51，CI 含 0） |
+| **M2** | L2 物理（g=1）| ε∞=n_D²、实验 ρ、DFT μ、T、M | ε（Kirkwood–Fröhlich 解） | n=79（条件场景）| MAE 7.52，bias −6.31 |
+| **M4** | L2 预测 g | 结构+μ+gap → log g_eff → 方程反演（需 ρ、n_D） | ε | n=79 LOOCV | MAE **6.96**（vs M1 Δ −2.56，CI 不含 0；vs M2 Δ −0.56，CI 跨 0） |
+| **Looyenga / power04 / Bruggeman / Lichtenecker / CM / 线性** | 混合规则 | 纯组分 ε（同 DOI/T）、体积分数 φ、摩尔分数 x | 二元混合 ε(x) | 2,278 点/36 体系/13 DOI LOBO；外部 5 体系 + 1 新体系 | 开发集 Looyenga 0.729、Lichtenecker 0.873；外部 **Lichtenecker 更好** |
+| **超额模型** | INNOV3 | P_ref + x(1−x)θ（protic、|ln ε1/ε2|） | 二元混合 ε(x) | 同上 | 未超过最佳传统规则；外部未确认 |
+
+## 2. 适用场景（必须分开报告）
+
+- **结构部署场景**（只有 SMILES/结构+计算描述符）：M0、M1。
+- **条件预测场景**（已知纯组分/纯液体实验 ε、或 ρ 与 n_D）：M2、M4、混合规则。
+  **不得把条件场景精度当作结构筛选精度**。
+- M4 的输入需要实验密度 n_D（ε∞=n_D²），属条件场景。
+
+## 3. 数据与划分
+
+- 单分子：`data/dielectric_v04.csv`（248 行/247 分子）∩ DFT（125 分子）∩ 全归档重采
+  密度/折射率（148 分子）∩ μ≥0.2 D → **n=79**（INNOV2 扩展集）。
+- 外部单分子：NBS514 73 个 compilation-disjoint 分子（仅 M0 可测）。
+- 二元混合：开发 2,278 点/36 体系/13 DOI；预注册冻结外部 55 点/5 体系/1 DOI；
+  新发现体系 je9002515 33 点（3 T，post-hoc）。
+- 划分单位：LOBO（二元体系）、LODO（DOI）、LOMO（分子）/ LOOCV（单分子）；
+  **未做**化学家族分组外部验证。
+
+## 4. 已知失效与限制
+
+1. **外部失败**：Looyenga 相对 Lichtenecker 的开发集优势在冻结外部（0.615 vs 0.607）
+   与新体系（4.83 vs 0.527）均未复现；模型排序跨数据集反转。
+2. **M0 外部域外失效**：HCN（误差 92.5）、四硝基甲烷（79.8）、硝化甘油（18.8）；
+   AD 距离不能识别这些分子（Spearman −0.02）。
+3. **g_eff 口径**：Kirkwood–Fröhlich 有效关联参数，ε∞=n_D²、DFT 气相 μ；
+   不是真实微观 g；与 MD 的 g 不可直接比较（μ 定义不同）。
+4. **条件场景依赖**：M2/M4 依赖实验 ρ、n_D；无 ρ/n_D 时不能使用。
+5. **统计功效**：n=79 的 MAE CI 仍宽（M4 [4.0, 11.4]）；多组对比未做多重比较校正。
+6. **数据独立性**：NBS514 与 CORE 重叠 121 个分子（r=0.99995），新 73 分子为
+   compilation-disjoint、主来源独立性未核实；全归档与本地集高度重叠。
+7. **L3/L4**：无匹配 MD 数据（NOT TESTED）；L4 判据仍只有原型，无可靠 AD。
+
+## 5. 不应做出的声称
+
+- 不使用本模型声称任何材料/电解液性能或设计成功；
+- 不声称优于已有文献模型（CRAFT-ε 等尚未在本数据上复现对比）；
+- 不声称 g_eff 可以跨家族预测，或可解释为真实分子间关联；
+- 不将条件场景（ρ、n_D 已知）的精度当作结构筛选精度；
+- 不把混合规则（Looyenga）的开发集优势当通用结论。
+
+## 6. 复现
+
+脚本：`scripts/innovation/{innov2_expand_g_eff.py, innov2_models_n79.py,
+innov5_sufficiency_prototype.py, scan_full_archive_binary_dielectric.py,
+scan_full_archive_pure_dielectric.py, evaluate_new_mixture_je9002515.py,
+build_nbs514_benchmark.py, evaluate_structure_model_nbs514.py,
+make_publication_figures.py}`；混合规则：
+`scripts/innov3_mixture/mixture_rules_evaluation.py`。
+全部输出在 `outputs/innovation/`、`outputs/innov3_mixture/`；测试 `tests/test_innov*.py`。
