@@ -167,7 +167,9 @@ python scripts/innovation/make_publication_figures.py
   GBM-on-Licht 残差 LOSO 1.544 **在 LODO(19 DOI) 为 1.952**（劣于 Licht 1.807 / Looyenga 1.660）→ 来源泄漏。
 - MD：200 ps×2 seed + 600 ps（methanol 16.65/15.95/16.15，n_eff 8.5/10/14.4；
   bromobenzene 2.15/3.04/3.63，n_eff 15.1/5.0/25.4）→ 未收敛；有限尺寸 methanol：
-  N=60 12.52、N=120 ~16.3、N=240 17.06（n_eff 3.4）→ N=60 不可用；
+  N=60 12.52、N=120 三 seed 13.5/15.95/16.65、N=240 17.06（n_eff 3.4）；**同 seed 20261219
+  N=60→120 只差 1.0（≈7%，小于 seed 噪声）→ 200 ps 下有限尺寸效应与 seed 噪声不可分离**
+  （初版"N=60 明显偏小"已撤回，见 `INNOV4_MD_FINITESIZE_20261217.md`）；
   RDF O–O 峰 0.27 nm（g 3.73）、O–H 0.17 nm、H-bond 0.79/分子、粗略 D 1.99e-9 m²/s（100 ps）。
 - 共形：M0 q90=18.03 覆盖 benchmark v2 的 92.9%（n=184）；CRAFT q90=7.46 覆盖 97.3%（n=148）。
 - INNOV6 筛选 v2：用 CRAFT 补 27 个缺 De 溶剂（CRAFT vs 27 实测 De MAE 3.63）→ 严格候选 6+2=8

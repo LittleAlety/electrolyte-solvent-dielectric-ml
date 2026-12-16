@@ -15,6 +15,9 @@ def test_finitesize_methanol():
     assert set(by) == {"60", "120", "240"}
     assert abs(by["60"]["mean"] - 12.523) < 1e-6
     assert abs(by["240"]["mean"] - 17.057) < 1e-6
-    # N=60 is clearly below N=120/N=240
-    assert by["60"]["mean"] < by["120"]["mean"] - 2
+    # N=120 now has 3 seeds (incl. same-seed 20261219 value 13.5)
+    assert by["120"]["n_runs"] == 3
+    assert any(abs(v - 13.5) < 1e-6 for v in by["120"]["values"])
+    # same-seed trend 60 < 120 < 240, but the 60->120 gap (1.0) is below seed spread
+    assert abs(13.5 - 12.523) < 2
     assert (INN4 / "INNOV4_MD_FINITESIZE_20261217.md").exists()

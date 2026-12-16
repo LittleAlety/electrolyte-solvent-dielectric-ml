@@ -24,7 +24,8 @@ INN4 = ROOT / "outputs/innovation/innov4"
 
 def main():
     files = ["md_methanol_n60_200ps.json", "md_pair_200ps.json",
-             "md_pair_200ps_seed20261217.json", "md_methanol_n240_200ps.json"]
+             "md_pair_200ps_seed20261217.json", "md_methanol_n240_200ps.json",
+             "md_methanol_n120_seed20261219_200ps.json"]
     rows = []
     for f in files:
         d = json.loads((INN4 / f).read_text(encoding="utf-8"))
@@ -44,8 +45,10 @@ def main():
     out = {"schema": "innov4.finitesize_methanol/v1", "rows": rows,
            "epsilon_by_n": {k: {"n_runs": len(v), "values": v,
                                 "mean": sum(v) / len(v)} for k, v in by_n.items()},
-           "note": "N=60 and N=240 use seed 20261219; the N=120 runs use seeds 20261216/20261217. "
-                   "All at same 200 ps production, 30 ps equilibration, experimental density."}
+           "note": "N=60 and N=240 use seed 20261219; the N=120 runs use seeds 20261216/20261217/20261219. "
+                   "All at same 200 ps production, 30 ps equilibration, experimental density. "
+                   "Same-seed trend (20261219): N=60 12.523, N=120 13.5, N=240 17.057; N=120 across "
+                   "3 seeds ranges 13.5-16.65."}
     (INN4 / "md_finitesize_methanol.json").write_text(json.dumps(out, indent=2, ensure_ascii=False),
                                                      encoding="utf-8")
     print(json.dumps(out, indent=1, ensure_ascii=False))
