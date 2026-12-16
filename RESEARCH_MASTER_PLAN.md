@@ -32,13 +32,13 @@ L3 显式分子间关联或 MD、L4 独立实验，哪一层已经足够；并�
 | 优先级 | 工作包 | 状态 |
 |---|---|---|
 | P0 | 审计与同步（本文件 + `REPO_STATUS_AUDIT`） | 本轮完成；git 网络待恢复 |
-| P0 | INNOVATION-0 竞争研究表 `NOVELTY_MAP.md` | 待做（需读 6 篇文献） |
-| P0 | INNOVATION-1 独立实验基准（≥30 新增中性分子 / ≥10 混合体系目标） | 待做 |
-| P0 | INNOVATION-3 非理想混合 | 第一轮完成（PASS/FAIL 见 `HYPOTHESIS_REGISTER.md`） |
-| P0 | INNOVATION-2 极化分解与 g_eff 反演（M0–M5） | **第一轮已跑（n=18；M3/M5 未运行）**；见 `docs/innovation/INNOV2_RESULTS_20261216.md` |
-| P1 | INNOVATION-4 MD 验证（先 B755 复核） | 待做 |
-| P1 | INNOVATION-5 物理信息充分性分级 | 待做 |
-| P1 | INNOVATION-6 逆向溶剂设计 | 待做（依赖可靠模型） |
+| P0 | INNOVATION-0 竞争研究表 `NOVELTY_MAP.md` | **已完成（初版，摘要级；全文核对仍 TODO）** |
+| P0 | INNOVATION-1 独立实验基准 | **部分完成**：NBS514 73 + benchmark v2 188 新分子；1 新混合体系；主来源独立性未核实 |
+| P0 | INNOVATION-3 非理想混合 | 已完成多轮（dev LOBO、冻结外部、全归档新体系 43→85 对）；结论：无统一最优规则，依赖家族/含水 |
+| P0 | INNOVATION-2 极化分解与 g_eff 反演（M0–M5） | **n=79 已跑；M3=CRAFT-ε 已实现（77 共同 MAE 4.80 优于全部）；μ_eff 归因；H 键分层**；见 `docs/innovation/INNOV2_ROUND3_20261216.md` |
+| P1 | INNOVATION-4 MD 验证 | 已有 200 ps 预检（2 个体系，未收敛：n_eff 8.5/15.1；固定电荷低估 0.40–0.50×）；seed-2 复测不一致 |
+| P1 | INNOVATION-5 物理信息充分性分级 | 已有原型 + LOFO + 家族门控；AD 距离不能判别外部误差 |
+| P1 | INNOVATION-6 逆向溶剂设计 | **初步筛选**（COMBAT 12 候选 + 5 二元设计区间；未达 10–20 目标，如实标注） |
 
 ## 4. 本轮已产出的真实结果（INNOVATION-3）
 

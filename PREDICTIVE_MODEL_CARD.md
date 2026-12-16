@@ -11,6 +11,7 @@
 | **M1** | L1 结构+DFT | M0 + DFT 气相 μ + HOMO-LUMO gap | ε | n=79 LOOCV | MAE 9.53（vs M0 Δ −1.51，CI 含 0） |
 | **M2** | L2 物理（g=1）| ε∞=n_D²、实验 ρ、DFT μ、T、M | ε（Kirkwood–Fröhlich 解） | n=79（条件场景）| MAE 7.52，bias −6.31 |
 | **M4** | L2 预测 g | 结构+μ+gap → log g_eff → 方程反演（需 ρ、n_D） | ε | n=79 LOOCV | MAE **6.96**（vs M1 Δ −2.56，CI 不含 0；vs M2 Δ −0.56，CI 跨 0） |
+| **M3** | L2（文献强基线）| SMILES → GFN2-xTB 构象系综 → CRAFT-ε 有效偶极/ε∞ → ε | ε（298.15 K） | 77 共同分子（LOOCV 对照）| **MAE 4.799**；显著优于 M0/M1/M2/M4（配对 CI 均不含 0） |
 | **Looyenga / power04 / Bruggeman / Lichtenecker / CM / 线性** | 混合规则 | 纯组分 ε（同 DOI/T）、体积分数 φ、摩尔分数 x | 二元混合 ε(x) | 2,278 点/36 体系/13 DOI LOBO；外部 5 体系 + 1 新体系 | 开发集 Looyenga 0.729、Lichtenecker 0.873；外部 **Lichtenecker 更好** |
 | **超额模型** | INNOV3 | P_ref + x(1−x)θ（protic、|ln ε1/ε2|） | 二元混合 ε(x) | 同上 | 未超过最佳传统规则；外部未确认 |
 
@@ -44,6 +45,11 @@
 6. **数据独立性**：NBS514 与 CORE 重叠 121 个分子（r=0.99995），新 73 分子为
    compilation-disjoint、主来源独立性未核实；全归档与本地集高度重叠。
 7. **L3/L4**：无匹配 MD 数据（NOT TESTED）；L4 判据仍只有原型，无可靠 AD。
+8. **M3=CRAFT-ε 强基线**（round 3）：77 共同分子 MAE 4.799 vs 我们最好 7.03（M4），
+   配对 ΔMAE 均显著；其优势主要来自构象系综有效偶极 μ_eff（2×2 归因）；把 μ_eff
+   直接搬进我们的模型无效（已吸收取向关联，会与 g_eff 重复计入）。
+9. **H 键分层**（round 4）：nonprotic（n=44）g=1 物理模型 MAE 1.89（已基本解决）；
+   protic（n=35）所有模型 12–15 都差 → 难点集中于 protic 的 g_eff。
 
 ## 4b. Leave-one-family-out（LOFO）与家族门控（round 11 更新）
 
@@ -60,7 +66,8 @@
 ## 5. 不应做出的声称
 
 - 不使用本模型声称任何材料/电解液性能或设计成功；
-- 不声称优于已有文献模型（CRAFT-ε 等尚未在本数据上复现对比）；
+- **已实测**：CRAFT-ε（M3）在 77 个共同分子上 MAE 4.799，显著优于我们的 M0/M1/M2/M4；
+  不得声称我们的结构→ε 模型优于 CRAFT-ε（见 `INNOV2_M3_CRAFT_EPSILON_20261216.md`）；
 - 不声称 g_eff 可以跨家族预测，或可解释为真实分子间关联；
 - 不将条件场景（ρ、n_D 已知）的精度当作结构筛选精度；
 - 不把混合规则（Looyenga）的开发集优势当通用结论。
