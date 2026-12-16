@@ -36,9 +36,10 @@ L3 显式分子间关联或 MD、L4 独立实验，哪一层已经足够；并�
 | P0 | INNOVATION-1 独立实验基准 | **部分完成**：NBS514 73 + benchmark v2 188 新分子；1 新混合体系；主来源独立性未核实 |
 | P0 | INNOVATION-3 非理想混合 | 已完成多轮（dev LOBO、冻结外部、全归档新体系 43→85 对）；结论：无统一最优规则，依赖家族/含水 |
 | P0 | INNOVATION-2 极化分解与 g_eff 反演（M0–M5） | **n=79 已跑；M3=CRAFT-ε 已实现（77 共同 MAE 4.80 优于全部）；μ_eff 归因；H 键分层**；见 `docs/innovation/INNOV2_ROUND3_20261216.md` |
-| P1 | INNOVATION-4 MD 验证 | 已有 200 ps 预检（2 个体系，未收敛：n_eff 8.5/15.1；固定电荷低估 0.40–0.50×）；seed-2 复测不一致 |
-| P1 | INNOVATION-5 物理信息充分性分级 | 已有原型 + LOFO + 家族门控；AD 距离不能判别外部误差 |
+| P1 | INNOVATION-4 MD 验证 | 已有 200 ps 预检 + seed-2 重复（未收敛：n_eff 8.5/15.1；固定电荷低估 0.40–0.50×；bromobenzene 种子差 34.5%）；极化 MD 仍 BLOCKED |
+| P1 | INNOVATION-5 物理信息充分性分级 | 原型 + LOFO + 家族门控 + LODO 来源分组；AD 距离不能判别外部误差；M4 跨来源最稳 |
 | P1 | INNOVATION-6 逆向溶剂设计 | **初步筛选**（COMBAT 12 候选 + 5 二元设计区间；未达 10–20 目标，如实标注） |
+| P0 | INNOVATION-2 追加 | M3=CRAFT-ε 强基线已对比；μ_eff 归因；H 键/化学类分层；g_eff 可预测性；见 `outputs/innovation/innov2/*.md` |
 
 ## 4. 本轮已产出的真实结果（INNOVATION-3）
 
