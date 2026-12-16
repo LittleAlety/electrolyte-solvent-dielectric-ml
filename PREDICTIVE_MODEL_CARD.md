@@ -49,7 +49,13 @@
    配对 ΔMAE 均显著；其优势主要来自构象系综有效偶极 μ_eff（2×2 归因）；把 μ_eff
    直接搬进我们的模型无效（已吸收取向关联，会与 g_eff 重复计入）。
 9. **H 键分层**（round 4）：nonprotic（n=44）g=1 物理模型 MAE 1.89（已基本解决）；
-   protic（n=35）所有模型 12–15 都差 → 难点集中于 protic 的 g_eff。
+   protic（n=35）所有模型 12–15 都差 → 表面看难点集中于 protic 的 g_eff。
+10. **g_eff 的 H 键差异主要是偶极定义产物**（round 7，重要更正）：用 CRAFT-ε 的
+   构象系综 μ_eff 归一化后 g_tilde = g_eff·(μ_dft/μ_eff)²，protic/nonprotic 中位
+   3.17/1.08（Δ=2.09，CI [0.87,2.63]）→ **1.235/1.231（Δ=0.003）**，log 标准差
+   0.892→0.499。**此前“protic g_eff 难预测”的结论要修正为“我们的 g_eff 里混有
+   μ 定义误差”**；g_tilde 残差仍不可由 10 个 RDKit 描述符预测（常数中位 0.342 最好，
+   ridge 0.392）。要前进需换物理输入（H 键网络/结构因子/MD）。
 
 ## 4b. Leave-one-family-out（LOFO）与家族门控（round 11 更新）
 
