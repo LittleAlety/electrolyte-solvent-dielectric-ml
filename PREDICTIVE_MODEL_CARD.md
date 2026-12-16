@@ -48,6 +48,11 @@
 8. **M3=CRAFT-ε 强基线**（round 3）：77 共同分子 MAE 4.799 vs 我们最好 7.03（M4），
    配对 ΔMAE 均显著；其优势主要来自构象系综有效偶极 μ_eff（2×2 归因）；把 μ_eff
    直接搬进我们的模型无效（已吸收取向关联，会与 g_eff 重复计入）。
+8b. **CRAFT-ε 外部（2026-12-17）**：NBS514 v1 的 65 个 in-domain 分子上 CRAFT MAE 2.451
+    vs 我们 M0 6.455（Δ−4.00 CI [−4.99,−3.06]，52/65 更好）；benchmark v2 的 148 个
+    heavy≤12 分子上 CRAFT MAE 1.693 vs M0 7.496（Δ−5.92 CI [−7.99,−4.47]，129/146 更好）。
+    **边界**：CRAFT 训练集未公开，benchmark 分子可能部分位于其训练集内（分数可能偏乐观）；
+    它仍是我们目前尚未超过的最强基线。见 `EXTERNAL_VALIDATION_REPORT.md` V15/V16。
 9. **H 键分层**（round 4）：nonprotic（n=44）g=1 物理模型 MAE 1.89（已基本解决）；
    protic（n=35）所有模型 12–15 都差 → 表面看难点集中于 protic 的 g_eff。
 10. **g_eff 的 H 键差异主要是偶极定义产物**（round 7，重要更正）：用 CRAFT-ε 的
