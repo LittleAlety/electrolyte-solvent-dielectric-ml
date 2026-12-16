@@ -149,3 +149,12 @@ g_tilde = g_eff·(μ_dft/μ_eff)² 使 protic/nonprotic 的 g_eff 差异消失�
 - **bromobenzene 2 ns（seed 20261223）**：ε_MD 3.514（g 1.0416，n_eff 43.8）→ 落在 1 ns 两种子
   （3.140/3.628）之间，跨 1–2 ns 仍 3.14–3.63（±15%），约为实验 5.4 的 0.65×；M5 6.89。
   → bromobenzene 收敛仍慢；甲醇 4 ns 运行中。
+
+## 2i. L3（MD g）充分性按类（2026-12-17）
+
+- **protic（methanol）**：M2（g=1）10.39 → 长时 M5（MD g）30.9–32.0（ε_exp 33.6）→ L3 显著改善
+  → protic 体系需要显式取向关联（L3）（与另一会话 n=77 的 protic M2 14.35 vs CRAFT 8.44 一致）。
+- **nonprotic（bromobenzene）**：M2（g=1）6.69 → M5 6.16–7.12（ε_exp 5.4）→ 无实质改善
+  → L2 物理（g=1）已基本足够（与另一会话 nonprotic M2 1.915 ≈ CRAFT 1.923 一致）。
+- **结论（描述性）**：L3 的边际价值主要集中在 protic/氢键体系；但仅 2 个体系、
+  固定电荷 MD 低估 ε ~0.5×、M5 口径未统一 → 不能作统计结论。
