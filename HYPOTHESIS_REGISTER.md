@@ -148,7 +148,10 @@ g_tilde = g_eff·(μ_dft/μ_eff)² 使 protic/nonprotic 的 g_eff 差异消失�
   → 差 15%，**1 ns 仍未收敛**。详见 `outputs/innovation/innov4/INNOV4_MD_LONG_SEEDS_20261217.md`。
 - **bromobenzene 2 ns（seed 20261223）**：ε_MD 3.514（g 1.0416，n_eff 43.8）→ 落在 1 ns 两种子
   （3.140/3.628）之间，跨 1–2 ns 仍 3.14–3.63（±15%），约为实验 5.4 的 0.65×；M5 6.89。
-  → bromobenzene 收敛仍慢；甲醇 4 ns 运行中。
+  → bromobenzene 收敛仍慢。
+- **methanol 4 ns（seed 20261223）**：ε_MD 18.582（g 3.492，n_eff 114.8）→ 仍为实验 33.6 的
+  0.55×；M5 33.63。ε_MD 随长度上升（200 ps 13.5–16.7 → 2 ns 17.1–17.7 → 4 ns 18.58），
+  但 4 ns 只有 1 seed（2 ns 两种子差 3.4%），不能断言收敛。
 
 ## 2i. L3（MD g）充分性按类（2026-12-17）
 
