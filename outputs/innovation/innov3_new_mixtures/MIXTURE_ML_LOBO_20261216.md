@@ -1,31 +1,46 @@
-# INNOVATION-3：机器学习（GBM）能否在 leave-one-system-out 上超过经典混合规则
+# INNOVATION-3：混合规则的 ML 残差修正（56 个体系 LOO，探索性）
 
-- 脚本：`scripts/innovation/mixture_ml_lobo.py`
-- 输出：`outputs/innovation/innov3_new_mixtures/mixture_ml_lobo.json`
-- 单位：59 个 (体系, DOI, T) 组：dev 36 对 + 新发现 23 组（294 点），合并后按体系留出。
+## 1. 设置
 
-## 1. 结果（体系等权 MAE）
+- 数据：**dev 36 对 + 修正后全归档新 20 对 = 56 个二元体系**（2572 点；new 按 DOI+pair 聚为 20 个体系，不按温度拆分）。
+- 特征：x1、φ1、ε1、ε2、ln ε1、ln ε2、water 标志、对比度 |ln(ε1/ε2)|。
+- 评估：**leave-one-system-out**（每次留出一个完整二元体系），体系等权 MAE（每体系 MAE 再平均）。
+- 模型：
+  - `GBM_direct`：HistGradientBoosting 直接预测 ε；
+  - `GBM_on_Licht_residual`：先算 Lichtenecker ε_L，GBM 拟合残差 ε−ε_L，再相加；
+  - 对照：Lichtenecker、摩尔线性、Looyenga 等经典规则。
+- 脚本：`scripts/innovation/mixture_ml_lobo.py`；输出：`outputs/innovation/innov3_new_mixtures/mixture_ml_lobo.json`。
 
-| 模型 | 全部 59 单位均值 | 中位 | dev | new |
-|---|---:|---:|---:|---:|
-| **Lichtenecker** | **1.741** | 0.720 | 0.873 | **3.098** |
-| Looyenga | 1.800 | 0.575 | 0.729 | 3.476 |
-| mole_linear | 2.774 | 1.141 | 1.493 | 4.778 |
-| GBM_direct | 3.696 | 1.142 | 1.571 | 7.023 |
-| **GBM_on_Licht_residual** | **1.489** | 0.739 | 0.786 | **2.589** |
+## 2. 结果（体系等权 MAE）
 
-- **GBM 在 Lichtenecker 残差上的 Δ-learning 把全部体系均值 MAE 从 1.741 降到 1.489
-  （−14.5%）**；dev 0.873→0.786，new 3.098→2.589（也是改善）。
-- 纯黑箱 GBM_direct 明显更差（3.696）——**物理基准（Lichtenecker）是必需的**。
-- 但注意：这是**留一体系（LOSO）**的结果，59 个体系中 36 个来自同一 dev 编译源；
-  GBM 学习“Lichtenecker 残差”中有多少是跨体系可迁移的，还需独立来源验证。
-- 中位数上 Looyenga（0.575）仍优于 GBM（0.739）：**均值vs中位、dev vs new 的排序不一致**。
+| 模型 | 全部 56 体系 | dev 36 | new 20 |
+|---|---:|---:|---:|
+| Lichtenecker | 1.807 | 0.873 | 3.487 |
+| Looyenga | 1.660 | **0.729** | 3.336 |
+| 摩尔线性 | 2.026 | 1.493 | **2.985** |
+| **GBM_on_Licht_residual** | **1.544** | 0.786 | **2.909** |
+| GBM_direct | 4.023 | 1.571 | 8.437 |
 
-## 2. 这说明什么
+- **GBM_on_Licht_residual 整体最好（1.544）**，比最佳经典规则 Looyenga（1.660）低约 7%；
+  在新 20 体系上也最好（2.909 vs 2.985 mole-linear）。
+- 但在 dev 36 上（0.786）仍差于 Looyenga（0.729）→ 改善主要来自新体系的强氢键/含水系统，
+  **不是所有体系都变好**。
+- `GBM_direct` 很差（4.02）——无物理约束的直接插值不能学好组成依赖。
 
-- **“加一个物理基准 + 残差学习”比“纯 ML”和“纯物理规则”都好**：Δ-learning on
-  Lichtenecker residual 在总体均值上优于所有 4 个传统规则，包括开发集最优的 Looyenga。
-- 这是 INNOVATION-3 首次出现**超过最强传统基线**的候选（虽然只在 LOSO 均值上，且
-  dev 来源主导）；需要独立来源（不同 DOI/公司/实验）确认，且不能说“通过了”。
-- 下一步：只在新发现 23 组（独立 DOI）上做 LOSO 训练/验证，看残差学习是否仍有效；
-  用固定超参数（已在本脚本冻结）不调参。
+## 3. 诚实边界（很重要）
+
+1. 这 56 个体系**全部来自同一个 ThermoML 归档**（不同 DOI），不是独立实验验证；
+   没有真正的外部测试。
+2. `new` 20 体系中 9 个正是原冻结外部 DOI 10.1021/acs.jced.8b00755 的体系 →
+   所谓"新集"不是完全独立于之前的外部冻结集（该 DOI 本来就是预注册外部集）。
+3. GBM 是黑箱，没有物理机制；LOO-system 只证明**拟合/内插能力**，不代表可迁移。
+4. 之前发现：模型排序对评价单位（体系/点/对数体系）与是否含水敏感；GBM 的改善幅度
+   在 n=56 上误差区间宽，未做 bootstrap CI。
+5. 目前仍**不能**宣称"混合介电预测被解决"或"优于传统规则"；只是提示：在经典物理
+   参考上做非线性残差修正是值得进一步在真正独立数据上检验的方向。
+
+## 4. 下一步
+
+- 在**真正未参与开发的独立来源**（新 DOI / 新实验 / 文献未收录体系）上验证残差修正；
+- 加入更多物理特征（氢键供受体计数、Kirkwood g_eff、密度/折射率）并检查增益；
+- 报告固定覆盖率下的风险—覆盖率与不确定性（INNOVATION-5 框架）。
