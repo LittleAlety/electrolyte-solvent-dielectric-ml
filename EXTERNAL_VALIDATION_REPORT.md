@@ -124,3 +124,13 @@ LOOCV 会把同源样本当独立。按 DOI 分组后，M0/M1 的 MAE 接近翻�
 
 数据：`outputs/innovation/innov2/innov1_source_grouped.json`；
 `docs`/`outputs/innovation/innov2/*.md`（200–600 行各轮报告）。
+
+## 7. 2026-12-16 追加：CRAFT-ε（M3）在 NBS514 73 分子上的外部检验（V15）
+
+- 73 个 NBS514 分子（T 293–303 K，ε 2.2–114.9）：**65 个在 CRAFT-ε 域内**（8 个 <2 碳被域检查拒绝）。
+- **M3 MAE 2.451（RMSE 3.232，bias −0.564）**；同一 65 个分子上我们的 M0 6.455。
+  配对 ΔMAE −4.004，95% CI [−4.989, −3.056]，52/65 更优。
+- 最差：硝基化合物（环氧氯丙烷 12.2、2-硝基丙烷 8.7、硝基乙烷 6.9）。
+- 边界：NBS514 与 CORE 同编译源；CRAFT 训练集未公开，65 个分子可能部分在其训练集内 → 2.451 可能偏乐观。
+- **结论：CRAFT-ε 是当前该任务最强可用基线，我们目前没有超过它**。
+- 输出：`outputs/innovation/innov2/craft_epsilon_nbs514.json`、`INNOV2_M3_CRAFT_NBS514_20261216.md`。
