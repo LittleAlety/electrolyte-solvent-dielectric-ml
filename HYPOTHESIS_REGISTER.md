@@ -142,3 +142,7 @@ g_tilde = g_eff·(μ_dft/μ_eff)² 使 protic/nonprotic 的 g_eff 差异消失�
 - bromobenzene 跨 200/600/1000 ps 仍 2.15/3.04/3.63/3.14 → **未收敛**；g 0.474–1.088。
 - M5 用 MD g 后更接近实验（methanol 32.0 vs 33.6；bromobenzene 6.16 vs 5.4），但 n=2、单 seed、口径未统一。
 - 下一步：同体系长时多 seed（已启动 methanol 2 ns seed 20261222、bromobenzene 1 ns seed 20261222）、有限尺寸校正扩散、可极化力场。
+- **第二长时种子结果（2026-12-17）**：methanol 2 ns seed 20261222 ε_MD 17.121（g 3.2023，
+  n_eff 34.5）→ 与 seed 20261221 的 17.712 差 3.4%（g 差 3.6%）→ **2 ns 下 methanol 种子稳定**；
+  bromobenzene 1 ns seed 20261222 ε_MD 3.628（g 1.089，n_eff 25.6）vs seed 20261221 的 3.140
+  → 差 15%，**1 ns 仍未收敛**。详见 `outputs/innovation/innov4/INNOV4_MD_LONG_SEEDS_20261217.md`。
