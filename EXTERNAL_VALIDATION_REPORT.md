@@ -134,3 +134,20 @@ LOOCV 会把同源样本当独立。按 DOI 分组后，M0/M1 的 MAE 接近翻�
 - 边界：NBS514 与 CORE 同编译源；CRAFT 训练集未公开，65 个分子可能部分在其训练集内 → 2.451 可能偏乐观。
 - **结论：CRAFT-ε 是当前该任务最强可用基线，我们目前没有超过它**。
 - 输出：`outputs/innovation/innov2/craft_epsilon_nbs514.json`、`INNOV2_M3_CRAFT_NBS514_20261216.md`。
+
+## 8. 2026-12-17 追加：CRAFT-ε 在外部基准 v2（148 个新分子）上的评测（V16）
+
+- 数据：benchmark v2（188 个新分子，与 CORE/v1 均不重叠），取 heavy≤12 的 150 个；
+  CRAFT-ε 成功 **148**（2 个域外：formic acid、hydrogen peroxide）；有 M0 预测可配对 **146**。
+- **CRAFT MAE 1.693**（148）；在 146 配对子集 CRAFT **1.572** vs **M0 7.496**；
+  配对 ΔMAE **−5.92**，95% CI [−7.99, −4.47]，**129/146** CRAFT 更好。
+- 按来源（CRAFT/M0）：NBS514 expansion 131 个 1.37/6.33；PubChem 9 个 1.20/8.59；
+  open_data_1 4 个 4.96/6.73；open_data_2 2 个 14.96/80.39。
+- 最大 CRAFT 误差：N-methylformamide（181→158，err 23.0）、dihydrolevoglucosenone
+  （37→24.2，12.8）、N-butyl-2-pyrrolidinone（32→23.8，8.2）、HMPA（29.6→22.7，6.9）、
+  支链庚醇（2.9–4.5→9.2–9.3，4.6–6.4）。
+- **关键边界**：CRAFT-ε 在 1,393 种文献液体上拟合，benchmark v2（尤其 NBS514 分子）很可能
+  部分在其训练集内（训练清单未公开）；因此 1.69 可能偏乐观、**不能称为对 CRAFT 的公平外部测试**。
+  它对我们 M0 是外部测试（M0 只在 n=79 上拟合）。
+- 输出：`outputs/innovation/innov2/{craft_epsilon_benchmark_v2.json, craft_epsilon_benchmark_v2_eval.json, INNOV2_CRAFT_BENCHMARK_V2_20261217.md}`；
+  脚本 `scripts/innovation/{run_craft_epsilon_benchmark_v2.py, analyze_craft_epsilon_benchmark_v2.py}`。
