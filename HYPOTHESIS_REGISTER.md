@@ -76,6 +76,21 @@ g_tilde = g_eff·(μ_dft/μ_eff)² 使 protic/nonprotic 的 g_eff 差异消失�
 （常数中位 0.342 vs ridge 0.392）。→ “protic g_eff 难预测”改述为“我们的 g_eff 混有
 μ 定义误差”。
 
+
+## 2d. 2026-12-17 追加（CRAFT-ε 外部检验与后续）
+
+| 项 | 结果 |
+|---|---|
+| M3 CRAFT-ε 外部 NBS514 v1（73 分子） | 65 in-domain，**MAE 2.451** vs 我们 M0 6.455（Δ−4.00，CI [−4.99,−3.06]，52/65） |
+| M3 CRAFT-ε 外部 benchmark v2（150 分子 heavy≤12） | 148 OK，**MAE 1.693** vs M0 7.496（Δ−5.92，CI [−7.99,−4.47]，129/146） |
+| M3 CRAFT-ε COMBAT 27 实测（剔除 2 冲突） | MAE 3.635 |
+| INNOV3 GBM-on-Licht 残差（LODO，按 DOI） | **1.952 vs Lichtenecker 1.807 / Looyenga 1.660 → 来源泄漏，LOSO 的 1.544 优势不成立** |
+| INNOV5 外部共形覆盖 | M0 q90 18.03 覆 92.9%（n=184）；CRAFT q90 7.46 覆 97.3%（n=148）；区间仍宽 |
+| INNOV4 MD（600 ps + 200 ps ×2 种子） | methanol 16.65/15.95/16.15，bromobenzene 2.15/3.04/3.63 → **未收敛**；固定电荷低估 ε |
+| INNOV6 v2 筛选（用 CRAFT 补 De） | 严格 6+2=8 候选，其中 MEIM 为 CRAFT 预测（标注）；未实验验证 |
+
+- **G2 仍未通过**：最强公平基线是 CRAFT-ε（外部 1.69–2.45），我们无模型超过它。
+
 ## 3. 继承的 v7.7 状态（不属本轮新假设）
 
 - v7.7 当前 `IN_PROGRESS`、定时 PAUSED；科学准入 7 起点/4 盐/4 极小值；A3 不可识别；
