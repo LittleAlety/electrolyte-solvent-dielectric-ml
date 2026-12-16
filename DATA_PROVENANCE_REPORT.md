@@ -47,10 +47,16 @@
 5. **无原始扫描复核**：NBS514 数值转录来自既有处理流程（`data/processed`），本轮未重新 OCR；
    `frequency_dependent` 与 `frequency_note` 是既有标记。
 
+## 3b. COMBAT 资产（本轮新增）
+
+| 资产 | 路径 | 规模 | 来源 | 独立性/口径 | 使用 |
+|---|---|---|---:|---|---|
+| COMBAT 溶剂表 | `data/external_raw/combat/data.csv` | 56 溶剂、52 列（De=相对介电常数、DeT=°C、Density、Viscosity、FlashPoint、MeltingPoint、BoilingPoint、Refraction 等） | COMBAT 二级编译 | 29 个有 De；21 个在 dielectric_v04、**8 个新分子**（DPS、EMS、DMI、DMT、EEE、DMS、MTBE、DMDS）；与 CORE 有 2 个冲突值（NMA、ACN）| INNOV1 外部检验（V7）|
+| COMBAT M0 预测 | `outputs/innovation/innov1/combat_m0_predictions.csv` | 56 行 | 同上 + M0(n=79) | 6/8 新分子缺 DeT → 假定 298.15 K；全 56 中 17 个负预测（非物理）| INNOV1/5 |
+
 ## 4. 未使用/未核实的资产
 
-- `data/external_raw/combat/data.csv`（57 分子，含 density/viscosity/DP 等）、
-  `data/external/chodera_2015_data_dielectric.csv`（246 行）、`data/external/qm9_dataset.csv`
+- `data/external/chodera_2015_data_dielectric.csv`（246 行）、`data/external/qm9_dataset.csv`
   （133,886 行）等尚未纳入本轮。
 - CRAFT-ε 代码在 `data/external_raw/craft_epsilon/`，缺构象记录 → NOT RUN。
 
