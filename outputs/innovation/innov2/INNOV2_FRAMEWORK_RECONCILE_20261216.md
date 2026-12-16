@@ -45,3 +45,21 @@
   LOOCV 中用 μ_eff 训练 `g_tilde` 的预测（不走 M4 的 g_eff 路线）。
 
 产物：`scripts/innovation/innov2_framework_reconcile.py`、`outputs/innovation/innov2/innov2_framework_reconcile.json`。
+
+## 5. 去掉偶极定义混淆之后：g_tilde 依然不可由描述符预测
+
+n=77，目标 log(g_tilde)，LOOCV：
+
+| 预测方式 | MAE |
+|---|---:|
+| 全局中位常数 | **0.342** |
+| protic/nonprotic 中位 | 0.352 |
+| 化学类中位 | 0.363 |
+| RDKit 描述符 ridge | 0.392 |
+| （参考）log 标准差 | 0.499 |
+
+- **去掉了 μ 定义混淆后，g_tilde 的离散度从 0.892 降到 0.499，但任何分层/描述符
+  都不能改善常数中位数（0.342）**——g_tilde 的残差仍不可解释。
+- 这把这个方向钉死了：**g 的“大差异”多半是我们反演口径的产物；剩下的“小残差”用
+  现有结构描述符也预测不了**。要前进，必须换物理输入（H 键网络/结构因子/MD 关联），
+  不是再加描述符。
