@@ -110,3 +110,27 @@
   `INVERSE_DESIGN_BENCHMARK.csv`、`ENDPOINT_ERROR_DECOMPOSITION.md`、`BLIND_DESIGN_RESULTS.md`、
   `EXPERIMENT_ACQUISITION_STUDY.md`、`VALIDATED_DESIGN_CASES.md`、`DESIGN01_COMPLETION_REPORT.md`、
   `scripts/design01/*`、`outputs/design01/*`。
+
+---
+
+## 8. DESIGN-01.1 修正（2026-12-17）
+
+外部复核发现并已修正的问题见 `DESIGN01_1_CORRECTION_REPORT.md`；关键更正：
+
+1. **撤回**“盲测端点分子不在 CRAFT 训练清单”的表述——11/11 都在（A 类）；独立测试集
+   59 个端点分子中 54 个在训练清单。
+2. 任务分母统一：**1,737 唯一基础任务**（579 组×x* 点 × 3 半宽档），预算 0/1/3 展开 5,211 行；
+   原 1,490/1,737/5,211 混用已修正（x* 映射到同一实测点只计一次）。
+3. 体积分数 `phi1` 改为**由实验密度（±5 K）理想混合**计算（2,740 行 density；48 行回退 x）；
+   原 `phi1=x1` 的混合规则数值已重算（S1 vol_linear 1.653 最好，Lichtenecker 2.372，
+   Looyenga 1.939，mole 2.579）。
+4. 获取策略 P3/P4 重写为不同策略；**固定等间隔在两个预算下都最好**（1 点 0.934、3 点 0.999）；
+   原“P3/P4 略优”的结论**撤回**。
+5. 1 点 RK 校准改为只拟合 a1（与 3 点一致的参数化）；3 点对 3 系数过拟合风险仍在。
+6. 修正后关键数字：
+   - 设计基准（预算 0，命中率）：S1 Looyenga 0.557、Lichtenecker 0.511、CRAFT 0.350–0.389、M0 0.170–0.185；
+   - 盲测 aprotic（333 任务）：S1 Looyenga 0.919、CRAFT 0.360–0.396、M0 0.196；
+   - **三来源共同 306 任务**：S1 Looyenga 0.941 vs CRAFT 0.366 vs M0 0.196；
+   - S2：1 点 0.934、3 点 0.999（同体系内插值）。
+7. 未修正项：**无独立实验验证**（仍 NOT_ACHIEVED）；黏度约束 NOT_TESTABLE；
+   Bouteloup–Mathieu ESI 未取得；B 类样本很小。
