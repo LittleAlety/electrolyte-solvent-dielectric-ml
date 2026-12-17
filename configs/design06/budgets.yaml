@@ -1,0 +1,57 @@
+schema: design06.budgets/v1
+freeze_id: design06-20261218
+b_definition: number of distinct mixture compositions with measured epsilon per (pair,T);
+  target is an unmeasured original interior point
+b_values:
+- 0
+- 1
+- 2
+- 3
+acquisition_order:
+- budget: 1
+  design_x: 0.5
+  rule: nearest unused measured interior point to 0.5
+- budget: 2
+  design_x: 0.25
+  rule: add nearest unused measured point to 0.25
+- budget: 3
+  design_x: 0.75
+  rule: add nearest unused measured point to 0.75
+constraints:
+- exclude query target from calibration points
+- if insufficient unused measured points record INSUFFICIENT_POINTS and do not drop
+  the task silently
+- nearest measured point deviation dx recorded
+- all models share identical calibration points per task
+main_task: b=1 prediction of an unmeasured raw measured point epsilon; MSE within
+  curve, hierarchical equal-weight aggregation over T, pair, DOI, then sqrt
+cost:
+  b0: 0.0
+  b1: 1.0
+  b2: 2.0
+  b3: 3.0
+  eta_unit_cost: 1.0
+  joint_eps_eta_unit_cost: 1.5
+inverse_design:
+  target_fractions:
+  - 0.25
+  - 0.5
+  - 0.75
+  target_definition: eps_b + frac*(eps_a-eps_b)
+  tolerances:
+  - 1.0
+  - 0.5
+  primary_tolerance: 1.0
+  feasible_x:
+  - 0.05
+  - 0.95
+  grid: measured interior points excluding calibration points; x positions known,
+    true eps hidden until lock
+  continuous: optimized x evaluated by PCHIP of held-out measured points excluding
+    calibration, no extrapolation
+  abstention: predicted success probability <0.50 or no feasible x; report acceptance,
+    hit-after-accept, all-task success, cost/hit, wrong abstention
+eta_constraints:
+  cap_definition: eta_cap = 1.25 * sqrt(eta_a_pure * eta_b_pure) for joint feasible-region
+    replay
+  joint_hit: requires measured epsilon and measured viscosity at same condition
