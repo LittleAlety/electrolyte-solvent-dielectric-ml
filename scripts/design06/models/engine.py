@@ -398,3 +398,48 @@ def predict_physical(model_id, tasks, ctx, budget):
                 sd[i] = np.sqrt(ctx["sigma_meas"] ** 2 + vend[i])
             return pred, sd, status
     return np.full(n, np.nan), np.full(n, np.nan), np.full(n, "MODEL_NOT_IMPLEMENTED", dtype=object)
+
+
+def build_context_light(train_curves, train_pts, all_curves, seed=20261218):
+    """Light context for inverse/secondary runs: RK coefficients/priors, GP amplitude and simple coefficient prior."""
+    pieces = _pieces(train_curves, train_pts)
+    coeff, sigma = _fit_curve_coeffs(pieces, K=4)
+    rk_priors = {}
+    for K in (1, 2, 3, 4):
+        Y = coeff[[f"A{j}" for j in range(K)]].to_numpy(float)
+        mean = Y.mean(axis=0)
+        cov = np.cov(Y, rowvar=False) if len(Y) > K + 2 else np.eye(K) * 10
+        cov = np.atleast_2d(cov)
+        cov = cov + np.eye(K) * (0.05 + 0.02 * float(np.mean(np.diag(cov))))
+        rk_priors[K] = {"mean": mean, "cov": cov}
+    ja_prior = np.zeros(2)
+    try:
+        rows = []
+        for cid, d in pieces.items():
+            x, eps, ea, eb = d["x"], d["eps"], d["ea"], d["eb"]
+            if len(x) >= 3:
+                y = np.log(np.maximum(eps, 1e-9)) - (x * np.log(ea) + (1 - x) * np.log(eb))
+                B = np.column_stack([x * (1 - x), x * (1 - x) * (2 * x - 1)])
+                rows.append(np.linalg.lstsq(B, y, rcond=None)[0])
+        if rows:
+            ja_prior = np.mean(rows, axis=0)
+    except Exception:
+        pass
+    gp = _gp_context(pieces)
+    priors = {}
+    try:
+        priors["simple"] = CO.CoeffPrior(train_curves, coeff, K=4, kind="simple", seed=seed)
+        priors["ridge"] = CO.CoeffPrior(train_curves, coeff, K=4, kind="ridge", seed=seed)
+    except Exception:
+        pass
+    rule_sigma = {}
+    for m in ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M18"]:
+        sq = []
+        for d in pieces.values():
+            pred = MX.rule_value(m, d["x"], d["Va"], d["Vb"], d["ea"], d["eb"])
+            sq.extend((d["eps"] - pred).tolist())
+        rule_sigma[m] = max(float(np.sqrt(np.mean(np.square(sq)))) if sq else 1.0, 0.05)
+    return {"sigma_meas": sigma, "rk_priors": rk_priors, "ja_prior": ja_prior, "svd": None,
+            "gp": gp, "all_curves": all_curves, "train_curves": train_curves, "train_pts": train_pts,
+            "seed": seed, "rule_sigma": rule_sigma, "gp44": None, "coeff_priors": priors,
+            "train_coeffs": coeff}

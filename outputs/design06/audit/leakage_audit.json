@@ -1,0 +1,54 @@
+{
+  "schema": "design06.audit/v1",
+  "leakage_findings": [
+    {
+      "file": "scripts/design05/design05_design.py",
+      "function": "_amp_var_prior",
+      "finding": "global cache reads dev split of wp0509 pair_model_dataset (all dev curves), not fold-train-specific; if program is applied to dev curves it leaks dev labels; global cache not keyed by training-data hash"
+    },
+    {
+      "file": "scripts/design05/design05_design.py",
+      "function": "_visc_excess_var_prior",
+      "finding": "reads all Tier A/B rows of outputs/design04/viscosity/joint_property_dataset.csv (historical test matched systems) -> test-derived variance prior leaks into program; not training-fold restricted"
+    },
+    {
+      "file": "scripts/design05/design05_design.py",
+      "function": "_visc_log_sigma",
+      "finding": "reads viscosity_test_predictions.csv held-out test residuals to set sigma -> direct test leakage"
+    },
+    {
+      "file": "scripts/design05/design05_design.py",
+      "function": "design_assisted",
+      "finding": "calls design04 multiproperty_design with global derived artifacts; evaluation on test systems therefore cannot be called zero-measurement/independent; global cache keyed only by pair/T not training hash"
+    },
+    {
+      "file": "scripts/design05/design05_design.py",
+      "function": "EVSI prior",
+      "finding": "uses globally estimated amplitude/excess variance; design06 rebuilds local priors from outer-training folds only, keyed by fold/context (no global test caches)"
+    },
+    {
+      "file": "scripts/design05/wp0522_freeze_validate.py",
+      "function": "main",
+      "finding": "writes docs/design05/FROZEN_PREDICTIONS.csv and INDEPENDENT_VALIDATION_RESULTS.csv in place; rerunning old script would overwrite frozen historical files; DESIGN-06 does not rerun it or modify design05; old frozen SHA verified against design05 SHA256SUMS"
+    },
+    {
+      "file": "scripts/design05/wp0505_0508_shape.py",
+      "function": "build_group_tables/_svd_context",
+      "finding": "PCHIP extrapolate=True and 19-grid includes points outside measured x range; scoring on interpolated grid points; calibration at grid indices, not nearest measured composition; design06 evaluation uses raw points and calibration points nearest measured x"
+    }
+  ],
+  "freeze_integrity": {
+    "design04_frozen_sha_ok": true,
+    "design04_frozen_sha": "c345d06733298d02258179bff1765dadd0a0ad459b707da6761df48850ef185c",
+    "design05_frozen_sha_ok": true,
+    "design05_frozen_sha": "b412d07128e5712cc807545503f437a1f62e59857ca231403216f38ace27db88",
+    "note": "historical frozen files untouched; design06 writes only design06 paths"
+  },
+  "design06_mitigations": [
+    "outer-training folds only for priors/features/calibration; no global test caches",
+    "priors built inside FoldContext from training curves and not keyed across folds",
+    "measured mixture density/phi not passed to zero-point models",
+    "no design05 file rewritten; design06 doesn't run old freeze script",
+    "same-condition thermodynamic matching; no mismatched pairing"
+  ]
+}
