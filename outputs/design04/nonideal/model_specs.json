@@ -1,0 +1,2855 @@
+{
+  "wp": "WP04C / DESIGN-04",
+  "created_utc": "2026-12-17",
+  "seed": 20261217,
+  "reference_T_K": 298.15,
+  "data": {
+    "dev": "outputs\\design04\\common\\dev_mixture.csv",
+    "test": "outputs\\design04\\common\\test_mixture.csv",
+    "n_dev": 2278,
+    "n_test": 2788,
+    "n_dev_dois": 13,
+    "n_test_dois": 22,
+    "n_dev_pairs": 36,
+    "n_test_pairs": 83,
+    "sha256": {
+      "dev_mixture.csv": "2ae038bcf286e841c232929c4c31d62d3f205f37a79af8fcfd8756ddb69d7656",
+      "test_mixture.csv": "ff3f8c5c2d9c5e366d512da115ad5a52f10f55a5795fa822b45273880f6e83f5",
+      "core239_microphysics.csv": "a93fde5a8bcbf72fe857e01432add5deb21fa4553a92fdface3e77ae16feed4d"
+    },
+    "splits_frozen": true
+  },
+  "models": {
+    "M0": {
+      "name": "mole-fraction linear",
+      "formula": "eps = x*eps_a + (1-x)*eps_b",
+      "parameters": {}
+    },
+    "M1": {
+      "name": "volume-fraction linear",
+      "formula": "eps = phi*eps_a + (1-phi)*eps_b",
+      "parameters": {}
+    },
+    "M2": {
+      "name": "Lichtenecker",
+      "formula": "eps = exp(phi*ln(eps_a) + (1-phi)*ln(eps_b))",
+      "parameters": {}
+    },
+    "M3": {
+      "name": "Looyenga",
+      "formula": "eps = (phi*eps_a^(1/3) + (1-phi)*eps_b^(1/3))^3",
+      "parameters": {}
+    },
+    "M4": {
+      "name": "Clausius-Mossotti",
+      "formula": "(eps-1)/(eps+2)=phi*(eps_a-1)/(eps_a+2)+(1-phi)*(eps_b-1)/(eps_b+2)",
+      "parameters": {}
+    },
+    "M5": {
+      "name": "Redlich-Kister on classical reference",
+      "formula": "log eps = log(eps_ref) + x(1-x)*sum_k a_k (2x-1)^k (selected space/degree on dev)",
+      "reference": "M2",
+      "space": "log",
+      "degree": 1,
+      "coefficients": [
+        0.18929096384377653
+      ],
+      "selection": "dev DOI-grouped CV over references M0-M4 x {linear,log} x degree {1,2,3}",
+      "note": "reference/space/degree selected on dev only; selected degree=1 is exchange-symmetric"
+    },
+    "M6": {
+      "name": "descriptor-based non-ideal correction (regularised ML)",
+      "formula": "log eps = log(eps_ref) + x(1-x)*H(A,B,x,T); H = scaler/Ridge on pre-design features",
+      "reference": "M3",
+      "feature_set": "zdip+flags",
+      "features": [
+        "one",
+        "z2",
+        "T",
+        "hbd_sum",
+        "hbd_absdiff",
+        "hba_sum",
+        "hba_absdiff",
+        "tpsa_sum",
+        "tpsa_absdiff",
+        "rotb_sum",
+        "rotb_absdiff",
+        "mw_sum",
+        "mw_absdiff",
+        "arom_sum",
+        "oh_sum",
+        "C_cross",
+        "C_self",
+        "is_water",
+        "z2_C_cross",
+        "z2_C_self",
+        "z2_hbd_absdiff",
+        "z2_hba_absdiff",
+        "z2_is_water",
+        "z_hbd",
+        "z_hba",
+        "z_tpsa",
+        "z_rotb",
+        "z_oh",
+        "z_mw",
+        "z_dip_diff_g",
+        "dip_avail",
+        "gap_avail",
+        "pol_avail"
+      ],
+      "family": "ridge",
+      "hyperparameters": {
+        "alpha": 5.0
+      },
+      "target": "H = log(eps_meas/eps_ref)/[x(1-x)]",
+      "sample_weight": "[x(1-x)]^2",
+      "training_rows": 2110,
+      "fit": {
+        "scaler_mean": [
+          1.0,
+          0.3083264396018968,
+          0.2987914691943126,
+          1.4488151658767772,
+          0.29241706161137443,
+          2.9293838862559243,
+          0.9654028436018958,
+          45.037246445499,
+          9.869758293838833,
+          5.06824644549763,
+          2.2748815165876777,
+          178.41273791468575,
+          33.428453554502205,
+          0.0,
+          1.4763033175355451,
+          1.9511848341232227,
+          2.0066350710900474,
+          0.027488151658767772,
+          0.6010435061421829,
+          0.6119484906919422,
+          0.08494015681516583,
+          0.3272615977630338,
+          0.007444698919431278,
+          0.004201516587677726,
+          -0.02129345971563981,
+          -0.22804903317535558,
+          -0.046333933649289095,
+          0.0008574407582938358,
+          -0.568645146161138,
+          0.0010632449289099462,
+          0.3090047393364929,
+          0.3090047393364929,
+          0.21943127962085307
+        ],
+        "scaler_scale": [
+          1.0,
+          0.27001117766126426,
+          0.948015929697597,
+          0.943918433176499,
+          0.5696006221148383,
+          1.6674295851254533,
+          1.4332666443254787,
+          17.215363480446996,
+          13.537257368115267,
+          5.147961107090658,
+          2.5687299977084805,
+          74.87675930218393,
+          35.171236553656406,
+          1.0,
+          0.9195906687466507,
+          1.8549245379975796,
+          2.2588328056938205,
+          0.1635009271446286,
+          0.9896397055567602,
+          1.139873216982455,
+          0.22958617295059333,
+          0.7062275086438008,
+          0.05675744166605695,
+          0.3420191960987983,
+          1.0176207142408777,
+          9.759612602926158,
+          2.0123647889594265,
+          0.350602565989977,
+          28.174285507173124,
+          0.4263262806003858,
+          0.4620831206656247,
+          0.4620831206656247,
+          0.41386132115094915
+        ],
+        "intercept": 0.054940240558508394,
+        "coefficients": [
+          0.0,
+          0.010102372179091162,
+          0.009175722681838687,
+          0.008687618762029378,
+          -0.12194983396653694,
+          0.031034284656333247,
+          -0.032454821591678895,
+          0.05935955550367877,
+          0.03214902662107026,
+          -0.09239701041515967,
+          -0.11938153284773456,
+          0.052791370584617824,
+          0.017821769179230305,
+          0.0,
+          0.02526806509652176,
+          -0.03587656349905921,
+          0.06686563958981302,
+          0.09196200689953958,
+          -0.014704920905917577,
+          0.030081168003037218,
+          -0.020738877771165967,
+          -0.015130119529247492,
+          0.012384248899779671,
+          -0.016260095639779606,
+          0.009298567745944179,
+          0.07038152094636578,
+          -0.013319638070057017,
+          0.04656338900927039,
+          -0.010581051156783438,
+          -0.04577535316988467,
+          0.02753071511984402,
+          0.027530715119844156,
+          -0.10938306414714416
+        ],
+        "feature_names": [
+          "one",
+          "z2",
+          "T",
+          "hbd_sum",
+          "hbd_absdiff",
+          "hba_sum",
+          "hba_absdiff",
+          "tpsa_sum",
+          "tpsa_absdiff",
+          "rotb_sum",
+          "rotb_absdiff",
+          "mw_sum",
+          "mw_absdiff",
+          "arom_sum",
+          "oh_sum",
+          "C_cross",
+          "C_self",
+          "is_water",
+          "z2_C_cross",
+          "z2_C_self",
+          "z2_hbd_absdiff",
+          "z2_hba_absdiff",
+          "z2_is_water",
+          "z_hbd",
+          "z_hba",
+          "z_tpsa",
+          "z_rotb",
+          "z_oh",
+          "z_mw",
+          "z_dip_diff_g",
+          "dip_avail",
+          "gap_avail",
+          "pol_avail"
+        ]
+      },
+      "dev_lodo_rmse": 0.838576784656973,
+      "dev_lodo_protic_rmse": 0.7815359472632866,
+      "selection": "dev DOI-grouped leave-one-DOI-out CV over feature sets x references x regularisation/tree families",
+      "missingness": "core239 microphysics gated to zero when unavailable; availability flags included in selected feature set; no imputation of microphysics values"
+    },
+    "M7": {
+      "name": "Kirkwood-Froehlich-inspired cross-correlation model in log-excess form",
+      "formula": "log eps = log(eps_ref) + x(1-x)*sum_j b_j X_j(A,B,x,T), linear in physical basis; X_j listed",
+      "reference": "M2",
+      "terms": [
+        "is_water",
+        "Ccross_pcontrast",
+        "z_tpsa",
+        "z_mw",
+        "z2_hbd_absdiff",
+        "z2",
+        "one",
+        "p_mean",
+        "rotb_absdiff",
+        "one_T"
+      ],
+      "n_parameters": 10,
+      "coefficients": {
+        "is_water": 0.7512579286219321,
+        "Ccross_pcontrast": 0.373870284999682,
+        "z_tpsa": 0.009989685880615176,
+        "z_mw": -0.002621616425453277,
+        "z2_hbd_absdiff": -0.2410142284931247,
+        "z2": 0.11747915729736935,
+        "one": 0.4467105934790873,
+        "p_mean": -0.3497811658088314,
+        "rotb_absdiff": -0.0462099654848495,
+        "one_T": -0.12772061465817625
+      },
+      "coefficient_se": {
+        "is_water": 0.03408041135564171,
+        "Ccross_pcontrast": 0.01552123252511226,
+        "z_tpsa": 0.0010267171916801935,
+        "z_mw": 0.00035297060849588235,
+        "z2_hbd_absdiff": 0.04947572421130122,
+        "z2": 0.03619925503076768,
+        "one": 0.031514215456125656,
+        "p_mean": 0.03667805604304607,
+        "rotb_absdiff": 0.0025265595163710196,
+        "one_T": 0.19204747118129797
+      },
+      "coefficient_t": {
+        "is_water": 22.043687230834085,
+        "Ccross_pcontrast": 24.087667290261017,
+        "z_tpsa": 9.729734693803401,
+        "z_mw": -7.427293837933988,
+        "z2_hbd_absdiff": -4.871363326867126,
+        "z2": 3.245347375174366,
+        "one": 14.174891775459281,
+        "p_mean": -9.536524111264827,
+        "rotb_absdiff": -18.289680169981665,
+        "one_T": -0.6650471046171941
+      },
+      "coefficient_ci95": {
+        "is_water": [
+          0.6844230289271328,
+          0.8180928283167314
+        ],
+        "Ccross_pcontrast": [
+          0.3434316847101991,
+          0.4043088852891649
+        ],
+        "z_tpsa": [
+          0.007976196671086835,
+          0.012003175090143517
+        ],
+        "z_mw": [
+          -0.003313825066008002,
+          -0.0019294077848985521
+        ],
+        "z2_hbd_absdiff": [
+          -0.33804078813418,
+          -0.14398766885206943
+        ],
+        "z2": [
+          0.04648900539571664,
+          0.18846930919902205
+        ],
+        "one": [
+          0.3849082458785564,
+          0.5085129410796182
+        ],
+        "p_mean": [
+          -0.42171029163587065,
+          -0.27785203998179214
+        ],
+        "rotb_absdiff": [
+          -0.051164786894939196,
+          -0.0412551440747598
+        ],
+        "one_T": [
+          -0.5043438114587953,
+          0.24890258214244276
+        ]
+      },
+      "parameter_covariance": [
+        [
+          0.0011614744381697522,
+          4.18679466197916e-05,
+          1.4469134645034198e-06,
+          -5.45800235004095e-07,
+          -7.279745726727346e-06,
+          -2.077449367141492e-05,
+          0.00010009660488681921,
+          -0.00019508435058425094,
+          3.7274521394038022e-06,
+          1.9496643043761825e-05
+        ],
+        [
+          4.1867946619791414e-05,
+          0.0002409086590986027,
+          3.2565806752680277e-07,
+          -4.058255284684681e-08,
+          -0.0003177839267536825,
+          9.92764608357604e-05,
+          -3.83055010106007e-05,
+          -1.2394002753578465e-05,
+          -1.1191562266824039e-06,
+          0.00024133060601560724
+        ],
+        [
+          1.4469134645037381e-06,
+          3.256580675267992e-07,
+          1.0541481916916634e-06,
+          -1.8603577462147063e-07,
+          -3.085074072201773e-07,
+          6.793046898385451e-07,
+          1.3673107112118291e-07,
+          -3.193958997278857e-07,
+          -1.6896810047666304e-08,
+          6.613197159169242e-07
+        ],
+        [
+          -5.4580023500417e-07,
+          -4.0582552846845544e-08,
+          -1.8603577462147055e-07,
+          1.2458825046195346e-07,
+          1.8555974690239852e-07,
+          -2.8555418815312846e-09,
+          -1.0077885524624519e-07,
+          1.1374458263459247e-07,
+          1.1653510949580428e-08,
+          2.6801324477614185e-08
+        ],
+        [
+          -7.2797457267266425e-06,
+          -0.0003177839267536823,
+          -3.085074072201801e-07,
+          1.8555974690240678e-07,
+          0.0024478472862327376,
+          -0.0007217409107133066,
+          0.00027065132792122203,
+          -0.0002035373697356133,
+          -2.0952699002953483e-05,
+          0.0006324477094470502
+        ],
+        [
+          -2.0774493671415438e-05,
+          9.927646083576061e-05,
+          6.793046898385393e-07,
+          -2.8555418815343265e-09,
+          -0.0007217409107133072,
+          0.001310386064782559,
+          -0.00024511211932784385,
+          7.036321767341878e-05,
+          5.024022823212167e-06,
+          -0.00020406906482917103
+        ],
+        [
+          0.00010009660488681982,
+          -3.830550101059956e-05,
+          1.3673107112114353e-07,
+          -1.0077885524619535e-07,
+          0.0002706513279212177,
+          -0.0002451121193278407,
+          0.0009931457758151094,
+          -0.0011012758186505131,
+          -4.273046754433775e-05,
+          0.0011938746868643787
+        ],
+        [
+          -0.0001950843505842513,
+          -1.2394002753579778e-05,
+          -3.1939589972783504e-07,
+          1.1374458263453342e-07,
+          -0.00020353736973560804,
+          7.036321767341566e-05,
+          -0.001101275818650512,
+          0.001345279795096828,
+          3.857787473745933e-05,
+          -0.0012125289852188187
+        ],
+        [
+          3.727452139403769e-06,
+          -1.119156226682403e-06,
+          -1.689681004766514e-08,
+          1.1653510949578565e-08,
+          -2.0952699002953496e-05,
+          5.024022823212084e-06,
+          -4.2730467544337914e-05,
+          3.857787473745957e-05,
+          6.383502989764959e-06,
+          -1.4474562834855354e-06
+        ],
+        [
+          1.9496643043762265e-05,
+          0.00024133060601560727,
+          6.613197159168795e-07,
+          2.6801324477672237e-08,
+          0.0006324477094470514,
+          -0.00020406906482916762,
+          0.0011938746868643763,
+          -0.0012125289852188174,
+          -1.4474562834852622e-06,
+          0.03688223118713147
+        ]
+      ],
+      "fit_rows": 2110,
+      "n_parameters_fit": 10,
+      "residual_sigma": 0.047362842770046265,
+      "standardized_design_condition_number": 5.2080339464089755,
+      "max_abs_parameter_correlation": 0.9527595127412929,
+      "dev_lodo_rmse": 0.8136595687717229,
+      "dev_lodo_protic_rmse": 0.8405506014712938,
+      "selection": "dev DOI-grouped CV over physical basis variants (<=10 parameters, explicit T term); A8+rotb+one_T selected; 11-parameter extension reported in selection table only",
+      "identifiability": "n/p=211.0; no exact collinearity; max |corr| between parameters=0.953; standardized condition=5.21",
+      "physical_terms": {
+        "is_water": "indicator of water in pair (special H-bond network/dipole correlation)",
+        "Ccross_pcontrast": "C_cross*|p_a-p_b|, cross H-bond association weighted by dielectric-polarity contrast",
+        "z_tpsa": "(2x-1)*(TPSA_a-TPSA_b), composition-polarity coupling",
+        "z_mw": "(2x-1)*(MW_a-MW_b), composition-size coupling",
+        "z2_hbd_absdiff": "(2x-1)^2*|HBD_a-HBD_b|, composition curvature of H-bond donor contrast",
+        "z2": "(2x-1)^2, generic composition curvature",
+        "one": "1, generic excess amplitude",
+        "p_mean": "(p_a+p_b)/2, mean CM polarization (effective dipole density)",
+        "rotb_absdiff": "|rotatable bonds_a - rotatable bonds_b|, conformational flexibility contrast",
+        "one_T": "T_ref/T-1, van 't Hoff-type temperature factor"
+      }
+    },
+    "M8": {
+      "name": "budget-1 measured mixture amplitude on M7/reference",
+      "formula": "log eps = log(eps_base) + a_sys*x(1-x); a_sys solved from one measured point in the same (DOI,pair_key,T) system nearest x=0.5, excluding target row and target x",
+      "base": "M7",
+      "dev_selection": "dev budget-1 RMSE over bases M2/M3/M5/M7",
+      "dev_budget1_rmse": 0.37138385969504245,
+      "test_calibrated_rows": 2788,
+      "test_total_rows": 2788,
+      "test_unique_systems": 205,
+      "test_calibration_x_min": 0.3941,
+      "test_calibration_x_max": 0.6043000000000001,
+      "test_amplitude_min": -1.7999866332100332,
+      "test_amplitude_max": 3.310139632088138,
+      "note": "budget-1 information level; NOT a no-measurement model; excluded from primary D4-G2/H402 verdict"
+    }
+  },
+  "dev_selection": {
+    "M5_candidates": [
+      {
+        "reference": "M2",
+        "space": "log",
+        "degree": 1,
+        "lodo_rmse": 1.584624792153484,
+        "lodo_protic_rmse": 0.9845142969636529,
+        "lodo_mae": 0.7068435699654754
+      },
+      {
+        "reference": "M2",
+        "space": "log",
+        "degree": 3,
+        "lodo_rmse": 1.589732433833336,
+        "lodo_protic_rmse": 0.9872543218287027,
+        "lodo_mae": 0.7099276947296926
+      },
+      {
+        "reference": "M2",
+        "space": "log",
+        "degree": 2,
+        "lodo_rmse": 1.5909856225638221,
+        "lodo_protic_rmse": 0.9877290385841365,
+        "lodo_mae": 0.7100207331409364
+      },
+      {
+        "reference": "M0",
+        "space": "linear",
+        "degree": 1,
+        "lodo_rmse": 1.609493846755334,
+        "lodo_protic_rmse": 1.593976541587112,
+        "lodo_mae": 1.198825981776304
+      },
+      {
+        "reference": "M0",
+        "space": "linear",
+        "degree": 2,
+        "lodo_rmse": 1.6113452953086396,
+        "lodo_protic_rmse": 1.595446371112134,
+        "lodo_mae": 1.1974259212143628
+      },
+      {
+        "reference": "M0",
+        "space": "linear",
+        "degree": 3,
+        "lodo_rmse": 1.6114989178256005,
+        "lodo_protic_rmse": 1.595661936367252,
+        "lodo_mae": 1.1973458150321143
+      },
+      {
+        "reference": "M0",
+        "space": "log",
+        "degree": 1,
+        "lodo_rmse": 1.6511857084841004,
+        "lodo_protic_rmse": 1.447887252358589,
+        "lodo_mae": 1.0700298728548936
+      },
+      {
+        "reference": "M3",
+        "space": "log",
+        "degree": 1,
+        "lodo_rmse": 1.657365907864028,
+        "lodo_protic_rmse": 0.8911396354854907,
+        "lodo_mae": 0.6142470570650687
+      },
+      {
+        "reference": "M0",
+        "space": "log",
+        "degree": 2,
+        "lodo_rmse": 1.6600292670417764,
+        "lodo_protic_rmse": 1.453034854961413,
+        "lodo_mae": 1.0703147517941387
+      },
+      {
+        "reference": "M0",
+        "space": "log",
+        "degree": 3,
+        "lodo_rmse": 1.662486138726959,
+        "lodo_protic_rmse": 1.455081340768402,
+        "lodo_mae": 1.0742610369089922
+      },
+      {
+        "reference": "M3",
+        "space": "log",
+        "degree": 3,
+        "lodo_rmse": 1.6635306365696205,
+        "lodo_protic_rmse": 0.8946092416769698,
+        "lodo_mae": 0.6191416831313343
+      },
+      {
+        "reference": "M3",
+        "space": "log",
+        "degree": 2,
+        "lodo_rmse": 1.6637053501126844,
+        "lodo_protic_rmse": 0.8944580838590878,
+        "lodo_mae": 0.6190260491181006
+      },
+      {
+        "reference": "M1",
+        "space": "linear",
+        "degree": 1,
+        "lodo_rmse": 1.683555893593576,
+        "lodo_protic_rmse": 1.0276227760919647,
+        "lodo_mae": 0.7810427373405249
+      },
+      {
+        "reference": "M1",
+        "space": "linear",
+        "degree": 2,
+        "lodo_rmse": 1.6853664898180274,
+        "lodo_protic_rmse": 1.0304604926845096,
+        "lodo_mae": 0.7815273530719022
+      },
+      {
+        "reference": "M1",
+        "space": "linear",
+        "degree": 3,
+        "lodo_rmse": 1.685624976814475,
+        "lodo_protic_rmse": 1.030911352525855,
+        "lodo_mae": 0.7845799452414829
+      },
+      {
+        "reference": "M3",
+        "space": "linear",
+        "degree": 1,
+        "lodo_rmse": 1.6868586954976137,
+        "lodo_protic_rmse": 0.8793631456804475,
+        "lodo_mae": 0.7527532617439384
+      },
+      {
+        "reference": "M3",
+        "space": "linear",
+        "degree": 3,
+        "lodo_rmse": 1.688574150997503,
+        "lodo_protic_rmse": 0.8844498149915957,
+        "lodo_mae": 0.7599877246464348
+      },
+      {
+        "reference": "M3",
+        "space": "linear",
+        "degree": 2,
+        "lodo_rmse": 1.688623577836661,
+        "lodo_protic_rmse": 0.8843298531244392,
+        "lodo_mae": 0.7529467966528198
+      },
+      {
+        "reference": "M2",
+        "space": "linear",
+        "degree": 1,
+        "lodo_rmse": 1.7497575718540446,
+        "lodo_protic_rmse": 0.9481554991308438,
+        "lodo_mae": 0.8177037972357569
+      },
+      {
+        "reference": "M4",
+        "space": "log",
+        "degree": 1,
+        "lodo_rmse": 1.7499703873063073,
+        "lodo_protic_rmse": 1.4222092216936981,
+        "lodo_mae": 0.9675039283070886
+      },
+      {
+        "reference": "M2",
+        "space": "linear",
+        "degree": 3,
+        "lodo_rmse": 1.7517895772350676,
+        "lodo_protic_rmse": 0.9555625657261507,
+        "lodo_mae": 0.8328932919085119
+      },
+      {
+        "reference": "M2",
+        "space": "linear",
+        "degree": 2,
+        "lodo_rmse": 1.7522309944040504,
+        "lodo_protic_rmse": 0.9560318214240018,
+        "lodo_mae": 0.8221261896124449
+      },
+      {
+        "reference": "M4",
+        "space": "log",
+        "degree": 3,
+        "lodo_rmse": 1.7536673524483462,
+        "lodo_protic_rmse": 1.4269956861816204,
+        "lodo_mae": 0.9749003853079556
+      },
+      {
+        "reference": "M4",
+        "space": "log",
+        "degree": 2,
+        "lodo_rmse": 1.7598576537803106,
+        "lodo_protic_rmse": 1.431838337358797,
+        "lodo_mae": 0.9743416952038346
+      },
+      {
+        "reference": "M4",
+        "space": "linear",
+        "degree": 1,
+        "lodo_rmse": 2.030736700837903,
+        "lodo_protic_rmse": 1.3013666739615564,
+        "lodo_mae": 1.073567937864293
+      },
+      {
+        "reference": "M4",
+        "space": "linear",
+        "degree": 3,
+        "lodo_rmse": 2.0334485018284547,
+        "lodo_protic_rmse": 1.3140333145405623,
+        "lodo_mae": 1.1060832824256808
+      },
+      {
+        "reference": "M1",
+        "space": "log",
+        "degree": 1,
+        "lodo_rmse": 2.03618508028862,
+        "lodo_protic_rmse": 1.2584842896562858,
+        "lodo_mae": 1.0673130967591835
+      },
+      {
+        "reference": "M4",
+        "space": "linear",
+        "degree": 2,
+        "lodo_rmse": 2.036461088551074,
+        "lodo_protic_rmse": 1.3189308242766777,
+        "lodo_mae": 1.090377814001546
+      },
+      {
+        "reference": "M1",
+        "space": "log",
+        "degree": 2,
+        "lodo_rmse": 2.0436484488868696,
+        "lodo_protic_rmse": 1.2633709544406244,
+        "lodo_mae": 1.0674992480109273
+      },
+      {
+        "reference": "M1",
+        "space": "log",
+        "degree": 3,
+        "lodo_rmse": 2.048530176643373,
+        "lodo_protic_rmse": 1.267100022349066,
+        "lodo_mae": 1.0785558460855489
+      }
+    ],
+    "M5_selected": {
+      "reference": "M2",
+      "space": "log",
+      "degree": 1,
+      "lodo_rmse": 1.584624792153484,
+      "lodo_protic_rmse": 0.9845142969636529,
+      "lodo_mae": 0.7068435699654754
+    },
+    "M6_candidates": [
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 5.0
+        },
+        "lodo_rmse": 0.838576784656973,
+        "lodo_protic_rmse": 0.7815359472632866,
+        "lodo_mae": 0.480953888787509
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 7.0
+        },
+        "lodo_rmse": 0.8391038914200506,
+        "lodo_protic_rmse": 0.7757901825575483,
+        "lodo_mae": 0.48162523164041954
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 4.0
+        },
+        "lodo_rmse": 0.8464861241768428,
+        "lodo_protic_rmse": 0.7914655238243423,
+        "lodo_mae": 0.48357474173803605
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 4.0
+        },
+        "lodo_rmse": 0.8505877759415784,
+        "lodo_protic_rmse": 0.8013354057187697,
+        "lodo_mae": 0.49292016492188845
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 3.0
+        },
+        "lodo_rmse": 0.854668298840297,
+        "lodo_protic_rmse": 0.803833554817209,
+        "lodo_mae": 0.48754982114062906
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 10.0
+        },
+        "lodo_rmse": 0.8554092283241232,
+        "lodo_protic_rmse": 0.780220850743832,
+        "lodo_mae": 0.48907261678969377
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 5.0
+        },
+        "lodo_rmse": 0.8563333902423809,
+        "lodo_protic_rmse": 0.8017368431555477,
+        "lodo_mae": 0.4984567651780162
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 4.0
+        },
+        "lodo_rmse": 0.8649392897903255,
+        "lodo_protic_rmse": 0.8093160982240517,
+        "lodo_mae": 0.5009531451110959
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 3.0
+        },
+        "lodo_rmse": 0.8668744140193512,
+        "lodo_protic_rmse": 0.8117796764868987,
+        "lodo_mae": 0.49151431692294645
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 5.0
+        },
+        "lodo_rmse": 0.8685819473810462,
+        "lodo_protic_rmse": 0.8087944271316874,
+        "lodo_mae": 0.5059035141857705
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 3.0
+        },
+        "lodo_rmse": 0.8719453571458038,
+        "lodo_protic_rmse": 0.8129396505377993,
+        "lodo_mae": 0.4958075152214518
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 7.0
+        },
+        "lodo_rmse": 0.8745702298970094,
+        "lodo_protic_rmse": 0.8054183709711328,
+        "lodo_mae": 0.5077985610253711
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 7.0
+        },
+        "lodo_rmse": 0.8840643363173522,
+        "lodo_protic_rmse": 0.8111045542377452,
+        "lodo_mae": 0.5146499971692685
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 7.0
+        },
+        "lodo_rmse": 0.8853348500720968,
+        "lodo_protic_rmse": 0.8378413530083436,
+        "lodo_mae": 0.4972464650301443
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 10.0
+        },
+        "lodo_rmse": 0.8864478990668274,
+        "lodo_protic_rmse": 0.8319909857162588,
+        "lodo_mae": 0.4995231897487401
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 2.0
+        },
+        "lodo_rmse": 0.8941307725973106,
+        "lodo_protic_rmse": 0.8144625944568117,
+        "lodo_mae": 0.49104728162343064
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 10.0
+        },
+        "lodo_rmse": 0.9025416127827454,
+        "lodo_protic_rmse": 0.8123615882723185,
+        "lodo_mae": 0.5186231340480777
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 5.0
+        },
+        "lodo_rmse": 0.9056220358446362,
+        "lodo_protic_rmse": 0.8550347790113524,
+        "lodo_mae": 0.5022298742278988
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 10.0
+        },
+        "lodo_rmse": 0.909648130608394,
+        "lodo_protic_rmse": 0.8167118546577428,
+        "lodo_mae": 0.524542921019795
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 2.0
+        },
+        "lodo_rmse": 0.9152302266201805,
+        "lodo_protic_rmse": 0.8247831750238426,
+        "lodo_mae": 0.4997842854737394
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 2.0
+        },
+        "lodo_rmse": 0.9163525441061726,
+        "lodo_protic_rmse": 0.8540804574592629,
+        "lodo_mae": 0.5145858280139418
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 4.0
+        },
+        "lodo_rmse": 0.9306910540389652,
+        "lodo_protic_rmse": 0.8730193890486997,
+        "lodo_mae": 0.5121101644463965
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 20.0
+        },
+        "lodo_rmse": 0.9307652398592653,
+        "lodo_protic_rmse": 0.8088698700394783,
+        "lodo_mae": 0.5153859872906889
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 20.0
+        },
+        "lodo_rmse": 0.9534294213175359,
+        "lodo_protic_rmse": 0.8471855107415018,
+        "lodo_mae": 0.5228811914190075
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 7.0
+        },
+        "lodo_rmse": 0.9650805661356248,
+        "lodo_protic_rmse": 0.931499479407461,
+        "lodo_mae": 0.5529431551904307
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 5.0
+        },
+        "lodo_rmse": 0.9658103858588893,
+        "lodo_protic_rmse": 0.9135612349058614,
+        "lodo_mae": 0.5388347451689853
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 4.0
+        },
+        "lodo_rmse": 0.9755387714856019,
+        "lodo_protic_rmse": 0.9052436844089261,
+        "lodo_mae": 0.5338758108159475
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 3.0
+        },
+        "lodo_rmse": 0.9772481482325565,
+        "lodo_protic_rmse": 0.9035351878899225,
+        "lodo_mae": 0.5316441105597733
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 20.0
+        },
+        "lodo_rmse": 0.9782732197496365,
+        "lodo_protic_rmse": 0.8306299134301889,
+        "lodo_mae": 0.539832536242626
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 10.0
+        },
+        "lodo_rmse": 0.9784922476168804,
+        "lodo_protic_rmse": 0.9546727361522521,
+        "lodo_mae": 0.5711420076535257
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 20.0
+        },
+        "lodo_rmse": 0.9819733255494785,
+        "lodo_protic_rmse": 0.8329312909385759,
+        "lodo_mae": 0.5436421895300244
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 3.0
+        },
+        "lodo_rmse": 1.0019176633131024,
+        "lodo_protic_rmse": 0.9003072843054268,
+        "lodo_mae": 0.5321282734518508
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 20.0
+        },
+        "lodo_rmse": 1.0179994758583162,
+        "lodo_protic_rmse": 0.9895496399867668,
+        "lodo_mae": 0.6057090039005156
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 5.0
+        },
+        "lodo_rmse": 1.0189251293492623,
+        "lodo_protic_rmse": 1.0069289357351048,
+        "lodo_mae": 0.5814587405391503
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 4.0
+        },
+        "lodo_rmse": 1.0211314217292489,
+        "lodo_protic_rmse": 1.0006979384618677,
+        "lodo_mae": 0.5740503208215767
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 7.0
+        },
+        "lodo_rmse": 1.025351408544475,
+        "lodo_protic_rmse": 1.0176286780097596,
+        "lodo_mae": 0.5944565428084584
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 3.0
+        },
+        "lodo_rmse": 1.0348431870125385,
+        "lodo_protic_rmse": 0.9940558951340992,
+        "lodo_mae": 0.5694919365692098
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 20.0
+        },
+        "lodo_rmse": 1.0349323054372088,
+        "lodo_protic_rmse": 1.0012979981162808,
+        "lodo_mae": 0.6122637211823817
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 10.0
+        },
+        "lodo_rmse": 1.0416910628017408,
+        "lodo_protic_rmse": 1.0301150671723946,
+        "lodo_mae": 0.609535975942055
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 1.0
+        },
+        "lodo_rmse": 1.0613095939510626,
+        "lodo_protic_rmse": 0.9550977329206258,
+        "lodo_mae": 0.5964644499690498
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 2.0
+        },
+        "lodo_rmse": 1.0722008962660836,
+        "lodo_protic_rmse": 0.9584580498958706,
+        "lodo_mae": 0.5773474839404412
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 2.0
+        },
+        "lodo_rmse": 1.0724047169079878,
+        "lodo_protic_rmse": 0.9068140103871624,
+        "lodo_mae": 0.5491218617181861
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 5.0
+        },
+        "lodo_rmse": 1.0792079844486298,
+        "lodo_protic_rmse": 1.0822134925463143,
+        "lodo_mae": 0.6485590467238599
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 4.0
+        },
+        "lodo_rmse": 1.0825647081283705,
+        "lodo_protic_rmse": 1.074753359606498,
+        "lodo_mae": 0.6422296018960264
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 2.0
+        },
+        "lodo_rmse": 1.085143802674156,
+        "lodo_protic_rmse": 0.9884387893069526,
+        "lodo_mae": 0.576966583786592
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 7.0
+        },
+        "lodo_rmse": 1.089017093686837,
+        "lodo_protic_rmse": 1.0906362500716509,
+        "lodo_mae": 0.6575605512996884
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 5.0
+        },
+        "lodo_rmse": 1.0944310485028486,
+        "lodo_protic_rmse": 1.093455521310417,
+        "lodo_mae": 0.6494265076244482
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 1.0
+        },
+        "lodo_rmse": 1.0953532273231645,
+        "lodo_protic_rmse": 0.8558434206604021,
+        "lodo_mae": 0.5486685351721832
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 20.0
+        },
+        "lodo_rmse": 1.0965301325506207,
+        "lodo_protic_rmse": 1.0552926965651894,
+        "lodo_mae": 0.642245151265946
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 10.0
+        },
+        "lodo_rmse": 1.0976223116458483,
+        "lodo_protic_rmse": 1.1113811054855642,
+        "lodo_mae": 0.6994337114198798
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 4.0
+        },
+        "lodo_rmse": 1.0994896380109855,
+        "lodo_protic_rmse": 1.0867641833104729,
+        "lodo_mae": 0.6426427531574784
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 50.0
+        },
+        "lodo_rmse": 1.1000318089648775,
+        "lodo_protic_rmse": 0.8530200402702492,
+        "lodo_mae": 0.5564664427594243
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 7.0
+        },
+        "lodo_rmse": 1.1017163953847973,
+        "lodo_protic_rmse": 1.1004821651209045,
+        "lodo_mae": 0.6588164594139337
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 10.0
+        },
+        "lodo_rmse": 1.1067100893331347,
+        "lodo_protic_rmse": 1.0956238833851957,
+        "lodo_mae": 0.6673695246840314
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 3.0
+        },
+        "lodo_rmse": 1.109394529175726,
+        "lodo_protic_rmse": 1.063516473462217,
+        "lodo_mae": 0.641788770898996
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 10.0
+        },
+        "lodo_rmse": 1.1168872967915708,
+        "lodo_protic_rmse": 1.1037629446286548,
+        "lodo_mae": 0.6689278618642703
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 1.0
+        },
+        "lodo_rmse": 1.1171491982663146,
+        "lodo_protic_rmse": 0.865968964073309,
+        "lodo_mae": 0.5544414637028097
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 50.0
+        },
+        "lodo_rmse": 1.124592493017063,
+        "lodo_protic_rmse": 0.8523625134248101,
+        "lodo_mae": 0.5624727335469608
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 50.0
+        },
+        "lodo_rmse": 1.1257602296130105,
+        "lodo_protic_rmse": 0.8531542898000294,
+        "lodo_mae": 0.5634888628419111
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 3.0
+        },
+        "lodo_rmse": 1.1283594163625243,
+        "lodo_protic_rmse": 1.0762908209123376,
+        "lodo_mae": 0.6416845275157205
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 50.0
+        },
+        "lodo_rmse": 1.1373150113387573,
+        "lodo_protic_rmse": 1.0454481462134182,
+        "lodo_mae": 0.6679826844834142
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 50.0
+        },
+        "lodo_rmse": 1.1413554026482329,
+        "lodo_protic_rmse": 0.8819000407464929,
+        "lodo_mae": 0.566411825139418
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 20.0
+        },
+        "lodo_rmse": 1.1446752732948153,
+        "lodo_protic_rmse": 1.0957146803723012,
+        "lodo_mae": 0.6814872508246436
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 20.0
+        },
+        "lodo_rmse": 1.15048628823739,
+        "lodo_protic_rmse": 1.1003785499939789,
+        "lodo_mae": 0.6827203720142841
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 50.0
+        },
+        "lodo_rmse": 1.1530297010192492,
+        "lodo_protic_rmse": 1.046194527764118,
+        "lodo_mae": 0.6604872097524354
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 50.0
+        },
+        "lodo_rmse": 1.2096708770485496,
+        "lodo_protic_rmse": 1.0800114871777882,
+        "lodo_mae": 0.6825717558932328
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 50.0
+        },
+        "lodo_rmse": 1.212463395330776,
+        "lodo_protic_rmse": 1.0835425789554545,
+        "lodo_mae": 0.694025071735627
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 50.0
+        },
+        "lodo_rmse": 1.214271080561872,
+        "lodo_protic_rmse": 1.0848095909618056,
+        "lodo_mae": 0.6953815625804974
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 2.0
+        },
+        "lodo_rmse": 1.2161318697200536,
+        "lodo_protic_rmse": 1.0468092518955203,
+        "lodo_mae": 0.6654699565357657
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 50.0
+        },
+        "lodo_rmse": 1.2175654622110246,
+        "lodo_protic_rmse": 1.0535095338082583,
+        "lodo_mae": 0.6820958719206843
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 2.0
+        },
+        "lodo_rmse": 1.23693366167039,
+        "lodo_protic_rmse": 1.0601076849671571,
+        "lodo_mae": 0.6643614028921844
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 7.0
+        },
+        "lodo_rmse": 1.2788308145437726,
+        "lodo_protic_rmse": 1.337156712209943,
+        "lodo_mae": 0.8012097719250938
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 1.0
+        },
+        "lodo_rmse": 1.3030076757669435,
+        "lodo_protic_rmse": 0.9557652448008677,
+        "lodo_mae": 0.6251576763977053
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 1.0
+        },
+        "lodo_rmse": 1.3045563208951063,
+        "lodo_protic_rmse": 0.9971693347420406,
+        "lodo_mae": 0.6405559685199878
+      },
+      {
+        "feature_set": "zdip+flags+w21",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 1.0
+        },
+        "lodo_rmse": 1.3260505155616156,
+        "lodo_protic_rmse": 1.0765625126152762,
+        "lodo_mae": 0.70017938536402
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 5.0
+        },
+        "lodo_rmse": 1.5358921849739329,
+        "lodo_protic_rmse": 1.6460247999543018,
+        "lodo_mae": 0.912473312420473
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 1.0
+        },
+        "lodo_rmse": 1.633755133032434,
+        "lodo_protic_rmse": 1.0273875118532882,
+        "lodo_mae": 0.7349641634595566
+      },
+      {
+        "feature_set": "struct",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 1.0
+        },
+        "lodo_rmse": 1.65184762895858,
+        "lodo_protic_rmse": 1.0393556758875335,
+        "lodo_mae": 0.7345027582529783
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M2",
+        "family": "rf",
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 3,
+          "min_samples_leaf": 25,
+          "max_features": 0.5
+        },
+        "lodo_rmse": 1.6790339938089576,
+        "lodo_protic_rmse": 1.316248483880602,
+        "lodo_mae": 0.8866260740758032
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M2",
+        "family": "rf",
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 3,
+          "min_samples_leaf": 25,
+          "max_features": 0.5
+        },
+        "lodo_rmse": 1.6798085834856489,
+        "lodo_protic_rmse": 1.3229303425124368,
+        "lodo_mae": 0.8873771635280315
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 20.0
+        },
+        "lodo_rmse": 1.7172747159749364,
+        "lodo_protic_rmse": 1.846915650355236,
+        "lodo_mae": 0.9562183394121067
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 4.0
+        },
+        "lodo_rmse": 1.7395283181468268,
+        "lodo_protic_rmse": 1.8854065981648513,
+        "lodo_mae": 0.9925697380407631
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M2",
+        "family": "gbm",
+        "params": {
+          "max_iter": 200,
+          "learning_rate": 0.05,
+          "max_depth": 2,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0
+        },
+        "lodo_rmse": 1.7988420783164267,
+        "lodo_protic_rmse": 1.328980436085717,
+        "lodo_mae": 0.8607634097901515
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M3",
+        "family": "gbm",
+        "params": {
+          "max_iter": 200,
+          "learning_rate": 0.05,
+          "max_depth": 2,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0
+        },
+        "lodo_rmse": 1.9658897607600088,
+        "lodo_protic_rmse": 1.4365059415055295,
+        "lodo_mae": 1.0107808461464316
+      },
+      {
+        "feature_set": "zdip+flags",
+        "reference": "M3",
+        "family": "rf",
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 3,
+          "min_samples_leaf": 25,
+          "max_features": 0.5
+        },
+        "lodo_rmse": 1.9870209493832458,
+        "lodo_protic_rmse": 1.2398740478782264,
+        "lodo_mae": 0.9363220299658569
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M2",
+        "family": "gbm",
+        "params": {
+          "max_iter": 200,
+          "learning_rate": 0.05,
+          "max_depth": 2,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0
+        },
+        "lodo_rmse": 2.0044946716048515,
+        "lodo_protic_rmse": 1.4510454037066238,
+        "lodo_mae": 0.9736756887599641
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M3",
+        "family": "rf",
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 3,
+          "min_samples_leaf": 25,
+          "max_features": 0.5
+        },
+        "lodo_rmse": 2.0135029580787718,
+        "lodo_protic_rmse": 1.2390788828660877,
+        "lodo_mae": 0.9354734765195738
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 3.0
+        },
+        "lodo_rmse": 2.024665319385936,
+        "lodo_protic_rmse": 2.214689146516098,
+        "lodo_mae": 1.0991086070683551
+      },
+      {
+        "feature_set": "zdip",
+        "reference": "M3",
+        "family": "gbm",
+        "params": {
+          "max_iter": 200,
+          "learning_rate": 0.05,
+          "max_depth": 2,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0
+        },
+        "lodo_rmse": 2.1335361263461867,
+        "lodo_protic_rmse": 1.4139545966520282,
+        "lodo_mae": 1.037770476320737
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 2.0
+        },
+        "lodo_rmse": 2.4400404682148484,
+        "lodo_protic_rmse": 2.6824416742732438,
+        "lodo_mae": 1.2572194700545019
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 10.0
+        },
+        "lodo_rmse": 2.6470362158131957,
+        "lodo_protic_rmse": 2.982713162300151,
+        "lodo_mae": 1.3047692529571309
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M2",
+        "family": "ridge",
+        "params": {
+          "alpha": 1.0
+        },
+        "lodo_rmse": 3.106995616341469,
+        "lodo_protic_rmse": 3.3929506855895046,
+        "lodo_mae": 1.5230690776953468
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 7.0
+        },
+        "lodo_rmse": 3.25204007807141,
+        "lodo_protic_rmse": 3.6938953581209892,
+        "lodo_mae": 1.5174784714818963
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 5.0
+        },
+        "lodo_rmse": 3.8558585066972806,
+        "lodo_protic_rmse": 4.397070831933231,
+        "lodo_mae": 1.7276197495444552
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 4.0
+        },
+        "lodo_rmse": 4.255154094045281,
+        "lodo_protic_rmse": 4.860047083027001,
+        "lodo_mae": 1.865261990076202
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 3.0
+        },
+        "lodo_rmse": 4.747312837735375,
+        "lodo_protic_rmse": 5.429096915839341,
+        "lodo_mae": 2.034439845427883
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 2.0
+        },
+        "lodo_rmse": 5.357300232893362,
+        "lodo_protic_rmse": 6.131884431088637,
+        "lodo_mae": 2.2465026435986974
+      },
+      {
+        "feature_set": "zdip+flags+pol",
+        "reference": "M3",
+        "family": "ridge",
+        "params": {
+          "alpha": 1.0
+        },
+        "lodo_rmse": 6.065343573568175,
+        "lodo_protic_rmse": 6.939530742963883,
+        "lodo_mae": 2.514310850966125
+      }
+    ],
+    "M6_selected": {
+      "feature_set": "zdip+flags",
+      "reference": "M3",
+      "family": "ridge",
+      "params": {
+        "alpha": 5.0
+      },
+      "lodo_rmse": 0.838576784656973,
+      "lodo_protic_rmse": 0.7815359472632866,
+      "lodo_mae": 0.480953888787509
+    },
+    "M7_candidates": [
+      {
+        "candidate": "A8",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean"
+        ],
+        "reference": "M2",
+        "n_params": 8,
+        "eligible_primary": false,
+        "lodo_rmse": 0.821845656966232,
+        "lodo_protic_rmse": 0.8722758717719576,
+        "lodo_mae": 0.4516859997559813
+      },
+      {
+        "candidate": "A8",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean"
+        ],
+        "reference": "M3",
+        "n_params": 8,
+        "eligible_primary": false,
+        "lodo_rmse": 0.8579970007911054,
+        "lodo_protic_rmse": 0.8894690683831807,
+        "lodo_mae": 0.505023148933959
+      },
+      {
+        "candidate": "A8+C_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "C_T"
+        ],
+        "reference": "M2",
+        "n_params": 9,
+        "eligible_primary": true,
+        "lodo_rmse": 0.8416240870292537,
+        "lodo_protic_rmse": 0.8973596186936709,
+        "lodo_mae": 0.4595316030053579
+      },
+      {
+        "candidate": "A8+C_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "C_T"
+        ],
+        "reference": "M3",
+        "n_params": 9,
+        "eligible_primary": true,
+        "lodo_rmse": 0.8780787774656973,
+        "lodo_protic_rmse": 0.9172730599214314,
+        "lodo_mae": 0.5126097843981015
+      },
+      {
+        "candidate": "A8+one_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "one_T"
+        ],
+        "reference": "M2",
+        "n_params": 9,
+        "eligible_primary": true,
+        "lodo_rmse": 0.8261256429488255,
+        "lodo_protic_rmse": 0.8769661394247246,
+        "lodo_mae": 0.45627422226383013
+      },
+      {
+        "candidate": "A8+one_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "one_T"
+        ],
+        "reference": "M3",
+        "n_params": 9,
+        "eligible_primary": true,
+        "lodo_rmse": 0.8660544401258019,
+        "lodo_protic_rmse": 0.8951506606981734,
+        "lodo_mae": 0.507023626322086
+      },
+      {
+        "candidate": "A8+rotb",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "rotb_absdiff"
+        ],
+        "reference": "M2",
+        "n_params": 9,
+        "eligible_primary": false,
+        "lodo_rmse": 0.810326115948642,
+        "lodo_protic_rmse": 0.8360945584186186,
+        "lodo_mae": 0.49608213493050757
+      },
+      {
+        "candidate": "A8+rotb",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "rotb_absdiff"
+        ],
+        "reference": "M3",
+        "n_params": 9,
+        "eligible_primary": false,
+        "lodo_rmse": 0.8421085717534538,
+        "lodo_protic_rmse": 0.9002108361862367,
+        "lodo_mae": 0.5436923902050972
+      },
+      {
+        "candidate": "A8+rotb+one_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "rotb_absdiff",
+          "one_T"
+        ],
+        "reference": "M2",
+        "n_params": 10,
+        "eligible_primary": true,
+        "lodo_rmse": 0.8136595687717229,
+        "lodo_protic_rmse": 0.8405506014712938,
+        "lodo_mae": 0.5004197828512059
+      },
+      {
+        "candidate": "A8+rotb+one_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "rotb_absdiff",
+          "one_T"
+        ],
+        "reference": "M3",
+        "n_params": 10,
+        "eligible_primary": true,
+        "lodo_rmse": 0.8454538853109844,
+        "lodo_protic_rmse": 0.9028841294404655,
+        "lodo_mae": 0.5461256668167876
+      },
+      {
+        "candidate": "A8+rotb+C_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "rotb_absdiff",
+          "C_T"
+        ],
+        "reference": "M2",
+        "n_params": 10,
+        "eligible_primary": true,
+        "lodo_rmse": 0.8215878704090437,
+        "lodo_protic_rmse": 0.8476172785113967,
+        "lodo_mae": 0.5009064728499183
+      },
+      {
+        "candidate": "A8+rotb+C_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "rotb_absdiff",
+          "C_T"
+        ],
+        "reference": "M3",
+        "n_params": 10,
+        "eligible_primary": true,
+        "lodo_rmse": 0.8569469492308492,
+        "lodo_protic_rmse": 0.9182696334405088,
+        "lodo_mae": 0.5517287732021499
+      },
+      {
+        "candidate": "A8+tpsa",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "tpsa_sum"
+        ],
+        "reference": "M2",
+        "n_params": 9,
+        "eligible_primary": false,
+        "lodo_rmse": 0.8266404999271417,
+        "lodo_protic_rmse": 0.8824214590267143,
+        "lodo_mae": 0.46361717048668816
+      },
+      {
+        "candidate": "A8+tpsa",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "tpsa_sum"
+        ],
+        "reference": "M3",
+        "n_params": 9,
+        "eligible_primary": false,
+        "lodo_rmse": 0.8720507180542344,
+        "lodo_protic_rmse": 0.9066509959768597,
+        "lodo_mae": 0.5087263335285688
+      },
+      {
+        "candidate": "A8+tpsa+one_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "tpsa_sum",
+          "one_T"
+        ],
+        "reference": "M2",
+        "n_params": 10,
+        "eligible_primary": true,
+        "lodo_rmse": 0.8322385455220023,
+        "lodo_protic_rmse": 0.8889144427609992,
+        "lodo_mae": 0.46801688737680036
+      },
+      {
+        "candidate": "A8+tpsa+one_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "tpsa_sum",
+          "one_T"
+        ],
+        "reference": "M3",
+        "n_params": 10,
+        "eligible_primary": true,
+        "lodo_rmse": 0.8833646537968357,
+        "lodo_protic_rmse": 0.9181665061364559,
+        "lodo_mae": 0.5132416848921426
+      },
+      {
+        "candidate": "A8+tpsa+C_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "tpsa_sum",
+          "C_T"
+        ],
+        "reference": "M2",
+        "n_params": 10,
+        "eligible_primary": true,
+        "lodo_rmse": 0.8484104539973117,
+        "lodo_protic_rmse": 0.9083167497738963,
+        "lodo_mae": 0.4731924360802599
+      },
+      {
+        "candidate": "A8+tpsa+C_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "tpsa_sum",
+          "C_T"
+        ],
+        "reference": "M3",
+        "n_params": 10,
+        "eligible_primary": true,
+        "lodo_rmse": 0.901846550647258,
+        "lodo_protic_rmse": 0.9473959877444533,
+        "lodo_mae": 0.5217215099517425
+      },
+      {
+        "candidate": "A8+rotb+tpsa",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "rotb_absdiff",
+          "tpsa_sum"
+        ],
+        "reference": "M2",
+        "n_params": 10,
+        "eligible_primary": false,
+        "lodo_rmse": 0.7681180874800294,
+        "lodo_protic_rmse": 0.8019600888926639,
+        "lodo_mae": 0.4686962256010295
+      },
+      {
+        "candidate": "A8+rotb+tpsa",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "rotb_absdiff",
+          "tpsa_sum"
+        ],
+        "reference": "M3",
+        "n_params": 10,
+        "eligible_primary": false,
+        "lodo_rmse": 0.7768273000122796,
+        "lodo_protic_rmse": 0.8023023807428625,
+        "lodo_mae": 0.4810232000233229
+      },
+      {
+        "candidate": "A8+rotb+tpsa+one_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "rotb_absdiff",
+          "tpsa_sum",
+          "one_T"
+        ],
+        "reference": "M2",
+        "n_params": 11,
+        "eligible_primary": false,
+        "lodo_rmse": 0.7724639255715662,
+        "lodo_protic_rmse": 0.8071384517959251,
+        "lodo_mae": 0.47311682731750276
+      },
+      {
+        "candidate": "A8+rotb+tpsa+one_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "rotb_absdiff",
+          "tpsa_sum",
+          "one_T"
+        ],
+        "reference": "M3",
+        "n_params": 11,
+        "eligible_primary": false,
+        "lodo_rmse": 0.7834577621668045,
+        "lodo_protic_rmse": 0.8107386237514213,
+        "lodo_mae": 0.48544008138903283
+      }
+    ],
+    "M7_selected": {
+      "candidate": "A8+rotb+one_T",
+      "reference": "M2",
+      "terms": [
+        "is_water",
+        "Ccross_pcontrast",
+        "z_tpsa",
+        "z_mw",
+        "z2_hbd_absdiff",
+        "z2",
+        "one",
+        "p_mean",
+        "rotb_absdiff",
+        "one_T"
+      ],
+      "n_params": 10,
+      "lodo_rmse": 0.8136595687717229,
+      "lodo_protic_rmse": 0.8405506014712938
+    },
+    "M7_extended_11param_sensitivity": [
+      {
+        "candidate": "A8+rotb+tpsa+one_T",
+        "terms": [
+          "is_water",
+          "Ccross_pcontrast",
+          "z_tpsa",
+          "z_mw",
+          "z2_hbd_absdiff",
+          "z2",
+          "one",
+          "p_mean",
+          "rotb_absdiff",
+          "tpsa_sum",
+          "one_T"
+        ],
+        "reference": "M2",
+        "n_params": 11,
+        "eligible_primary": false,
+        "lodo_rmse": 0.7724639255715662,
+        "lodo_protic_rmse": 0.8071384517959251,
+        "lodo_mae": 0.47311682731750276
+      }
+    ],
+    "M8_candidates": [
+      {
+        "base": "M2",
+        "dev_budget1_rmse": 0.5276414608509385,
+        "dev_budget1_protic_rmse": 0.28447664345220114,
+        "max_abs_amplitude": 1.0648176133090994
+      },
+      {
+        "base": "M3",
+        "dev_budget1_rmse": 0.4805689925395434,
+        "dev_budget1_protic_rmse": 0.26883008922236,
+        "max_abs_amplitude": 0.8949689501994139
+      },
+      {
+        "base": "M5",
+        "dev_budget1_rmse": 0.5276414608509387,
+        "dev_budget1_protic_rmse": 0.284476643452201,
+        "max_abs_amplitude": 0.8755266494653229
+      },
+      {
+        "base": "M7",
+        "dev_budget1_rmse": 0.37138385969504245,
+        "dev_budget1_protic_rmse": 0.2786683340641472,
+        "max_abs_amplitude": 0.7930049902569759
+      }
+    ],
+    "M8_selected": {
+      "base": "M7",
+      "dev_budget1_rmse": 0.37138385969504245,
+      "dev_budget1_protic_rmse": 0.2786683340641472,
+      "max_abs_amplitude": 0.7930049902569759
+    },
+    "baseline": "M5",
+    "selection_rule": "lowest overall dev DOI-grouped CV RMSE for each model; M5 also selects reference/space/degree; M7 restricted to <=10-parameter, T-dependent physical bases; M8 selects base by dev budget-1 RMSE"
+  },
+  "benchmark_rows": 108,
+  "checks": {
+    "pure_limits_max_abs_error": {
+      "dev": {
+        "M0": 0.0,
+        "M1": 0.0,
+        "M2": 2.842170943040401e-14,
+        "M3": 4.263256414560601e-14,
+        "M4": 8.526512829121202e-14,
+        "M5": 2.842170943040401e-14,
+        "M6": 4.263256414560601e-14,
+        "M7": 2.842170943040401e-14,
+        "M8": 2.842170943040401e-14
+      },
+      "test": {
+        "M0": 0.0,
+        "M1": 0.0,
+        "M2": 5.684341886080802e-14,
+        "M3": 5.684341886080802e-14,
+        "M4": 4.263256414560601e-13,
+        "M5": 5.684341886080802e-14,
+        "M6": 5.684341886080802e-14,
+        "M7": 5.684341886080802e-14,
+        "M8": 5.684341886080802e-14
+      }
+    },
+    "pure_limits_pass": true,
+    "exchange_symmetry_max_abs_diff": {
+      "dev": {
+        "M0": 1.4210854715202004e-14,
+        "M1": 1.4210854715202004e-14,
+        "M2": 1.4210854715202004e-14,
+        "M3": 2.1316282072803006e-14,
+        "M4": 1.5631940186722204e-13,
+        "M5": 1.7763568394002505e-14,
+        "M6": 2.842170943040401e-14,
+        "M7": 1.7763568394002505e-14,
+        "M8": 2.1316282072803006e-14
+      },
+      "test": {
+        "M0": 1.4210854715202004e-14,
+        "M1": 1.4210854715202004e-14,
+        "M2": 8.526512829121202e-14,
+        "M3": 5.684341886080802e-14,
+        "M4": 2.1316282072803006e-13,
+        "M5": 8.526512829121202e-14,
+        "M6": 5.684341886080802e-14,
+        "M7": 8.526512829121202e-14,
+        "M8": 7.105427357601002e-14
+      }
+    },
+    "exchange_symmetry_pass": true,
+    "dimensional": {
+      "per_split": {
+        "dev": {
+          "M0": {
+            "n_finite": 2278,
+            "n_total": 2278,
+            "min_pred": 2.0569176000000002,
+            "max_pred": 79.98,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M1": {
+            "n_finite": 2278,
+            "n_total": 2278,
+            "min_pred": 2.04441305,
+            "max_pred": 79.98,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M2": {
+            "n_finite": 2278,
+            "n_total": 2278,
+            "min_pred": 1.9916448032411975,
+            "max_pred": 79.98000000000003,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M3": {
+            "n_finite": 2278,
+            "n_total": 2278,
+            "min_pred": 2.0051492998079916,
+            "max_pred": 79.98,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M4": {
+            "n_finite": 2278,
+            "n_total": 2278,
+            "min_pred": 1.9860782126336616,
+            "max_pred": 79.97999999999996,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M5": {
+            "n_finite": 2278,
+            "n_total": 2278,
+            "min_pred": 2.0092903524754617,
+            "max_pred": 79.98000000000003,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M6": {
+            "n_finite": 2278,
+            "n_total": 2278,
+            "min_pred": 1.9793287382560625,
+            "max_pred": 79.98,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M7": {
+            "n_finite": 2278,
+            "n_total": 2278,
+            "min_pred": 1.9927871612170858,
+            "max_pred": 79.98000000000003,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M8": {
+            "n_finite": 2278,
+            "n_total": 2278,
+            "min_pred": 1.982642751122924,
+            "max_pred": 79.98000000000003,
+            "all_positive": true,
+            "all_finite": true
+          }
+        },
+        "test": {
+          "M0": {
+            "n_finite": 2788,
+            "n_total": 2788,
+            "min_pred": 1.873,
+            "max_pred": 169.76,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M1": {
+            "n_finite": 2788,
+            "n_total": 2788,
+            "min_pred": 1.873,
+            "max_pred": 169.76,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M2": {
+            "n_finite": 2788,
+            "n_total": 2788,
+            "min_pred": 1.873,
+            "max_pred": 169.75999999999993,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M3": {
+            "n_finite": 2788,
+            "n_total": 2788,
+            "min_pred": 1.8729999999999996,
+            "max_pred": 169.75999999999993,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M4": {
+            "n_finite": 2788,
+            "n_total": 2788,
+            "min_pred": 1.8729999999999998,
+            "max_pred": 169.76000000000042,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M5": {
+            "n_finite": 2788,
+            "n_total": 2788,
+            "min_pred": 1.873,
+            "max_pred": 169.75999999999993,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M6": {
+            "n_finite": 2788,
+            "n_total": 2788,
+            "min_pred": 1.8729999999999996,
+            "max_pred": 169.75999999999993,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M7": {
+            "n_finite": 2788,
+            "n_total": 2788,
+            "min_pred": 1.873,
+            "max_pred": 169.75999999999993,
+            "all_positive": true,
+            "all_finite": true
+          },
+          "M8": {
+            "n_finite": 2788,
+            "n_total": 2788,
+            "min_pred": 1.873,
+            "max_pred": 169.75999999999993,
+            "all_positive": true,
+            "all_finite": true
+          }
+        }
+      },
+      "phi_recompute_max_abs_diff_dev": 8.395853447251689e-06,
+      "volume_scaling_invariance_M1_M4_max_abs_diff": 0.0,
+      "units": "epsilon dimensionless; x and phi dimensionless; T in K with T_ref=298.15 K; T_ref/T-1 and (T-298.15)/10 dimensionless; fitted coefficients absorb descriptor units (TPSA A^2, MW g/mol, rotatable-bond count, dipole D)."
+    },
+    "dimensional_pass": true,
+    "coverage": {
+      "dev": {
+        "n_points": 2278,
+        "n_molecules": 31,
+        "molecules_in_core239": 18,
+        "molecules_in_w21": 31,
+        "molecules_in_union": 31,
+        "points_both_core_dipole": 726,
+        "points_both_core_polarizability": 507,
+        "points_both_core_gap": 726,
+        "points_with_any_core": 1934
+      },
+      "test": {
+        "n_points": 2788,
+        "n_molecules": 59,
+        "molecules_in_core239": 29,
+        "molecules_in_w21": 36,
+        "molecules_in_union": 42,
+        "points_both_core_dipole": 547,
+        "points_both_core_polarizability": 317,
+        "points_both_core_gap": 547,
+        "points_with_any_core": 2154
+      }
+    },
+    "missingness": {
+      "structural_descriptors": "complete for all molecules (RDKit from provided canonical SMILES)",
+      "core239_microphysics": "joined by InChIKey; dipole value used only when both components available; features gated to 0 otherwise; availability flags dip_avail/gap_avail/pol_avail retained in M6",
+      "w21_microphysics": "inspected and candidate only; not selected; no cross-method averaging",
+      "target_columns": "never accessed"
+    },
+    "n": {
+      "dev": 2278,
+      "test": 2788,
+      "dev_interior": 2110,
+      "dev_by_stratum": {
+        "protic": 1724,
+        "aprotic": 484,
+        "water": 70
+      },
+      "test_by_stratum": {
+        "protic": 2036,
+        "aprotic": 554,
+        "water": 198
+      },
+      "dev_dois": 13,
+      "test_dois": 22
+    },
+    "leakage_audit": {
+      "forbidden_target_columns_used": [],
+      "micro_columns_used": [
+        "gfn2_dipole_D",
+        "gfn2_polarizability_au",
+        "gfn2_gap_ev"
+      ],
+      "w21_columns_used": [
+        "gfn2_gap_free_gas_ev (candidate only, not selected)"
+      ],
+      "rdkit_descriptor_columns_used": [
+        "CalcNumHBD",
+        "CalcNumHBA",
+        "CalcTPSA",
+        "CalcNumRotatableBonds",
+        "MolWt",
+        "CalcNumAromaticRings",
+        "OH count"
+      ],
+      "fit_rows_dev_interior": 2110,
+      "test_rows_used_for_global_fit": 0,
+      "test_dois_used_for_selection": 0,
+      "M8_calibration": "one measured mixture point per target system from test, excluding target row and target x (budget-1, by design; never used for global fit or model selection)",
+      "dev_doi_overlap_with_test": [],
+      "pair_overlap": [],
+      "molecule_overlap_count": 17,
+      "seed": 20261217,
+      "bootstrap_resamples": 2000,
+      "deterministic": true
+    }
+  },
+  "verdicts": {
+    "D4_G2": {
+      "verdict": "FAIL",
+      "criteria": ">=10% RMSE reduction vs best-of-M0-M5 on test overall AND protic, paired DOI-cluster bootstrap 95% CI excluding 0, pure-limit/symmetry/dimensional checks pass",
+      "baseline": "M5",
+      "per_model": {
+        "M6": {
+          "overall_rmse": 3.715478504645493,
+          "overall_relative_reduction": 0.15269034582623908,
+          "overall_delta_ci": [
+            -1.7081647564648703,
+            0.21809066646162517
+          ],
+          "protic_rmse": 3.9930919103292912,
+          "protic_relative_reduction": 0.030172535614522267,
+          "protic_delta_ci": [
+            -0.6392131588019223,
+            0.41568103976176224
+          ],
+          "passes_both": false,
+          "passes_overall": false,
+          "passes_protic": false
+        },
+        "M7": {
+          "overall_rmse": 4.15243318555565,
+          "overall_relative_reduction": 0.05304344459704824,
+          "overall_delta_ci": [
+            -0.640850868189391,
+            0.09839646690799589
+          ],
+          "protic_rmse": 4.106601136549409,
+          "protic_relative_reduction": 0.0026038325840087584,
+          "protic_delta_ci": [
+            -0.27504841333029084,
+            0.15068542241353294
+          ],
+          "passes_both": false,
+          "passes_overall": false,
+          "passes_protic": false
+        }
+      },
+      "checks_pass": true,
+      "M8_budget1_numeric_check": {
+        "overall_rmse": 1.9103654779371813,
+        "overall_relative_reduction": 0.5643438360812458,
+        "overall_delta_ci": [
+          -3.8725482835945084,
+          -1.5778024564124589
+        ],
+        "protic_rmse": 0.76295068789963,
+        "protic_relative_reduction": 0.814697345387215,
+        "protic_delta_ci": [
+          -4.61136811465259,
+          -1.9782679548872806
+        ],
+        "passes_both": true,
+        "note": "budget-1 information level (one measured mixture point per target system); NOT a no-measurement model and not used for the primary D4-G2 verdict"
+      },
+      "M8_note": "M8 uses one measured mixture point per system (budget-1) and is not part of this primary no-measurement verdict"
+    },
+    "H402": {
+      "verdict": "FAIL",
+      "criteria": "physical constrained model M7 must reduce overall and protic test RMSE by >=10% vs best baseline with CI excluding 0; checks pass",
+      "per_model": {
+        "overall_rmse": 4.15243318555565,
+        "overall_relative_reduction": 0.05304344459704824,
+        "overall_delta_ci": [
+          -0.640850868189391,
+          0.09839646690799589
+        ],
+        "protic_rmse": 4.106601136549409,
+        "protic_relative_reduction": 0.0026038325840087584,
+        "protic_delta_ci": [
+          -0.27504841333029084,
+          0.15068542241353294
+        ],
+        "passes_both": false,
+        "passes_overall": false,
+        "passes_protic": false
+      },
+      "checks_pass": true
+    },
+    "H409": {
+      "verdict": "PASS",
+      "criteria": "unified non-ideal model must be no worse (RMSE) than stratum-partitioned model on both protic and aprotic test strata",
+      "per_model": {
+        "M6": {
+          "protic": {
+            "n_dev_train": 1724,
+            "n_dev_dois": 8,
+            "n_test": 2036,
+            "unified_rmse": 3.9930919103292912,
+            "partitioned_rmse": 4.548146795711927,
+            "unified_minus_partitioned": -0.5550548853826354
+          },
+          "aprotic": {
+            "n_dev_train": 484,
+            "n_dev_dois": 5,
+            "n_test": 554,
+            "unified_rmse": 0.4090113456518453,
+            "partitioned_rmse": 0.4411322171273859,
+            "unified_minus_partitioned": -0.03212087147554055
+          },
+          "water": {
+            "n_dev_train": 70,
+            "n_dev_dois": 2,
+            "n_test": 198,
+            "unified_rmse": 5.47329193553539,
+            "partitioned_rmse": 4.400447296704367,
+            "unified_minus_partitioned": 1.0728446388310235
+          }
+        },
+        "M7": {
+          "protic": {
+            "n_dev_train": 1724,
+            "n_dev_dois": 8,
+            "n_test": 2036,
+            "unified_rmse": 4.106601136549409,
+            "partitioned_rmse": 4.252600156161757,
+            "unified_minus_partitioned": -0.14599901961234796
+          },
+          "aprotic": {
+            "n_dev_train": 484,
+            "n_dev_dois": 5,
+            "n_test": 554,
+            "unified_rmse": 0.44463201655488277,
+            "partitioned_rmse": 0.45906084764064464,
+            "unified_minus_partitioned": -0.014428831085761873
+          },
+          "water": {
+            "n_dev_train": 70,
+            "n_dev_dois": 2,
+            "n_test": 198,
+            "unified_rmse": 8.296181089421099,
+            "partitioned_rmse": 29.266936835217976,
+            "unified_minus_partitioned": -20.97075574579688
+          }
+        }
+      },
+      "per_model_pass": {
+        "M6": true,
+        "M7": true
+      },
+      "note": "partitioned models use the same feature set/parameters as the unified model and are refit separately on dev protic/aprotic/water"
+    },
+    "historical": {
+      "D3_G5": "FAIL (unchanged; protic physical correction not implemented in DESIGN-03)",
+      "D3_G3": "FAIL (unchanged)",
+      "D3_G8": "NOT_ACHIEVED (unchanged)"
+    }
+  },
+  "reproducibility": {
+    "script": "scripts\\design04\\nonideal_models.py",
+    "python": "venv .venv/Scripts/python.exe",
+    "run": ".venv/Scripts/python.exe scripts/design04/nonideal_models.py",
+    "elapsed_sec": 126.3
+  }
+}

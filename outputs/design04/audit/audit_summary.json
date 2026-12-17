@@ -1,0 +1,159 @@
+{
+  "schema": "design04.audit_design03/v1",
+  "n_checks": 41,
+  "n_pass": 29,
+  "n_finding": 12,
+  "n_mismatch": 0,
+  "critical_findings": [
+    {
+      "check_id": "A01",
+      "category": "task_definition",
+      "description": "5,211 rows = 1,737 unique tasks x 3 budgets",
+      "reported": "{\"rows\": 5211, \"unique_task_id\": 1737, \"base\": 1737, \"dup0\": 0, \"group_xstar\": 579, \"groups\": 193, \"pairs\": 79, \"dois\": 21}",
+      "recomputed": "{\"rows\": 5211, \"unique_task_id\": 1737, \"base\": 1737, \"dup0\": 0, \"group_xstar\": 579, \"groups\": 193, \"pairs\": 79, \"dois\": 21}",
+      "status": "PASS",
+      "severity": "critical",
+      "note": ""
+    },
+    {
+      "check_id": "A02",
+      "category": "task_definition",
+      "description": "half_width == max(tier, 5% of target eps)",
+      "reported": "rule",
+      "recomputed": "1737/1737 match",
+      "status": "PASS",
+      "severity": "critical",
+      "note": ""
+    },
+    {
+      "check_id": "B01",
+      "category": "precision_table",
+      "description": "analytic_sensitivity / task_precision_requirements = 8,685 rows (1,737 x 5 rules)",
+      "reported": "8,685",
+      "recomputed": "8685 / 8685",
+      "status": "PASS",
+      "severity": "critical",
+      "note": ""
+    },
+    {
+      "check_id": "B05_lichtenecker",
+      "category": "analytic_formula",
+      "description": "lichtenecker: DESIGN-03 stored analytic derivatives vs finite difference",
+      "reported": "analytic",
+      "recomputed": "stored mismatch fraction=1.000; corrected mismatch fraction=0.000",
+      "status": "FINDING",
+      "severity": "critical",
+      "note": "x is mole fraction; phi is volume fraction; volume-based rules must include phi and dphi/dx"
+    },
+    {
+      "check_id": "B05_looyenga",
+      "category": "analytic_formula",
+      "description": "looyenga: DESIGN-03 stored analytic derivatives vs finite difference",
+      "reported": "analytic",
+      "recomputed": "stored mismatch fraction=1.000; corrected mismatch fraction=0.000",
+      "status": "FINDING",
+      "severity": "critical",
+      "note": "x is mole fraction; phi is volume fraction; volume-based rules must include phi and dphi/dx"
+    },
+    {
+      "check_id": "B05_cm",
+      "category": "analytic_formula",
+      "description": "cm: DESIGN-03 stored analytic derivatives vs finite difference",
+      "reported": "analytic",
+      "recomputed": "stored mismatch fraction=1.000; corrected mismatch fraction=0.000",
+      "status": "FINDING",
+      "severity": "critical",
+      "note": "x is mole fraction; phi is volume fraction; volume-based rules must include phi and dphi/dx"
+    },
+    {
+      "check_id": "B06",
+      "category": "analytic_formula",
+      "description": "corrected phi-aware sensitivity changes F_x/delta_max by >20% for a substantial fraction",
+      "reported": "n/a",
+      "recomputed": "overall frac |dF_x|>20%=0.177; frac |d delta_max|>20%=0.092; sufficient frac stored=0.490 corrected=0.459",
+      "status": "FINDING",
+      "severity": "critical",
+      "note": "DESIGN-03B/C analytic propagation used mole fraction x in place of volume fraction phi and omitted dphi/dx for Lichtenecker/Looyenga/CM; stored numbers are not the derivatives of the phi-based design rules. Corrected analysis is in WP04B."
+    },
+    {
+      "check_id": "B08",
+      "category": "validation",
+      "description": "benchmark MC consistency with the phi-based design rules",
+      "reported": "claimed validation of rule",
+      "recomputed": "code inspection: inverse_error_theory.py uses x in MC; error_propagation_matrix.py uses x in MC; baseline uses phi",
+      "status": "FINDING",
+      "severity": "critical",
+      "note": "MC perturbation was applied to a mole-fraction mixing formula while the task baseline used the phi-based rules; validation does not validate the design-rule derivatives. Corrected re-analysis is required (WP04B)."
+    },
+    {
+      "check_id": "B11",
+      "category": "error_matrix",
+      "description": "phi-based MC (independent gaussian / same bias) vs stored x-based matrix",
+      "reported": "stored: Licht indep 0.514, same_bias 0.461; Looyenga 0.543, 0.411",
+      "recomputed": "phi-MC: Licht indep 0.474, same_bias 0.495; Looyenga 0.521, 0.505",
+      "status": "FINDING",
+      "severity": "critical",
+      "note": "corrected phi-based MC differs from the stored x-based matrix; full corrected matrix in WP04B"
+    },
+    {
+      "check_id": "C01",
+      "category": "designability",
+      "description": "task hit rate / composite risk AUC / +F_x AUC reproduce",
+      "reported": "0.5567 / 0.631 / 0.856",
+      "recomputed": "0.5567 / 0.6314 / 0.8557 (single -F_x AUC=0.1443)",
+      "status": "PASS",
+      "severity": "critical",
+      "note": ""
+    },
+    {
+      "check_id": "C02",
+      "category": "designability",
+      "description": "F_x in designability_scores is dy/dphi (Looyenga), not dy/dx",
+      "reported": "0.856 (AUC of stored F_x)",
+      "recomputed": "AUC dphi-feature=0.8100; AUC dx-corrected=0.8091 (sample n=579)",
+      "status": "FINDING",
+      "severity": "critical",
+      "note": "sensitivity_only ablation uses dy/dphi; interpretation as inverse-design slope wrt mole fraction requires dphi/dx; sign direction discussion in WP04B"
+    },
+    {
+      "check_id": "C04",
+      "category": "designability",
+      "description": "risk-coverage at 50% coverage (D3-G3 threshold 90%)",
+      "reported": "0.589",
+      "recomputed": "0.5887 (n_keep=868)",
+      "status": "PASS",
+      "severity": "critical",
+      "note": "D3-G3 remains FAIL"
+    },
+    {
+      "check_id": "G01",
+      "category": "blind",
+      "description": "holdout = last 4 lexicographic DOIs; 189 base tasks x 2 budgets = 378",
+      "reported": "4 DOIs / 189 base tasks / 378 rows",
+      "recomputed": "['10.1016/j.tca.2010.04.013', '10.1016/j.tca.2016.03.002', '10.1021/acs.jced.5b00256', '10.1021/acs.jced.8b00217'] / base tasks=189 / rows=378 / summary n_tasks=378",
+      "status": "PASS",
+      "severity": "critical",
+      "note": "docstring says selection also requires >=2 pairs and aprotic/protic mix; code uses last 4 DOIs only"
+    },
+    {
+      "check_id": "J02",
+      "category": "provenance",
+      "description": "input data hashes unchanged vs DESIGN-03 audit record",
+      "reported": "5/5",
+      "recomputed": "5/5",
+      "status": "PASS",
+      "severity": "critical",
+      "note": ""
+    }
+  ],
+  "corrected_precision_overall": {
+    "frac_sufficient_stored": 0.4900402993667242,
+    "frac_sufficient_corrected": 0.45906735751295336,
+    "frac_abs_Fx_change_gt20": 0.1765112262521589,
+    "frac_delta_max_change_gt20": 0.09153713298791019,
+    "phi_over_x_median": 0.9479520748288107,
+    "phi_over_x_p10": 0.7022980211815407,
+    "phi_over_x_p90": 1.2249142959525265
+  },
+  "note": "DESIGN-03 outputs are not modified; all corrected analyses are delivered separately in WP04B"
+}
