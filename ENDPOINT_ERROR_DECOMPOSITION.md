@@ -1,68 +1,41 @@
-# ENDPOINT ERROR DECOMPOSITION — DESIGN-01 / D01-B
+# ENDPOINT ERROR DECOMPOSITION — DESIGN-01.1（修正版）
 
 - 日期：2026-12-17
-- 独立混合测试集：**22 个从未用于模型选择的新 DOI、83 个体系、205 个 (DOI,pair,T) 组、2,788 点**
-  （无水中性为主：aprotic 1,028 点 / 25 对；protic 1,562 点 / 57 对；water 198 点 / 1 对）。
-- 条件：S0 = 端点由结构模型预测（M0 ridge，n=79 训练；CRAFT-ε 端点另测）；
-  S1 = 端点来自匹配温度实验（同 DOI 端点）；S2 = S1 + 有限混合测量（1 或 3 点，
-  严格排除目标点）拟合 Redlich–Kister 超额项。
-- 脚本：`scripts/design01/{endpoint_error_decomposition.py, endpoint_error_by_stratum.py, design_benchmark_eval.py}`；
-  输出：`outputs/design01/{endpoint_error_decomposition.json, endpoint_error_by_stratum.json, design_benchmark_summary.json}`。
+- 独立测试集：22 新 DOI / 83 对 / 205 组 / 2,788 点（aprotic 554 点/17 对；protic 2,036/65；water 198/1）。
+- **修正**：体积分数 `phi1` 改为由实验密度（±5 K）按理想混合计算（2,740 行 density；48 行回退 x 并标注）；
+  此前误用 `phi1 = x1`。
+- 脚本：`scripts/design01/{endpoint_error_decomposition.py, mix_utils.py}`；
+  输出：`outputs/design01/{endpoint_error_decomposition.json, endpoint_error_by_stratum.json}`。
 
 ## 1. 总体（组等权 MAE，205 组）
 
-| 规则 | S0（M0 端点）| S1（实验端点）| S2（1 点校准）| S2（3 点校准）|
-|---|---:|---:|---:|---:|
-| mole-linear | 8.425 | 2.579 | 0.933* | 0.999* |
-| volume-linear | 8.425 | 2.579 | — | — |
-| Lichtenecker | 8.382 | 1.848 | — | — |
-| Looyenga 1/3 | 8.384 | 1.836 | — | — |
-| Clausius–Mossotti | 8.474 | 2.422 | — | — |
-| Jouyban–Acree | 8.382 | 1.848 | — | — |
+| 规则 | S0（M0 端点）| S1（实验端点）|
+|---|---:|---:|
+| mole-linear | 8.425 | 2.579 |
+| volume-linear | 8.520 | **1.653** |
+| Lichtenecker | 8.799 | 2.372 |
+| Looyenga | 8.703 | 1.939 |
+| Clausius–Mossotti | 9.032 | 3.451 |
+| Jouyban–Acree | 8.382 | 1.848 |
 
-\* S2 的数值为设计任务评估中的**命中率**（见 §3），不是 MAE；S2 的组等权 MAE 为
-1 点 0.536、3 点 0.084（`endpoint_error_decomposition.json`）。
+## 2. 分层（S1 组等权 MAE）
 
-## 2. 按分层（组等权 MAE）
+| 分层 | n 点 | n 对 | mole | Licht | Looyenga | CM |
+|---|---:|---:|---:|---:|---:|---:|
+| aprotic | 554 | 17 | 0.354 | 0.228 | 0.232 | 0.307 |
+| protic | 2,036 | 65 | 2.351 | 2.661 | 2.231 | 3.788 |
+| water | 198 | 1 | 15.505 | 8.112 | 5.700 | 13.019 |
 
-| 分层 | n 点 | n 对 | S0 mole / Licht | S1 mole / Licht / Looyenga / CM |
-|---|---:|---:|---|---|
-| **aprotic（无水、无 HBD）** | 1,028 | 25 | 6.24 / 6.53 | 1.51 / 1.64 / **1.14** / 2.72 |
-| **protic（有 HBD、无水）** | 1,562 | 57 | 9.78 / 9.81 | 2.09 / **1.44** / 1.50 / 2.39 |
-| **water** | 198 | 1 | 9.14 / 6.85 | 15.50 / 7.53 / 10.40 / **0.56** |
+（S0：aprotic 6.1–6.4；protic 9.0–9.6；water 9.1–14.2。）
 
-## 3. 关键结论
+## 3. 结论
 
-1. **端点误差主导 S0**：M0 端点在所有分层上组等权 MAE 6.2–9.9；而 S1 实验端点下
-   经典混合规则 1.1–2.6 → **结构端点模型是设计误差的主要来源**（约 3–5 倍）。
-2. **混合修正误差在 S1 下已很小（1–3）**：aprotic 上 Looyenga 1.14 最好；protic 上
-   Lichtenecker 1.44 最好；water 仅 1 对（CM 0.56）样本不足。
-3. **S2 显示"少量混合测量"极有效**：1 点校准后组 MAE 0.536、3 点 0.084（注意 3 点校准
-   对 2 次 RK 项有过拟合风险；设计任务命中率见下）。
-4. 端点不确定性传播：S0 的 M0 端点误差与 CRAFT-ε 端点误差将在 `CRAFT_B_CLASS` 中给出；
-   M0 的端点误差（MAE ~6–10）与混合规则误差（~1–2）叠加后，**设计失败几乎完全来自端点**。
-
-## 4. 设计任务结果（冻结任务 1,490 个：x* ∈ {0.3,0.5,0.7}，3 个区间宽度，3 个预算）
-
-| 预算 | 方法 | 命中率 | 平均绝对偏差 | 平均预测误差 | 覆盖 |
-|---|---|---:|---:|---:|---:|
-| 0 | CRAFT 端点 + mole-linear | **0.646** | 1.07 | 1.08 | 144 |
-| 0 | S1 Lichtenecker | 0.622 | 2.05 | 2.22 | 1737 |
-| 0 | S1 Looyenga | 0.617 | 1.91 | 2.06 | 1737 |
-| 0 | S1 mole-linear | 0.423 | 2.69 | 2.84 | 1737 |
-| 0 | M0 Lichtenecker | 0.174 | 5.80 | 7.46 | 1710 |
-| 1 | **S2 RK1（1 点校准）** | **0.933** | 0.43 | 0.44 | 1737 |
-| 1 | CRAFT 端点 + mole-linear | 0.646 | 1.07 | 1.08 | 144 |
-| 3 | **S2 RK2（3 点校准）** | **0.999** | 0.06 | 0.06 | 1734 |
-| 3 | S1 Lichtenecker | 0.622 | 2.05 | 2.22 | 1737 |
-
-（CRAFT 端点只在 144/1490 个任务上有两个端点预测；覆盖差异必须明示。）
-
-## 5. 诚实边界
-
-- 测试集来自同一 ThermoML 归档的新 DOI（未用于模型选择），不是新实验；
-- 纯组分 ε 来自同 DOI 端点（S1 条件场景）；
-- S2 的"命中"部分来自**在该体系上做过的混合测量**（1/3 点）——这是信息预算的定义，
-  不是无信息预测；
-- 黏度约束 `NOT_TESTABLE`（归档无混合黏度数据）；
-- 区间覆盖（conformal）尚未按任务逐点校准（见后续工作）。
+1. **端点误差主导**：S0（结构模型端点）MAE 6–9，S1（实验端点）1.65–2.58 →
+   端点误差约为混合规则误差的 3–5 倍。
+2. 无水中性体系上混合规则误差仅 0.23–0.35（S1），**经典规则已足够**；
+   protic 2.2–3.8、water（1 对）样本不足。
+3. **S2（Redlich–Kister 校准，严格排除目标点）**：1 点组 MAE 0.669（205 组）、
+   3 点 0.103（193 组）。注意 3 点对 3 个系数存在过拟合风险，且是同体系内插值。
+4. 与 DESIGN-01 相比，改用密度体积分数后 S1 数值有变化（例如 mole 2.58 不变，
+   Lichtenecker 从 1.85→2.37，vol_linear 1.65 最好）→ **混合规则排序对体积分数定义敏感**，
+   必须报告所用定义。
