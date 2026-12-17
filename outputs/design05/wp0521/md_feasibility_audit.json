@@ -1,0 +1,58 @@
+{
+  "schema": "design05.wp0521/v1",
+  "local_conda_md_probe": {
+    "openmm": "OK:8.6.1",
+    "openff.toolkit": "OK:",
+    "openff.interchange": "OK:",
+    "openmmforcefields": "MISSING:No module named 'openmmforcefields'",
+    "parmed": "MISSING:No module named 'parmed'",
+    "mdtraj": "MISSING:No module named 'mdtraj'",
+    "rdkit": "OK:2026.09.2",
+    "am1bcc_test": "FAIL:No registered toolkits can provide the capability \"assign_partial_charges\" for args \"()\" and kwargs \"{'molecule': Molecule with name '' and SMILES '[H][O][C]([H",
+    "openmm_forcefield_loaded": true,
+    "openmm_platforms": [
+      "Reference",
+      "CPU",
+      "OpenCL"
+    ]
+  },
+  "hpc": {
+    "host": "WHU-HPC 202.114.96.180",
+    "ssh_reachable": true,
+    "partitions": [
+      "hpxg (1 day limit, mix/alloc nodes)",
+      "hpib"
+    ],
+    "software_observed": {
+      "orca": "~/project/soft/orca7 (ORCA 7)",
+      "xtb": "~/project/soft/xtb (xtb 6.7.1)",
+      "gromacs": "module gromacs/2025-cpu and gromacs/2025-gpu",
+      "openmm_local": "E:/conda_md (OpenMM 8.6.1)"
+    },
+    "polarizable_force_fields": "not found (no AMOEBA/Drude/fluctuating-charge parameter set installed)",
+    "am1bcc": "not available in prior audit (b778); not re-tested on HPC",
+    "existing_jobs": "5173006 (opt_La_L) running; no MD job submitted by DESIGN-05"
+  },
+  "pre_registered_md_feasibility_criteria": [
+    "1. complete validated force-field parameters for one neutral pure liquid (polarizable/Drude/fluctuating-charge if dielectric objective)",
+    "2. stable energy/temperature/pressure trajectory; density within 2% of experiment",
+    "3. polarization stability (no charge/Drude catastrophe)",
+    "4. dielectric response definition appropriate for neutral liquid (dipole fluctuations, conducting boundary conditions documented)",
+    "5. independent repeats (>=3) and finite-size check",
+    "6. block bootstrap / effective sample size convergence for dielectric AND viscosity separately"
+  ],
+  "status": "BLOCKED_ENVIRONMENT_INCOMPLETE",
+  "blocking_reasons": [
+    "no validated polarizable/Drude/fluctuating-charge force field installed locally or on HPC",
+    "am1bcc charge generation unavailable; mmff94/gasteiger insufficient for polar solvent dielectric modeling",
+    "fixed-charge MD historically failed the dielectric gate (B740: 1/12 pass, 11/12 underestimated; b778 BLOCKED)",
+    "no converged pure-liquid benchmark can be produced within this batch; production binary MD not justified"
+  ],
+  "what_would_unblock": [
+    "install AmberTools/sqm or NAGL for am1bcc; provide AMOEBA/Drude/fluctuating-charge FF parameters",
+    "or an OpenFF polarizable route with validated parameter coverage",
+    "allocate GPU/CPU time for >=3 independent repeats and convergence analysis"
+  ],
+  "results_claimed": "none; no MD dielectric, viscosity, density or mechanism validation claimed",
+  "fallback_work_done": "pair descriptors (WP0509), xTB dimer pilot (WP0510), excess thermo matching (WP0513), calibration/abstention (WP0518/0519), experiment-assisted design (WP0520)"
+}
