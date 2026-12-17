@@ -148,9 +148,38 @@ def main():
     b2["stratum"] = np.where(b2.is_water, "water",
                              np.where(b2.is_protic, "protic", "aprotic"))
 
-    # volumes / mole fractions
-    b2["phi1"] = b2.x
-    cols = ["doi", "ik1", "ik2", "n1", "n2", "T", "x", "phi1", "eps", "eps1", "eps2",
+    # volumes / mole fractions: volume fraction from experimental density (<=5 K)
+    # phi1 = x1*V1 / (x1*V1 + (1-x1)*V2), V_i = M_i / rho_i
+    from rdkit.Chem import Descriptors
+    mw = {k: float(Descriptors.MolWt(Chem.MolFromSmiles(v))) for k, v in smi.items() if isinstance(v, str)}
+    dens = pd.read_csv(ROOT / "data/density_v01.csv")
+    dens = dens[dens["inchikey"].notna() & dens["T_K"].notna() & dens["density_kg_m3"].notna()].copy()
+    dens["T_K"] = dens["T_K"].astype(float); dens["density_kg_m3"] = dens["density_kg_m3"].astype(float)
+    dg = dens.groupby("inchikey")
+
+    def rho_match(ik, T):
+        if ik not in dg.groups:
+            return None, None
+        sub = dg.get_group(ik)
+        dd = (sub["T_K"] - T).abs()
+        i = dd.idxmin()
+        return float(sub.loc[i, "density_kg_m3"]), float(dd.loc[i])
+
+    r1, r2, dt1, dt2 = [], [], [], []
+    for _, row in b2.iterrows():
+        a, da = rho_match(row.ik1, float(row["T"])); b, db = rho_match(row.ik2, float(row["T"]))
+        r1.append(a); r2.append(b); dt1.append(da); dt2.append(db)
+    b2["rho1"] = r1; b2["rho2"] = r2; b2["dT1"] = dt1; b2["dT2"] = dt2
+    b2["mw1"] = b2.ik1.map(mw); b2["mw2"] = b2.ik2.map(mw)
+    ok = b2.rho1.notna() & b2.rho2.notna() & (b2.dT1 <= 5) & (b2.dT2 <= 5) & b2.mw1.notna() & b2.mw2.notna()
+    b2["phi_source"] = np.where(ok, "density", "mole_fraction_fallback")
+    vm1 = b2.mw1 / b2.rho1; vm2 = b2.mw2 / b2.rho2
+    phi_density = b2.x * vm1 / (b2.x * vm1 + (1 - b2.x) * vm2)
+    b2["phi1"] = np.where(ok, phi_density, b2.x)
+    b2["phi1_mole"] = b2.x
+    print("phi from density rows", int(ok.sum()), "fallback", int((~ok).sum()))
+    cols = ["doi", "ik1", "ik2", "n1", "n2", "T", "x", "phi1", "phi1_mole", "phi_source",
+            "rho1", "rho2", "dT1", "dT2", "mw1", "mw2", "eps", "eps1", "eps2",
             "is_water", "is_protic", "is_aprotic", "stratum", "hbd1", "hbd2",
             "smiles1", "smiles2"]
     out = b2[cols].rename(columns={"x": "x1", "eps": "epsilon_meas"}).copy()
@@ -170,7 +199,10 @@ def main():
                     "gas mixtures excluded; only same-(DOI,pair,T) endpoint groups with both x=0/1 kept",
         "caveat": "same ThermoML archive, new DOIs never used in model selection; "
                   "component pure epsilon taken from same-DOI endpoints (conditional scenario); "
-                  "density-based volume fraction uses ideal mixing (phi1=x1)",
+                  "phi1 is the ideal-mixing volume fraction from experimental density (<=5K); "
+                  "48 rows (one DOI, 313-333K) fall back to mole fraction (phi_source=mole_fraction_fallback); "
+                  "NOTE: 54/59 endpoint molecules are in the CRAFT-epsilon training list (A class)",
+        "phi_source": out.phi_source.value_counts().to_dict(),
     }
     (OUT / "independent_mixture_testset.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False),
                                                           encoding="utf-8")

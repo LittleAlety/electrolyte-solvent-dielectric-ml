@@ -1,32 +1,26 @@
 #!/usr/bin/env python
-"""D01-D: experiment-acquisition study (which measurement to buy next).
+"""D01-D: experiment-acquisition study (DESIGN-01.1 fix).
 
-Setting: S1 endpoints are known (matched-temperature experiment). A design task asks
-for a composition x* whose epsilon must land in a target interval. The method may buy
-one (or three) mixture measurements; the question is WHICH x to measure to maximise
-the hit rate / reduce design loss, under the same budget.
+Fixes vs DESIGN-01:
+  * P3 and P4 are now genuinely DIFFERENT policies:
+      P3 max-disagreement : pick x maximising spread among mole-linear / Lichtenecker /
+                            Looyenga predictions (information-driven, target-independent);
+      P4 design-error     : pick x maximising the expected design loss, i.e. the predicted
+                            |eps_pred(x) - target_center| (target-driven).
+  * P1 equal-spacing is fixed on a common grid (x=0.25/0.50/0.75 or 0.50 for budget 1)
+    and does NOT exclude the target point from the grid; it excludes the target only from
+    the acquired points (same as all policies).
+  * Redlich-Kister k=1 uses n_coef=1; k=2 uses n_coef=3.
+  * volume fraction from density; unique task ids; strict target isolation.
+  * per-budget and per-policy hit rate with explicit denominators.
 
-Policies (all use only currently-open information; the held-out target label is never
-used to choose the acquisition point):
-  P1 equal-spacing  : x = 0.25, 0.50, 0.75 (fixed grid)
-  P2 centre         : x = 0.50 (or 0.25/0.5/0.75 for 3)
-  P3 max-disagreement: choose x where |Lichtenecker - Looyenga| is maximal
-  P4 design-error   : choose x where the predicted uncertainty of eps(x) is maximal
-                      (spread among mole-linear/Lichtenecker/Looyenga predictions)
-After acquiring the point(s), fit Redlich-Kister k=1 (1 point) or k=2 (3 points) on
-eps_meas - eps_mole_linear, then recommend x minimising |eps_pred - target|.
-
-IMPORTANT: the target composition x* (and its measurement) is excluded from the
-acquisition candidate set (strict isolation).
-
-Outputs:
-  outputs/design01/experiment_acquisition_results.csv
-  outputs/design01/experiment_acquisition_summary.json
+Outputs: outputs/design01/{experiment_acquisition_results.csv, experiment_acquisition_summary.json}
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -34,17 +28,12 @@ import pandas as pd
 from scipy.interpolate import PchipInterpolator
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts/design01"))
+from mix_utils import rules, fit_rk, apply_rk  # noqa: E402
+
 OUT = ROOT / "outputs/design01"
 TEST = OUT / "independent_mixture_testset.csv"
 TASKS = OUT / "inverse_design_tasks.csv"
-
-
-def predict_rk(xgrid, xcal, ycal_resid):
-    z = 2 * np.asarray(xcal) - 1
-    A = np.column_stack([np.asarray(xcal) * (1 - np.asarray(xcal)) * (z ** j) for j in range(3)])
-    coef, *_ = np.linalg.lstsq(A, np.asarray(ycal_resid), rcond=None)
-    zg = 2 * xgrid - 1
-    return sum(coef[j] * xgrid * (1 - xgrid) * (zg ** j) for j in range(3))
 
 
 def main():
@@ -59,97 +48,105 @@ def main():
 
     rows = []
     for _, task in tasks.iterrows():
-        if task.budget_measurements == 0:
+        budget = int(task.budget_measurements)
+        if budget == 0:
             continue
         g = task.group
         if g not in interp:
             continue
         sub = t[t.group == g].sort_values("x1")
         e1 = float(sub.eps1.iloc[0]); e2 = float(sub.eps2.iloc[0])
-        xgrid = np.linspace(task.allowed_x_min, task.allowed_x_max, 161)
+        vm1 = float(sub.mw1.iloc[0] / sub.rho1.iloc[0]); vm2 = float(sub.mw2.iloc[0] / sub.rho2.iloc[0])
+        xgrid = np.linspace(task.allowed_x_min, task.allowed_x_max, 801)
+        phi_grid = xgrid * vm1 / (xgrid * vm1 + (1 - xgrid) * vm2)
         center = float(task.eps_target_center)
-        # candidate measurement points: measured interior points, EXCLUDING the target point
+
         interior = sub[(sub.x1 > 0.02) & (sub.x1 < 0.98)].reset_index(drop=True)
-        tmask = np.isclose(interior.x1.to_numpy(), float(task.x_star)) & np.isclose(interior.epsilon_meas.to_numpy(), center)
+        tmask = (np.isclose(interior.x1.to_numpy(), float(task.x_star)) &
+                 np.isclose(interior.epsilon_meas.to_numpy(), center))
         cand = interior[~tmask].reset_index(drop=True)
-        if len(cand) < 1:
-            continue
         xs = cand.x1.to_numpy()
+        if len(xs) < 1:
+            continue
 
-        # model spread on the grid (open information only: endpoints + rules)
-        L = np.exp(xgrid * np.log(e1) + (1 - xgrid) * np.log(e2))
-        O = (xgrid * e1 ** (1 / 3) + (1 - xgrid) * e2 ** (1 / 3)) ** 3
-        M = xgrid * e1 + (1 - xgrid) * e2
-        spread = np.max(np.vstack([L, O, M]), axis=0) - np.min(np.vstack([L, O, M]), axis=0)
-        # restrict to measured candidate x positions for max-disagreement
-        spread_at_cand = np.interp(xs, xgrid, spread)
+        # predicted spread among classical rules on the grid (open info only)
+        rr = rules(xgrid, phi_grid, e1, e2)
+        spread = np.max(np.vstack([rr["mole_linear"], rr["lichtenecker"], rr["looyenga"]]), axis=0) - \
+            np.min(np.vstack([rr["mole_linear"], rr["lichtenecker"], rr["looyenga"]]), axis=0)
+        spread_at = np.interp(xs, xgrid, spread)
+        # predicted design error at each candidate x: |mean rule pred(x) - target|
+        mean_rule = (rr["mole_linear"] + rr["lichtenecker"] + rr["looyenga"]) / 3.0
+        derr_at = np.abs(np.interp(xs, xgrid, mean_rule) - center)
 
-        for budget in (1, 3):
-            if task.budget_measurements != budget:
+        policies = {}
+        if budget == 1:
+            policies["P1_equal"] = [xs[np.argmin(np.abs(xs - 0.50))]]
+            policies["P2_centre"] = [xs[np.argmin(np.abs(xs - 0.50))]]
+            policies["P3_maxdisagree"] = [xs[np.argmax(spread_at)]]
+            policies["P4_designerr"] = [xs[np.argmax(derr_at)]]
+        else:
+            # 3 points: fixed 0.25/0.50/0.75 grid (nearest available measured points)
+            fixed = []
+            for q in (0.25, 0.50, 0.75):
+                xq = xs[np.argmin(np.abs(xs - q))]
+                if xq not in fixed:
+                    fixed.append(xq)
+            rest = [x for x in xs if x not in fixed]
+            rest = sorted(rest, key=lambda x: -spread_at[np.where(xs == x)[0][0]])
+            fixed += rest[:3 - len(fixed)]
+            policies["P1_equal"] = sorted(fixed)
+            policies["P2_centre"] = sorted(fixed)
+            # 3 points by max disagreement: top-3 spread, spread over the range
+            idx = np.argsort(-spread_at)[:3]
+            policies["P3_maxdisagree"] = sorted(xs[idx].tolist())
+            # 3 points by design error: pick 3 points spread out that maximise mean derr
+            # (greedy: sort by derr desc but keep distinct x spaced by >=0.1)
+            order = np.argsort(-derr_at)
+            chosen = []
+            for j in order:
+                if all(abs(xs[j] - c) >= 0.10 for c in chosen):
+                    chosen.append(float(xs[j]))
+                if len(chosen) == 3:
+                    break
+            if len(chosen) < 3:
+                chosen += [float(xs[j]) for j in order if float(xs[j]) not in chosen][:3 - len(chosen)]
+            policies["P4_designerr"] = sorted(chosen)
+
+        for pname, xcal in policies.items():
+            xcal = list(dict.fromkeys(xcal))
+            if len(xcal) < budget:
                 continue
-            policies = {}
-            if budget == 1:
-                policies["P1_equal"] = [xs[np.argmin(np.abs(xs - 0.5))]]
-                policies["P2_centre"] = [xs[np.argmin(np.abs(xs - 0.5))]]
-                policies["P3_maxdisagree"] = [xs[np.argmax(spread_at_cand)]]
-                policies["P4_designerr"] = [xs[np.argmax(np.abs(spread_at_cand - 0.0))]]
-            else:
-                policies["P1_equal"] = [xs[np.argmin(np.abs(xs - q))] for q in (0.25, 0.5, 0.75)]
-                # dedupe while keeping 3 if possible
-                seen = []
-                for q in (0.25, 0.5, 0.75):
-                    xq = xs[np.argmin(np.abs(xs - q))]
-                    if xq not in seen:
-                        seen.append(xq)
-                if len(seen) < 3:
-                    rest = [x for x in xs if x not in seen]
-                    rest = sorted(rest, key=lambda x: -spread_at_cand[np.where(xs == x)[0][0]])
-                    seen += rest[:3 - len(seen)]
-                policies["P1_equal"] = sorted(seen)
-                policies["P2_centre"] = sorted(seen)
-                # for 3, max-disagreement: pick 3 points with largest spread_at_cand
-                idx = np.argsort(-spread_at_cand)[:3]
-                policies["P3_maxdisagree"] = sorted(xs[idx].tolist())
-                policies["P4_designerr"] = sorted(xs[idx].tolist())
-
-            for pname, xcal in policies.items():
-                xcal = list(dict.fromkeys(xcal))
-                if len(xcal) < budget:
-                    continue
-                # acquire the measurements at xcal (only those points; target excluded)
-                acq = []
-                for xq in xcal:
-                    j = int(np.argmin(np.abs(xs - xq)))
-                    acq.append(cand.iloc[j])
-                acq = pd.DataFrame(acq)
-                base_cal = acq.x1.to_numpy() * e1 + (1 - acq.x1.to_numpy()) * e2
-                resid_cal = acq.epsilon_meas.to_numpy() - base_cal
-                corr = predict_rk(xgrid, acq.x1.to_numpy(), resid_cal)
-                pred = xgrid * e1 + (1 - xgrid) * e2 + corr
-                i = int(np.argmin(np.abs(pred - center)))
-                xrec = float(xgrid[i])
-                eps_true = float(interp[g](xrec))
-                rows.append({"task_id": task.task_id, "group": g, "stratum": task.stratum,
-                             "budget": budget, "policy": pname,
-                             "x_rec": xrec, "eps_pred": float(pred[i]),
-                             "eps_true": eps_true, "eps_target": center,
-                             "half_width": float(task.half_width),
-                             "hit": abs(eps_true - center) <= float(task.half_width),
-                             "abs_dev": abs(eps_true - center),
-                             "abs_err_pred": abs(float(pred[i]) - eps_true),
-                             "n_acq": len(xcal)})
+            acq = pd.DataFrame([cand.iloc[int(np.argmin(np.abs(xs - xq)))] for xq in xcal])
+            base_cal = acq.x1.to_numpy() * e1 + (1 - acq.x1.to_numpy()) * e2
+            coef = fit_rk(acq.x1.to_numpy(), acq.epsilon_meas.to_numpy() - base_cal,
+                          n_coef=1 if budget == 1 else 3)
+            pred = xgrid * e1 + (1 - xgrid) * e2 + apply_rk(xgrid, coef)
+            i = int(np.argmin(np.abs(pred - center)))
+            xrec = float(xgrid[i])
+            eps_true = float(interp[g](xrec))
+            rows.append({"task_id": task.task_id, "group": g, "doi": task.doi,
+                         "stratum": task.stratum, "budget": budget, "policy": pname,
+                         "x_rec": xrec, "eps_pred": float(pred[i]), "eps_true": eps_true,
+                         "eps_target": center, "half_width": float(task.half_width),
+                         "hit": abs(eps_true - center) <= float(task.half_width),
+                         "abs_dev": abs(eps_true - center),
+                         "abs_err_pred": abs(float(pred[i]) - eps_true),
+                         "n_acq": len(xcal)})
     res = pd.DataFrame(rows)
     res.to_csv(OUT / "experiment_acquisition_results.csv", index=False)
-    summary = {"schema": "design01.experiment_acquisition/v1", "n_rows": int(len(res))}
+    n_base = int(tasks[tasks.budget_measurements == 0].task_id.nunique())
+    summary = {"schema": "design01.experiment_acquisition/v1.1", "n_rows": int(len(res)),
+               "n_base_tasks": n_base}
     for (b, p), g in res.groupby(["budget", "policy"]):
-        summary[f"b{b}:{p}"] = {"n": int(len(g)), "hit_rate": float(g.hit.mean()),
+        summary[f"b{b}:{p}"] = {"n": int(len(g)), "coverage": round(len(g) / n_base, 4),
+                                "hit_rate": float(g.hit.mean()),
                                 "mean_abs_dev": float(g.abs_dev.mean()),
                                 "mean_abs_err": float(g.abs_err_pred.mean())}
     (OUT / "experiment_acquisition_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False),
                                                              encoding="utf-8")
     for k, v in summary.items():
-        if k != "schema" and k != "n_rows":
-            print(f"{k:24s} n={v['n']:5d} hit={v['hit_rate']:.3f} dev={v['mean_abs_dev']:.3f} err={v['mean_abs_err']:.3f}")
+        if isinstance(v, dict):
+            print(f"{k:24s} n={v['n']:5d} cov={v['coverage']:.2f} hit={v['hit_rate']:.3f} dev={v['mean_abs_dev']:.3f} err={v['mean_abs_err']:.3f}")
 
 
 if __name__ == "__main__":

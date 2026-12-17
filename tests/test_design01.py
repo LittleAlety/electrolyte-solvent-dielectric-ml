@@ -56,9 +56,9 @@ def test_endpoint_decomposition():
 
 def test_design_benchmark_and_acquisition():
     s = load("design_benchmark_summary.json")
-    assert s["n_tasks"] >= 1000
+    assert s["n_base_tasks"] == 1737
     b0 = s["by_budget_best"]["0"]
-    assert b0["S1_lichtenecker"]["hit"] > 0.5
+    assert b0["S1_looyenga"]["hit"] > 0.5
     b1 = s["by_budget_best"]["1"]
     assert b1["S2_RK1_mole"]["hit"] > 0.9
     a = load("experiment_acquisition_summary.json")
@@ -73,6 +73,7 @@ def test_blind_design_cases():
     assert s1.hit.mean() > 0.8
     c = r[r.endpoint_source == "CRAFT"]
     assert len(c) > 0 and c.hit.mean() < s1.hit.mean()
+    assert "craft_class_endpoints" in r.columns
 
 
 def test_deliverables_exist():
