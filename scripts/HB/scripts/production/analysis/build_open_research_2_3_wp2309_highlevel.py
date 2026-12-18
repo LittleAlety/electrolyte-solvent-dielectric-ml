@@ -3,7 +3,7 @@
 import csv, re, json
 from pathlib import Path
 import numpy as np
-REPO=Path(r"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/HB/电解液溶剂HB-Code")
+REPO=Path(r"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/HB/电解液溶剂HB-Code")
 base=REPO/'work/or_2_3/wp2309'
 out=REPO/'outputs/physics_completion/open_research_2_3/wp2309_20261218'
 out.mkdir(parents=True,exist_ok=True)

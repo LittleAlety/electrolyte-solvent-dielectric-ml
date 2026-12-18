@@ -552,7 +552,7 @@ def render_readme(out: str) -> str:
         "## 复现",
         "",
         "~~~",
-        "$env:PAPER_OUT = \"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/HB/论文/电解液溶剂氧化还原描述符决策稳定性_结题论文_v7.docx\"",
+        "$env:PAPER_OUT = \"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/HB/论文/电解液溶剂氧化还原描述符决策稳定性_结题论文_v7.docx\"",
         "python 论文/build_paper_docx.py            # 需要带 python-docx 的解释器",
         "python work/check_paper.py <v7.docx> 论文/build_paper_docx.py",
         ".venv/Scripts/python.exe scripts/build_week36_final_submission.py --check",

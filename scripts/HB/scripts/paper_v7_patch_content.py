@@ -5,7 +5,7 @@
 """
 import io, sys
 
-PATH = r"E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\论文\build_paper_docx.py"
+PATH = r"E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\论文\build_paper_docx.py"
 
 P_DESIGNATED = '''    body(doc, "术语约定：本文把这条阶梯上的每一级统称为 designated computational target（指定计算目标）——它由计算定义冻结，"
               "逐级升级只改变被指定的物理内容，并不使任何一级自动获得额外的有效性；把用于外部核对的序列统称为 "

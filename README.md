@@ -1,27 +1,84 @@
-# 电解液溶剂多尺度统一仓库
+# Electrolyte Solvent Multiscale
 
-统一远程仓库：[LittleAlety/electrolyte-solvent-multiscale](https://github.com/LittleAlety/electrolyte-solvent-multiscale)。
+Research code for electrolyte-solvent characterization, quantum-chemical workflows, property modeling, and uncertainty-aware screening. This repository brings the ML and HB projects into one Git history while retaining their existing Python interfaces.
 
-`src/uer` 提供统一资产路径解析和延迟加载入口。`src/electrolyte_ml`、`src/electrolyte_ranking` 保留两套原始科研实现及导入名称。算法接口的进一步重构需要逐模块复验，迁移本身不替代科学验收。
+## Packages and scope
 
-大型数据、文献、计算输出、会话、论文交付和现场归档位于外层统一工作区，通过 `configs/workspace.json` 解析。设置 `UER_WORKSPACE_ROOT` 可覆盖工作区位置。原始环境定义保存在 `environments/ML`、`environments/HB`；统一运行环境位于外层 `99_本机环境与临时工作/environments/unified`。
+| Package | Responsibilities |
+| --- | --- |
+| `electrolyte_ml` | Molecular standardization, ThermoML ingestion, xTB-derived features, numerical helpers, tabular data, and applicability checks. |
+| `electrolyte_ranking` | xTB / ORCA inputs and output parsing, provenance, quality checks, ranking robustness, and uncertainty utilities. |
+| `uer` | Configurable external-asset paths and explicit lazy adapters to the two research packages. |
+
+The consolidation preserves scientific implementations. It does not establish new benchmark results or replace the validation required for individual research workflows.
+
+## Installation
+
+Use Python **3.12** for this unified project. From the repository root:
+
+```shell
+python -m venv .venv
+# Activate .venv with your platform's activation command.
+python -m pip install -e ".[dev,science]"
+python -m unittest discover -s tests/unified
+```
+
+The `ml` extra retains the ML project's dependency requirements; install it when running those workflows. Original dependency definitions remain under `environments/ML` and `environments/HB`. ORCA, xTB, cluster access, and restricted datasets must be supplied separately where a workflow requires them. They are not downloaded by the base installation.
+
+## Repository layout
+
+```text
+src/uer/                 Shared asset paths and adapters
+src/electrolyte_ml/      ML research implementation
+src/electrolyte_ranking/ HB research implementation
+scripts/ML/             ML scripts, retaining their original script hierarchy
+scripts/HB/             HB scripts, retaining their original script hierarchy
+tests/                  Unified tests and the two historical test collections
+configs/                Workspace configuration and project configuration
+contracts/              Data admission and workflow contracts
+registry/               External-asset references
+environments/           Original environment definitions
+docs/                   Validation notes and historical documentation
+```
+
+Local credentials, generated caches, database files, migration bundles, and large research assets are excluded from new commits.
+
+## External workspace
+
+The local research workspace is named `electrolyte-solvent-workspace`. Its first-level directories use English names:
+
+```text
+electrolyte-solvent-workspace/
+  00_project_management/  01_literature/  02_literature_search/
+  03_ai_logs/             04_research_topics/
+  05_code/electrolyte-solvent-multiscale/   # this repository
+  05_code/worktrees/                      # local historical worktrees
+  06_data/               07_runs/        08_evidence/
+  09_papers/             90_migration/   99_local/
+```
+
+`configs/workspace.json` describes asset directories and the two reconstructed legacy project roots. The default relative workspace path matches this layout. For a standalone clone or a different workspace location, set `UER_WORKSPACE_ROOT` to your external workspace root and edit the configuration if its layout differs.
 
 ```python
 from uer.paths import asset_path
 from uer.backends import load
-data_root = asset_path('data')
-orca = load('quantum.orca')
+
+data_root = asset_path("data")
+orca = load("quantum.orca")
 ```
 
-原脚本和测试分别位于 `scripts/ML`、`scripts/HB`、`tests/ML`、`tests/HB`。需要旧仓库相对布局的入口在外层 `05_代码与工作流/worktrees`，保留各工作树的 HEAD 和原始暂存状态。请通过统一环境运行；旧脚本中的外部服务器路径仍需对应服务器存在。
+The `UER_LEGACY_ROOT_ML` and `UER_LEGACY_ROOT_HB` variables can override the legacy roots. `scripts/run_legacy.py` runs a Python script in a reconstructed legacy layout:
 
-历史引用分别保存在 `refs/archive/ML/*`、`refs/archive/HB/*`，同名分支和标签不会互相覆盖。迁移工作树使用 `legacy/ML/*`、`legacy/HB/*` 分支。历史 Git SHA、冻结包和原始结论不因目录迁移而改写。
-
-完整路径映射、SHA256、压缩包成员校验、代码路径变更和恢复材料见外层 `90_历史归档与迁移`。隔离区中的旧数据不自动获得新的准入状态；历史文献许可和私有软件限制继续适用。本地合并不自动发布这些资产。
-
-运行统一入口测试：
-
-```powershell
-python -m unittest discover -s tests/unified
+```shell
+python scripts/run_legacy.py ML scripts/your_script.py --help
 ```
 
+Historical worktrees and external research assets are local workspace resources; cloning this repository does not recreate them. Internal historical directory names and frozen archive members retain their original spelling.
+
+## Validation and provenance
+
+The default test target covers the unified path layer. Representative numerical, path, decision-state, ORCA-input, and xTB-parser checks are recorded in [validation notes](docs/validation.md). A full scientific or remote-compute rerun is outside the scope of this directory consolidation.
+
+The `main` history includes both projects' preserved ancestry. Local migration bundles, archived refs (`refs/archive/ML/*`, `refs/archive/HB/*`), and reconstructed `legacy/*` worktrees provide additional recovery context; they are not all published by pushing `main`.
+
+Historical byte hashes and source paths remain unchanged in `90_migration`. The relocation manifest maps their old root and first-level prefixes to the current workspace. Local data admission, literature licensing, and existing software notices continue to apply. This consolidation adds no new license grant.

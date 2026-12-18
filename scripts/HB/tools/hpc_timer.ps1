@@ -7,8 +7,8 @@
 #   * 提交前必须：本地文件齐全 → 远端 sha256sum -c 通过 → 才 sbatch。
 #   * 用锁文件防重入（上一轮还没跑完时，本轮直接退出）。
 param(
-    [string]$QueuePath = 'E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\电解液溶剂HB-Code\work\evidence18_strict_closure_20261116_codex\autoqueue\queue.json',
-    [string]$LogDir    = 'E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\电解液溶剂HB-Code\work\evidence18_strict_closure_20261116_codex\logs',
+    [string]$QueuePath = 'E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\电解液溶剂HB-Code\work\evidence18_strict_closure_20261116_codex\autoqueue\queue.json',
+    [string]$LogDir    = 'E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\电解液溶剂HB-Code\work\evidence18_strict_closure_20261116_codex\logs',
     [int]$MaxQueue    = 18
 )
 $ErrorActionPreference = 'Continue'

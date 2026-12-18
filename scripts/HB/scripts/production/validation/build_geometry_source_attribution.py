@@ -56,7 +56,7 @@ import numpy as np
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-REPO = Path(r"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/HB/电解液溶剂HB-Code")
+REPO = Path(r"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/HB/电解液溶剂HB-Code")
 WP2PROD = REPO / "work" / "wp2prod"
 WEEK4 = REPO / "outputs" / "week4" / "t2_opt_freq"
 T13 = REPO / "outputs" / "physics_completion" / "production" / "producer_opt_evidence.csv"

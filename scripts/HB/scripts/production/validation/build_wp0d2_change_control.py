@@ -41,7 +41,7 @@ from datetime import datetime, timezone
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-REPO = r"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/HB/电解液溶剂HB-Code"
+REPO = r"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/HB/电解液溶剂HB-Code"
 OUT = os.path.join(REPO, "outputs/physics_completion_v2/wp0d_hold_adjudication")
 MATRIX = os.path.join(OUT, "extension_label_matrix_24.csv")
 CHECKLIST = os.path.join(OUT, "extension_label_evidence_check.csv")

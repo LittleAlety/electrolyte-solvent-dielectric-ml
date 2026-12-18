@@ -582,7 +582,7 @@ TAIL = [
     "",
     "## 成果输出（交付层）",
     "",
-    "对外交付件放在与代码仓库并列的 `E:\\Claude Code\\电解液溶剂（汇总）\\05_代码与工作流\\worktrees\\HB\\成果输出`（对标下游项目 `E:\\Claude Code\\电解液溶剂（汇总）\\05_代码与工作流\\worktrees\\ML\\成果输出` 的布局）：顶层 `README.md`（索引 + 一周一张表）与 `数据结果汇总.md`、`统一数据文档.md`，以及 `week1`–`week23` 逐周目录与 `week22_hardening`、`week24_corealign`、`week25_gate1` 三个扩展包。每个包含蒸馏结果表（CSV）、汇总（JSON）、报告（MD）、`artifacts/`（PNG 图）、`SHA256SUMS` 与 `verification.json`。",
+    "对外交付件放在与代码仓库并列的 `E:\\Claude Code\\electrolyte-solvent-workspace\\05_code\\worktrees\\HB\\成果输出`（对标下游项目 `E:\\Claude Code\\electrolyte-solvent-workspace\\05_code\\worktrees\\ML\\成果输出` 的布局）：顶层 `README.md`（索引 + 一周一张表）与 `数据结果汇总.md`、`统一数据文档.md`，以及 `week1`–`week23` 逐周目录与 `week22_hardening`、`week24_corealign`、`week25_gate1` 三个扩展包。每个包含蒸馏结果表（CSV）、汇总（JSON）、报告（MD）、`artifacts/`（PNG 图）、`SHA256SUMS` 与 `verification.json`。",
     "",
     "该目录**只放蒸馏产物与图**，不放原始 ORCA / xTB 输出与二进制 scratch（原始输出去仓库 `outputs/` 取），并且可以由脚本**确定性重建**：",
     "",

@@ -16,7 +16,7 @@ import os
 import sys
 from pathlib import Path
 
-REPO = Path(r"E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\电解液溶剂HB-Code")
+REPO = Path(r"E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\电解液溶剂HB-Code")
 W16 = Path(os.environ.get("W16_DIR") or (REPO / "outputs" / "week16"))
 REPORT_OUT = Path(os.environ.get("W16_REPORT_OUT") or (REPO / "docs" / "26_week16_report.md"))
 FIGDIR = REPO / "outputs" / "figures"

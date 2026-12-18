@@ -51,7 +51,7 @@ from electrolyte_ml.exporting import (
     write_export_manifest,
 )
 
-DEFAULT_ROOT = Path(r"E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\ML\搜索资料")
+DEFAULT_ROOT = Path(r"E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\ML\搜索资料")
 REGISTRY_NAME = "search_material_registry.csv"
 MANIFEST_DIR_NAME = "manifest"
 

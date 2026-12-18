@@ -26,7 +26,7 @@ REPO = _paths.REPO_ROOT
 OUT = REPO / "outputs" / "physics_completion" / "open_research" / "wp_a4_20261217"
 A_EXPORT = (REPO / "outputs" / "physics_completion" / "open_research"
             / "wp_a1_20261217" / "cross_repo_export.csv")
-REPO_B = Path(r"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/ML/电解质ML")
+REPO_B = Path(r"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/ML/电解质ML")
 
 
 def _f(v):

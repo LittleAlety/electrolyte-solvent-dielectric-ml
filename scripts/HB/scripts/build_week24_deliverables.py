@@ -26,8 +26,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = __import__("uer.paths", fromlist=["legacy_project_root"]).legacy_project_root("HB")
-DEFAULT_OUT = Path(r"E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\成果输出") / "week24_corealign"
-PAPER_DIR = Path(r"E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\论文")
+DEFAULT_OUT = Path(r"E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\成果输出") / "week24_corealign"
+PAPER_DIR = Path(r"E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\论文")
 PAPER_STEM = "电解液溶剂氧化还原描述符决策稳定性_结题论文"
 PAPER_PDF_PATTERN = re.compile(rf"^{re.escape(PAPER_STEM)}_v(\d+)\.pdf$")
 #: keep in sync with 论文/build_paper_docx.py (v6 ships 图 1-22 / 表 1-17)

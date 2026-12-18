@@ -50,7 +50,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-REPO = Path(r"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/HB/电解液溶剂HB-Code")
+REPO = Path(r"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/HB/电解液溶剂HB-Code")
 ANALYSIS = REPO / "scripts" / "production" / "analysis"
 sys.path.insert(0, str(ANALYSIS))
 

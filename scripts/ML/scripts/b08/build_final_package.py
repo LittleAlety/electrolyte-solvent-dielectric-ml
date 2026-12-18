@@ -738,7 +738,7 @@ def main() -> int:
     md.append("- **`git push`**：本地是纯快进，推送是机械操作但属第八章需批准动作\n")
 
     md.append("\n## 八、复现\n")
-    md.append("```bash\ncd \"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/ML/电解质ML\"\nPY=.venv/Scripts/python.exe\n\n")
+    md.append("```bash\ncd \"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/ML/电解质ML\"\nPY=.venv/Scripts/python.exe\n\n")
     md.append("# 冻结校验（必须最先运行）\n$PY scripts/b00/verify_frozen_artifacts.py\n\n")
     md.append("# B01 重建与校验\n$PY scripts/b01/verify_measurement_reconstruction.py\n")
     md.append("$PY scripts/b01/build_dataset_v06.py\n\n")

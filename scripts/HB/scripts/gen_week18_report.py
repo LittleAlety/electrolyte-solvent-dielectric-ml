@@ -26,7 +26,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-REPO = Path(r"E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\电解液溶剂HB-Code")
+REPO = Path(r"E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\电解液溶剂HB-Code")
 W18_DEFAULT = Path(os.environ.get("W18_DIR") or (REPO / "outputs" / "week18"))
 OUT_DEFAULT = Path(os.environ.get("W18_REPORT_OUT") or (REPO / "docs" / "28_week18_report.md"))
 FIGDIR = REPO / "outputs" / "figures"

@@ -24,7 +24,7 @@ BUILDER = ROOT / "probes" / "build_unified_data_document.py"
 BUDGET = ROOT / "probes" / "w22_broad_pool_budget.py"
 BUDGET_PREREG = ROOT / "probes" / "w22_broad_pool_budget_prereg.json"
 BUDGET_SUMMARY = ROOT / "probes" / "w22_broad_pool_budget_summary.json"
-DELIVERED = Path(r"E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\ML\成果输出\数据统一文档.md")
+DELIVERED = Path(r"E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\ML\成果输出\数据统一文档.md")
 
 FROZEN_READINGS = (
     "0.4091179943351143",

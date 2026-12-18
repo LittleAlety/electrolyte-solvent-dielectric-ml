@@ -5,7 +5,7 @@
 """
 import io, re, sys
 
-PATH = r"E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\论文\build_paper_docx.py"
+PATH = r"E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\论文\build_paper_docx.py"
 
 SECTIONS = [
     (1, "模型层级与外部参考边界", [1, 15],

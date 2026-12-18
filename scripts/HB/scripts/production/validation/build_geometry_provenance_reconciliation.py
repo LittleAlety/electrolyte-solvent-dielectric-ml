@@ -53,7 +53,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-REPO = Path(r"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/HB/电解液溶剂HB-Code")
+REPO = Path(r"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/HB/电解液溶剂HB-Code")
 SRC = REPO / "work" / "evidence18_strict_closure_20261116_codex"
 V3_CSV = SRC / "GEOMETRY_PROVENANCE_V3_AUTHORITATIVE.csv"
 MAIN_CSV = SRC / "GEOMETRY_PROVENANCE_MAIN.csv"

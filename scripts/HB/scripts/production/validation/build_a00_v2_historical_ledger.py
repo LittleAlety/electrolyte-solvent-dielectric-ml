@@ -40,7 +40,7 @@ from datetime import datetime, timezone, timedelta
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-REPO = r"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/HB/电解液溶剂HB-Code"
+REPO = r"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/HB/电解液溶剂HB-Code"
 WORK_DIR = os.path.join(REPO, "work", "evidence18_strict_closure_20261116_codex")
 A00V13 = os.path.join(REPO, "outputs", "physics_completion_v2", "a00_v1_3")
 MANIFEST = os.path.join(A00V13, "A00_evidence_manifest.csv")

@@ -19,7 +19,7 @@ import statistics
 import sys
 from pathlib import Path
 
-REPO = Path(r"E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\电解液溶剂HB-Code")
+REPO = Path(r"E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\电解液溶剂HB-Code")
 
 W19_DEFAULT = REPO / "outputs" / "week19"
 OUT_DEFAULT = Path(os.environ.get("W19_REPORT_OUT") or (REPO / "docs" / "29_week19_report.md"))

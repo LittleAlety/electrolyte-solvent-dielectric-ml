@@ -60,8 +60,8 @@ import opt_converged_qc as qc  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-REPO = r"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/HB/电解液溶剂HB-Code"
-PARENT = r"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/HB"
+REPO = r"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/HB/电解液溶剂HB-Code"
+PARENT = r"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/HB"
 OUT_DIR = os.path.join(REPO, "outputs/physics_completion_v2/wp0d_hold_adjudication")
 
 PROD_LEDGER = "outputs/physics_completion/free_states/production_ledger.csv"

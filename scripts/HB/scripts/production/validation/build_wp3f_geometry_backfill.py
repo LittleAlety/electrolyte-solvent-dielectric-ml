@@ -59,7 +59,7 @@ import opt_converged_qc as qc  # noqa: E402  (三态口径唯一真源，本脚�
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-REPO = r"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/HB/电解液溶剂HB-Code"
+REPO = r"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/HB/电解液溶剂HB-Code"
 OUT_DIR = os.path.join(REPO, "outputs/physics_completion/production")
 LABELS = "outputs/physics_completion/ensembles/production_ensemble_labels.csv"
 LEDGER = "outputs/physics_completion/free_states/production_ledger.csv"

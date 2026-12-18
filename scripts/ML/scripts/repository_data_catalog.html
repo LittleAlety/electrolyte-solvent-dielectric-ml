@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全仓计算数据总目录</title>
+<style>
+:root{font:15px/1.6 system-ui,sans-serif;color:#172f39;background:#f3f5f4}body{max-width:1550px;margin:35px auto;padding:0 24px}h1{font-size:30px;margin:0}p{color:#536771;margin:7px 0}a{color:#12686e}header{border-bottom:2px solid #205d64;padding-bottom:20px}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}input,select,button{font:inherit;border:1px solid #c4cfce;border-radius:4px;background:white;padding:8px}input{min-width:320px;flex:1}button{cursor:pointer}table{border-collapse:collapse;width:100%;background:white;font-size:13px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e1e7e5;vertical-align:top}th{position:sticky;top:0;background:#dfe9e6;white-space:nowrap}td:first-child{overflow-wrap:anywhere;min-width:340px}td:nth-child(6){white-space:nowrap;text-align:right}small{display:block;color:#6b787c}.pager{display:flex;align-items:center;gap:14px;margin:15px 0}.scroll{overflow:auto;max-height:70vh}#count{font-weight:600}label{font-size:12px;color:#4a6269}label select{display:block;max-width:260px}@media(max-width:700px){body{padding:0 12px}input{min-width:220px}}
+</style>
+<header><h1>全仓计算数据总目录</h1><p><!--SUMMARY--></p>
+<p>原始文件原位保留 · 完整原始字节 SHA256 · 包括 Git 忽略的本地研究数据</p>
+<p>文件数含重试、归档与重复副本，不等于分子、作业或合格极小值数。日志“正常结束”仅为文本标记，不是科学验收结论。此页不查询实时队列。</p>
+<a href="README.md">使用说明与当前成果入口</a> · <a href="summary.json">摘要</a> · <a href="duplicates.json">全部重复副本</a> · <a href="files.jsonl">完整索引 JSONL</a> · <a href="files.sqlite">SQLite 数据库</a>
+</header>
+<div class="controls"><input id="q" aria-label="搜索" placeholder="搜索路径、InChIKey、工作包、SHA256；空格分隔多个词">
+<label>工作包<select id="collection"><option value="">全部</option></select></label>
+<label>用途<select id="role"><option value="">全部</option></select></label>
+<label>程序<select id="program"><option value="">全部</option></select></label>
+<label>日志标记<select id="status"><option value="">全部</option></select></label>
+<label>Git 状态<select id="git"><option value="">全部</option></select></label>
+<label>内容副本<select id="dup"><option value="">全部</option><option value="yes">仅相同内容多副本</option></select></label>
+<button id="reset">清空筛选</button></div>
+<div class="pager"><span id="count"></span><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+<div class="scroll"><table><thead><tr><th>文件 / SHA256</th><th>工作包</th><th>用途</th><th>程序</th><th>日志标记</th><th>大小</th><th>Git</th><th>相同内容副本</th></tr></thead><tbody id="body"></tbody></table></div>
+<script>
+'use strict';
+const data=/*CATALOG_DATA*/[];
+const prefix=/*ROOT_PREFIX*/"";
+const $=id=>document.getElementById(id), dimensions={collection:1,role:2,program:3,status:4,git:6};
+let filtered=data,page=0;const perPage=100;
+for(const [id,column] of Object.entries(dimensions))for(const value of [...new Set(data.map(r=>r[column]))].sort()){let option=document.createElement('option');option.value=value;option.textContent=value;$(id).append(option)}
+const size=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':b>=1e6?(b/1e6).toFixed(2)+' MB':b>=1e3?(b/1e3).toFixed(1)+' KB':b+' B';
+function render(){
+ const total=Math.max(1,Math.ceil(filtered.length/perPage));page=Math.min(page,total-1);$('count').textContent=filtered.length.toLocaleString()+' / '+data.length.toLocaleString()+' 个文件';$('page').textContent=(page+1)+' / '+total;
+ $('prev').disabled=page===0;$('next').disabled=page===total-1;const fragment=document.createDocumentFragment();
+ for(const r of filtered.slice(page*perPage,(page+1)*perPage)){
+  const tr=document.createElement('tr');const first=document.createElement('td'),a=document.createElement('a');a.textContent=r[0];a.href=prefix+r[0].split('/').map(encodeURIComponent).join('/');a.target='_blank';a.rel='noopener';first.append(a);const sha=document.createElement('small');sha.textContent=r[7];first.append(sha);tr.append(first);
+  for(const value of [r[1],r[2],r[3],r[4],size(r[5]),r[6],r[8]]){const td=document.createElement('td');td.textContent=value;tr.append(td)}fragment.append(tr)
+ }$('body').replaceChildren(fragment)
+}
+function filter(){const tokens=$('q').value.toLowerCase().trim().split(/\s+/).filter(Boolean);filtered=data.filter(r=>tokens.every(t=>(r[0]+' '+r[7]).toLowerCase().includes(t))&&Object.entries(dimensions).every(([id,column])=>!$(id).value||r[column]===$(id).value)&&(!$('dup').value||r[8]>1));page=0;render()}
+let timer;$('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(filter,150)});for(const id of [...Object.keys(dimensions),'dup'])$(id).addEventListener('change',filter);
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};$('reset').onclick=()=>{$('q').value='';for(const id of [...Object.keys(dimensions),'dup'])$(id).value='';filter()};render();
+</script></html>

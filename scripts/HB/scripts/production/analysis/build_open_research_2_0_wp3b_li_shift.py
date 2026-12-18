@@ -38,7 +38,7 @@ _reorg_sys.path.insert(0, str(_ReorgPath(__file__).resolve().parents[1]))
 import _paths  # noqa: F401,E402
 
 REPO_A = _paths.REPO_ROOT
-REPO_B = Path(os.environ.get("REPO_B", r"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/ML/电解质ML"))
+REPO_B = Path(os.environ.get("REPO_B", r"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/ML/电解质ML"))
 OUT = REPO_A / "outputs" / "physics_completion" / "open_research_2_0" / "wp3b_20261217"
 A_UNIFIED = (REPO_A / "outputs/physics_completion/open_research/wp_a1_20261217"
              / "unified_physical_response.csv")

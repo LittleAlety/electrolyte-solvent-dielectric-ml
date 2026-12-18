@@ -21,7 +21,7 @@ from collections import Counter
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-REPO = r"E:/Claude Code/电解液溶剂（汇总）/05_代码与工作流/worktrees/HB/电解液溶剂HB-Code"
+REPO = r"E:/Claude Code/electrolyte-solvent-workspace/05_code/worktrees/HB/电解液溶剂HB-Code"
 A00V13 = os.path.join(REPO, "outputs", "physics_completion_v2", "a00_v1_3")
 OUT = os.path.join(REPO, "outputs", "physics_completion_v2", "a00_v2")
 HANDOFF = os.path.join(REPO, "docs", "handoffs", "a_v2_closeout_20261124")

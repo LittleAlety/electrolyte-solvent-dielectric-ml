@@ -2,8 +2,8 @@
 """W24-C Gate 1 文献可行性审计: 本地 PDF 清点与关键词命中 (只读)."""
 import io, os, re, json, argparse, sys
 
-ROOT = r"E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\核心文件\文献"
-CODE = r"E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\电解液溶剂HB-Code"
+ROOT = r"E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\核心文件\文献"
+CODE = r"E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\电解液溶剂HB-Code"
 OUT = os.path.join(CODE, "outputs", "week24_corealign")
 
 KEYWORDS = ["Li/Li", "vs. Li", "vs Li", "V vs", "SHE", "Fc/Fc", "SCE",

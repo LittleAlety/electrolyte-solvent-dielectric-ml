@@ -27,7 +27,7 @@ REPO = __import__("uer.paths", fromlist=["legacy_project_root"]).legacy_project_
 sys.path.insert(0, str(REPO / "src"))
 
 from electrolyte_ranking import ranking  # noqa: E402
-DEFAULT_OUT = Path(r"E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\成果输出")
+DEFAULT_OUT = Path(r"E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\成果输出")
 
 EXCLUDE_SUFFIXES = {".gbw", ".bas", ".tmp", ".wfn", ".densities", ".pot", ".pyc"}
 EXCLUDE_NAMES = {
@@ -5298,13 +5298,13 @@ README_TEMPLATE = """# 电解液溶剂 redox 代理可审计性项目 —— 成
 
 ## 如何复现
 ```powershell
-cd "E:\\Claude Code\\电解液溶剂（汇总）\\05_代码与工作流\\worktrees\\HB\\电解液溶剂HB-Code"
+cd "E:\\Claude Code\\electrolyte-solvent-workspace\\05_code\\worktrees\\HB\\电解液溶剂HB-Code"
 $env:PYTHONIOENCODING = "utf-8"
 .venv\\Scripts\\python.exe scripts\\build_deliverables.py --dry-run
 .venv\\Scripts\\python.exe scripts\\build_deliverables.py
 ```
 
-- `--out`：输出根目录（默认 `E:\\Claude Code\\电解液溶剂（汇总）\\05_代码与工作流\\worktrees\\HB\\成果输出`）。
+- `--out`：输出根目录（默认 `E:\\Claude Code\\electrolyte-solvent-workspace\\05_code\\worktrees\\HB\\成果输出`）。
 - `--weeks`：默认 `1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23`。
 - `--force`：覆盖已存在的**复制**文件（默认跳过已存在项）。
 - `--dry-run`：只打印计划，不写任何文件。
@@ -5598,7 +5598,7 @@ P0→P1 还原 tau_b（0.595）低于氧化 tau_b（0.673），但还原轴 Top-
 
 ## 6. 复现命令
 ```powershell
-cd "E:\Claude Code\电解液溶剂（汇总）\05_代码与工作流\worktrees\HB\电解液溶剂HB-Code"
+cd "E:\Claude Code\electrolyte-solvent-workspace\05_code\worktrees\HB\电解液溶剂HB-Code"
 $env:PYTHONIOENCODING = "utf-8"
 
 # 交付包（本目录）
@@ -10347,7 +10347,7 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description="Build the distilled deliverables bundle under 成果输出/.")
     parser.add_argument("--out", default=str(DEFAULT_OUT),
-                        help="output root (default: E:\\Claude Code\\电解液溶剂（汇总）\\05_代码与工作流\\worktrees\\HB\\成果输出)")
+                        help="output root (default: E:\\Claude Code\\electrolyte-solvent-workspace\\05_code\\worktrees\\HB\\成果输出)")
     parser.add_argument("--weeks",
                         default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23",
                         help="comma-separated week numbers "
