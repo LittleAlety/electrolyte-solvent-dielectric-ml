@@ -121,7 +121,7 @@ def test_formal_export_reproducible_and_illegal_li_invariant(tmp_path):
     assert res["identical"], json.dumps(res, ensure_ascii=False)[:1000]
     # replace invalid-Li raw values by a huge sentinel in the source table; the
     # export must not change (illegal Li values are never carried into features)
-    w21 = common.read_csv(common.REPO / common.SRC_W21)
+    w21 = common.read_csv(common.src_path("A/" + common.SRC_W21))
     for r in w21:
         if str(r.get("donor_atoms", "")).strip() in ("0", "0.0"):
             for col in ("gfn2_homo_li_gas_ev", "gfn2_lumo_li_gas_ev", "gfn2_gap_li_gas_ev",

@@ -19,13 +19,19 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "scripts/cross_repo_v1")); sys.path.insert(0, str(REPO / "scripts/cross_repo_v1_1"))
+try:
+    import common as _common
+    REPO_A = _common.REPO_A
+except Exception:
+    REPO_A = REPO
 V10 = REPO / "outputs/cross_repo_v1/export"
 META = REPO / "outputs/cross_repo_v1_1/metadata"
 OUT = REPO / "outputs/cross_repo_v1_1/export"
 AUD = REPO / "outputs/cross_repo_v1_1/audits"
 DOCS = REPO / "docs/cross_repo_v1_1"
 A24 = "8346572029fe95539c7c11b5160cc2e9f558d593"
-A24_ROOT = Path(r"E:/Claude Code/电解液溶剂-HB/电解液溶剂HB-Code")
+A24_ROOT = _common._legacy_root("HB") if "REPO_A" in dir() and _common is not None else REPO_A
 CONTRACT_SHA = "cc4990709d5aa6f6b23bd37c324d58181f62f60e2012eba258261bfc58529942"
 PARENT_MANIFEST_SHA = "6fde87c380aa4b4eefd667abe29c5b33c6a2e375712259d1b987376ec084acc8"
 PARENT_RELEASE = "23149a307be304539b5921cf008c8077bfa94a62"
@@ -110,7 +116,7 @@ def main() -> int:
     for m in master:
         # map by known names via union table below
         name_to_mol[m["molecule_id"]] = m
-    union = _csv(REPO / "outputs/physics_completion/open_research_2_1/wp1_20261217/cross_repo_identity_union.csv")
+    union = _csv(REPO_A / "outputs/physics_completion/open_research_2_1/wp1_20261217/cross_repo_identity_union.csv")
     name_ik = {(u["name"] or "").strip().lower(): u["inchikey"] for u in union}
     mol_for = {}
     for code, nm in MOL_NAME.items():

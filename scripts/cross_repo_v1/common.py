@@ -16,7 +16,38 @@ DOCS = REPO / "docs/cross_repo_v1"
 OUT = REPO / "outputs/cross_repo_v1"
 SCHEMA_PATH = DOCS / "schema/export_schema.json"
 CONTRACT_PATH = DOCS / "CROSS_REPO_CONTRACT_v1.md"
-REPO_B = Path(r"E:/Claude Code/电解质ML/电解质ML")
+def _env_path(name: str, default: Path) -> Path:
+    import os
+    override = os.environ.get(name)
+    return Path(override).expanduser().resolve() if override else default
+
+
+def _workspace_root() -> Path:
+    try:
+        from uer.paths import workspace
+        return workspace()
+    except Exception:
+        return REPO.parents[1]
+
+
+def _legacy_root(project: str) -> Path:
+    try:
+        from uer.paths import legacy_project_root
+        return legacy_project_root(project)
+    except Exception:
+        return _workspace_root() / "05_code" / "worktrees" / project
+
+
+def _default_a_root() -> Path:
+    """A-side source root: the cross-repo-1.1a worktree when present (the
+    frozen export was built from it), else the HB legacy worktree."""
+    legacy = _legacy_root("HB")
+    sibling = legacy.parent / (legacy.name + "-cross-repo-1.1a")
+    return sibling if sibling.exists() else legacy
+
+
+REPO_A = _env_path("UER_A_REPO", _default_a_root())
+REPO_B = _env_path("UER_LEGACY_ROOT_ML", _legacy_root("ML"))
 
 # A processed source tables (relative to REPO) and B source tables (relative to REPO_B).
 SRC_UNION = "outputs/physics_completion/open_research_2_1/wp1_20261217/cross_repo_identity_union.csv"
@@ -120,7 +151,9 @@ def contract_sha() -> str:
 def src_path(key: str) -> Path:
     """Resolve a source path prefixed with A/ or B/."""
     if key.startswith("A/"):
-        return REPO / key[2:]
+        rel = key[2:]
+        candidate = REPO / rel
+        return candidate if candidate.exists() else REPO_A / rel
     if key.startswith("B/"):
         return REPO_B / key[2:]
     return REPO / key
