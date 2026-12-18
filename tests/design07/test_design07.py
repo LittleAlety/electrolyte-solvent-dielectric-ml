@@ -259,3 +259,32 @@ def test_blind_anti_duplication_and_end_to_end():
     # forced recommendation / common grid sensitivity present
     assert (OUT / "metrics/h701_common_grid.json").exists()
     assert (OUT / "metrics/forced_recommendation.json").exists()
+
+
+def test_new_source_addendum_extraction_and_external_validation():
+    ns = OUT / "new_sources"
+    raw = pd.read_csv(ns / "barthel2000_table1.csv")
+    assert len(raw) == 108 and set(raw.property) == {"density", "relative_permittivity", "viscosity"}
+    assert raw.T_K.nunique() == 6
+    d6 = pd.read_csv(D6 / "data/curves.csv")
+    assert "10.1021/je000098x" not in set(d6.doi)
+    man = json.loads((ns / "extraction_manifest.json").read_text(encoding="utf-8"))
+    assert man["primary_new_source"]["in_D06_37_dois"] is False
+    assert man["primary_new_source"]["rows"] == 108
+    ext = json.loads((ns / "external_summary.json").read_text(encoding="utf-8"))
+    assert ext["n_curves"] == 6 and ext["n_tasks_b1_tol1"] == 18
+    # forward lambda=1 best / small; measured-grid unreachable (sparse) reported honestly
+    assert ext["forward_lambda1"]["forward_curve_equal_rmse"] < 0.30
+    assert ext["forward_lambda1"]["forward_curve_equal_rmse"] < ext["forward_lambda2_3"]["forward_curve_equal_rmse"]
+    assert ext["primary_recommended_lambda1_M09"]["oracle"] == 0.0
+    pchip = {r["lambda"]: r for r in ext["continuous_pchip_b1"]}
+    assert pchip[1.0]["all_success"] == 1.0 and pchip[2/3]["all_success"] == 1.0
+    assert pchip[0.0]["all_success"] < 0.5
+    assert (DOC / "NEW_SOURCE_ADDENDUM.md").exists() and (DOC / "NEW_SOURCE_GATES.csv").exists()
+    gates = pd.read_csv(DOC / "GATE_STATUS.csv")
+    assert "D7-G12" in set(gates.gate) and gates[gates.gate == "D7-G9"].status.iloc[0] == "NOT_TESTED"
+    assert (ns / "source_attempts.csv").exists()
+    # original extraction attempts record 403-blocked EC/DMC SI and no false blind claim
+    att = pd.read_csv(ns / "source_attempts.csv").set_index("doi")
+    assert att.loc["10.1021/acs.jpcc.6b10896", "status"] == "PARTIAL_PURE_ENDPOINTS_ONLY"
+    assert att.loc["10.1021/je000098x", "status"] == "EXTRACTED_NEW_SOURCE"

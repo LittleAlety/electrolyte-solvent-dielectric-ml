@@ -38,3 +38,12 @@
 - Tests: design07 suite + D05/D06/D06.1 suites (counts in delivery/reproducibility); full historical suite timeouts/unrun recorded. CLI demos in `decision/demo_cases.json`.
 - Files: `docs/design07/{MASTER_PLAN.md,PREREGISTRATION.md,HYPOTHESES.csv,MODEL_REGISTRY.csv,DATA_LINEAGE.csv,EXPERIMENT_BUDGET.csv,FROZEN_PREDICTIONS.csv,GATE_STATUS.csv,NEGATIVE_RESULTS.md,MODEL_CARD.md,REPRODUCIBILITY.md,DESIGN07_COMPLETION_REPORT.md,SHA256SUMS.txt}`; outputs/design07 state.csv/manifest.json/data/folds/predictions/metrics/decision/blind/figures.
 - Git: local design07 commit after this report; push origin/design07 and verify ls-remote (delivery note); main untouched.
+
+
+## ADDENDUM — new source extraction (user-authorized, post-hoc)
+
+- User allowed extraction and resubmission; extracted **Barthel et al. 2000 PC+DME, DOI 10.1021/je000098x** (not in D06 37 DOIs, not in local ThermoML archive). 6 temperatures (298.15–348.15 K) with pure endpoints + 4 mixture permittivity points; Table 1 digitized; 108 rows; PDF SHA recorded.
+- Forward external (b=1, 24 tasks): λ=1/M09 curve-equal RMSE **0.156**; λ=2/3 0.291; λ=0 3.081. Supports λ=1 forward accuracy on a new electrolyte-relevant pair.
+- Measured-grid inverse external: oracle **0/18**, all λ; sparse composition grid (4 interior points → 3 candidates after midpoint calibration) has no point within ±1 of f=0.25/0.50/0.75 targets → **NOT_EVALUABLE_BY_REACHABILITY**; not a model fail/success.
+- Continuous PCHIP supplementary (held-out points, no extrapolation): λ=1 18/18 (100%), λ=2/3 18/18; low power; post-hoc; not blind. D7-G9 remains NOT_TESTED; new addendum gate D7-G12 PARTIAL_EXTRACTED, D7-G13 BLOCKED_SOURCE (EC/DMC 2017 SI 403; only pure endpoints). See `NEW_SOURCE_ADDENDUM.md`, `NEW_SOURCE_GATES.csv`, `outputs/design07/new_sources/`.
+- Reproduce: `python scripts/design07/extract_new_sources.py && python scripts/design07/external_validate.py`.
