@@ -1,6 +1,6 @@
 # DESIGN-07 COMPLETION REPORT — 最少测量表示与逆向设计
 
-- Date: 2026-12-18T04:52:51Z; branch `design07` from D06.1 `be8bee9`; prereg commit `2507fcc`; design06.1 correction commit `be8bee9`; D06 `2521272`; no merge to main; Repo A read-only.
+- Date: 2026-12-18T04:57:30Z; branch `design07` from D06.1 `be8bee9`; prereg commit `2507fcc`; design06.1 correction commit `be8bee9`; D06 `2521272`; no merge to main; Repo A read-only.
 - Scope: 60 registered configs R01–R60; new executed configs **36** (R01,R02,R09,R10 inverse; R03 derived; R11–R20 forward+inverse; R21,R22,R24,R25 inverse; R27–R30; R41–R45 selection; R47–R50 strategies; R51–R54 info ablation); **10 mapped from D06/D06.1** (R04,R05,R06,R08,R26,R35–R39); **14 blocked** (R07, R23, R31–R34, R40, R46, R55–R60) with reasons in MODEL_REGISTRY; no duplicate variants.
 - Data: 368 curves /124 pairs /37 DOIs /5,190 points; 4,323 forward b=1 tasks; 1,104 inverse b=1 tasks (368 curves x 3 targets); 36 graph-component clusters; all D01-D06 data retrospective; no new untouched DOI; no prospective experiment; no salt extrapolation.
 

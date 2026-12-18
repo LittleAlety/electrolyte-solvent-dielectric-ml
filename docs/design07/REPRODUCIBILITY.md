@@ -16,7 +16,8 @@ python scripts/design07/design07_design.py ...    # CLI/API demos in decision/de
 python scripts/design07/report.py                 # docs, figures, 90-WP ledger, hashes
 python -m pytest tests/design07 -q
 ```
-- Stage timings in this environment: prepare <1 s; fit ~20 s; inverse ~53 s; audit ~6 s; report ~ few s. D06.1 audit ~28 s, common-grid replay ~94 s, revised inner ~83 s.
+- Stage timings in this environment: prepare <1 s; fit ~20 s; inverse ~53 s; audit ~6 s; report ~ few s.
+- **Clean-directory rebuild verified**: from a detached clean worktree at commit `b814b7e` (deleted outputs/docs, restored only tracked `prereg_freeze.json`; ran prepare/fit/inverse/audit/freeze_gzip/report), 37 outputs compared: 33 byte-identical including H701/H701 common/forced/equivalence/fixed-lambda/strategies/state and all gzip (mtime=0); 4 differ only by build timestamp (BLIND_STATUS, prepare_summary, manifest) or CRLF (`prereg_freeze.json` JSON content equal); `numeric_files_equal=true` in `outputs/design07/metrics/clean_rebuild.json`. D06.1 audit ~28 s, common-grid replay ~94 s, revised inner ~83 s.
 - Inputs locked by `outputs/design06_1/D7_INPUT_LOCK.json`; prereg hashes `outputs/design07/prereg_freeze.json`; blind status `outputs/design07/blind/BLIND_STATUS.json`; manifest `outputs/design07/manifest.json`; SHA256 `docs/design07/SHA256SUMS.txt`.
 - Predictions/decisions: `predictions/forward_boxcox.csv.gz`, `decision/inverse_boxcox.csv.gz` (10 λ x b=0..3 x dynamic/common x frac x tol), `inverse_M09_commonrule.csv.gz`, `inverse_R42.csv.gz`, `inverse_R41.csv.gz`, `selection_log.csv`, `strategies`, calibration, power; 90 WP ledger `outputs/design07/state.csv`.
 - Seed 20261218 for bootstrap (10,000 draws shared component draw matrix); λ deterministic; no random ML in D07 (info ablation Ridge deterministic). D06.1/D06 seeds as recorded.
