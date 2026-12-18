@@ -15,7 +15,7 @@ from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts/design04")); sys.path.insert(0, str(ROOT / "scripts/design01")); sys.path.insert(0, str(ROOT / "scripts/cross_repo_v1"))
+sys.path.insert(0, str(ROOT / "scripts/design04")); sys.path.insert(0, str(ROOT / "scripts/design01")); sys.path.insert(0, str(ROOT / "scripts/ML/scripts/design04")); sys.path.insert(0, str(ROOT / "scripts/ML/scripts/design01")); sys.path.insert(0, str(ROOT / "scripts/cross_repo_v1"))
 import cross_repo_ablation as L  # frozen legacy module, imported read-only
 from contract import OUT, write_json  # noqa: E402
 

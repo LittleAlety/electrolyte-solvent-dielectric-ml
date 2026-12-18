@@ -1,0 +1,72 @@
+{
+  "schema": "cross_repo_v1.export_schema/1.0.0",
+  "contract_version": "1.0.0",
+  "contract_sha256": "cc4990709d5aa6f6b23bd37c324d58181f62f60e2012eba258261bfc58529942",
+  "encoding": "utf-8",
+  "line_ending": "LF",
+  "null_representation": "empty field",
+  "boolean_values": ["true", "false"],
+  "allowed_units": ["text", "dimensionless", "D", "a.u.", "eV", "kcal/mol", "K", "count", "0/1", "Bohr", "Hartree", "Debye", "cm-1"],
+  "qc_grades": ["QC-A", "QC-B", "QC-C", "QC-D"],
+  "value_origins": ["computed", "derived", "constructed", "missing"],
+  "files": {
+    "MOLECULE_IDENTITY_MASTER.csv": {
+      "primary_key": ["molecule_id"],
+      "columns": ["molecule_id", "standard_inchikey", "parent_smiles", "family", "entity_type", "identity_status"]
+    },
+    "MICROSTATES.csv": {
+      "primary_key": ["microstate_id"],
+      "columns": ["microstate_id", "molecule_id", "explicit_smiles", "tautomer_id", "formal_charge", "multiplicity", "stereo_status", "identity_status"]
+    },
+    "SOURCE_MAP.csv": {
+      "primary_key": ["source_dataset", "source_record_id"],
+      "columns": ["source_dataset", "source_record_id", "molecule_id", "microstate_id", "match_rule", "review_status", "source_sha256"]
+    },
+    "COMPUTATIONAL_OBSERVATIONS.csv": {
+      "primary_key": ["observation_id"],
+      "columns": ["observation_id", "calc_id", "microstate_id", "conformer_id", "geometry_sha256", "method", "basis", "software_version", "environment", "property", "value", "unit", "value_origin", "qc_grade", "reason", "source_path", "source_sha256"]
+    },
+    "FEATURE_CATALOG.csv": {
+      "primary_key": ["feature_id"],
+      "columns": ["feature_id", "definition", "unit", "scope", "requires_li", "requires_ensemble", "allowed_domain", "depends_on", "available_before_decision", "uses_target"]
+    },
+    "FEATURE_VALUES.csv": {
+      "primary_key": ["feature_value_id"],
+      "unique_together": [["molecule_id", "microstate_id", "feature_id", "context_id"]],
+      "columns": ["feature_value_id", "molecule_id", "microstate_id", "feature_id", "context_id", "value", "unit", "qc_grade", "eligible", "missing_reason", "source_observation_ids"]
+    },
+    "CONFLICTS.csv": {
+      "primary_key": ["conflict_id"],
+      "columns": ["conflict_id", "affected_ids", "kind", "evidence", "disposition", "owner"]
+    },
+    "QC_COUNTS.csv": {
+      "primary_key": ["step_id"],
+      "columns": ["step_id", "scope", "unit", "total", "passed", "excluded", "reason", "note"]
+    }
+  },
+  "foreign_keys": [
+    {"from": ["MICROSTATES.csv", "molecule_id"], "to": ["MOLECULE_IDENTITY_MASTER.csv", "molecule_id"]},
+    {"from": ["SOURCE_MAP.csv", "molecule_id"], "to": ["MOLECULE_IDENTITY_MASTER.csv", "molecule_id"]},
+    {"from": ["SOURCE_MAP.csv", "microstate_id"], "to": ["MICROSTATES.csv", "microstate_id"]},
+    {"from": ["COMPUTATIONAL_OBSERVATIONS.csv", "microstate_id"], "to": ["MICROSTATES.csv", "microstate_id"]},
+    {"from": ["FEATURE_VALUES.csv", "molecule_id"], "to": ["MOLECULE_IDENTITY_MASTER.csv", "molecule_id"]},
+    {"from": ["FEATURE_VALUES.csv", "microstate_id"], "to": ["MICROSTATES.csv", "microstate_id"]},
+    {"from": ["FEATURE_VALUES.csv", "feature_id"], "to": ["FEATURE_CATALOG.csv", "feature_id"]}
+  ],
+  "rules": {
+    "uses_target_must_be_false": true,
+    "feature_catalog_depends_on_acyclic": true,
+    "feature_catalog_requires_li_values": ["true", "false"],
+    "feature_catalog_requires_ensemble_values": ["true", "false"],
+    "eligible_values": ["true", "false"],
+    "feature_value_unit_must_match_catalog": true,
+    "observation_value_origin_in": ["computed", "derived", "constructed", "missing"],
+    "observation_qc_grade_in": ["QC-A", "QC-B", "QC-C", "QC-D"],
+    "missing_value_must_be_null": true,
+    "constructed_value_must_not_be_eligible": true,
+    "illegal_li_must_be_null_and_not_eligible": true,
+    "tautomer_conflict_features_must_be_isolated": true,
+    "root_manifest": "manifest.json",
+    "package_status_file": "PACKAGE_STATUS.txt"
+  }
+}

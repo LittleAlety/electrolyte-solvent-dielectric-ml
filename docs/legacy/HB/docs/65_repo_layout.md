@@ -663,3 +663,30 @@ $env:PYTHONPATH = '<workspace>/.deps-wp2'
   - **事后核查**：`git log -1 -- <file>`、`git show HEAD:<file> | grep <自己的标记>`；确认内容在就直接登记，
     **不做 rebase/amend**（共享分支重排历史的风险大于收益，见 t4 裁决）。
 
+## 10. CROSS-REPO 1.0（契约 v1.0.0，2026-12-18 新增）
+
+- **统一根目录**：`docs/cross_repo_v1/`（契约、schema、审计报告、A_RELEASE）、
+  `scripts/cross_repo_v1/`（export / validate / diff / make_synthetic 与公共模块）、
+  `tests/cross_repo_v1/`（契约测试）、`outputs/cross_repo_v1/`（`export/` 正式只读包、
+  `synthetic/` 最小合成包（标 SYNTHETIC）、`audits/` 审计输出）。
+- 契约原始字节：`docs/cross_repo_v1/CROSS_REPO_CONTRACT_v1.md`（SHA256
+  `cc4990709d5aa6f6b23bd37c324d58181f62f60e2012eba258261bfc58529942`）；schema：
+  `docs/cross_repo_v1/schema/export_schema.json`；路径映射：`docs/cross_repo_v1/path_map.json`。
+- 命令：`python -X utf8 scripts/cross_repo_v1/export.py --out outputs/cross_repo_v1/export`；
+  `validate.py <pkg>`；`diff.py <old> <new>`；`make_synthetic.py --out outputs/cross_repo_v1/synthetic`。
+  审计：`python -X utf8 scripts/cross_repo_v1/run_audits.py`（CR01–28 输出到
+  `outputs/cross_repo_v1/audits/`）；脚本说明见 `scripts/cross_repo_v1/README.md`。
+- 本目录只发布 A 侧电子态/计算来源的只读包；B 侧实验观测、折与模型由 B 自己维护。
+  A 不修改 B 仓库、不改 main、不改写历史。
+
+## 11. CROSS-REPO 1.1（v1.1 增量，2026-12-18 新增）
+
+- 新根目录：`docs/cross_repo_v1_1/`（CR129–134 报告、增量发布说明、state）、
+  `scripts/cross_repo_v1_1/`（Core 资格/选择规则/增量导出与校验）、`tests/cross_repo_v1_1/`、
+  `outputs/cross_repo_v1_1/`（`metadata/` 首批元数据与阻塞表、`export/` 正式增量包）。
+- v1.0 保持只读（`outputs/cross_repo_v1/export/`）；v1.1 只发布独立增量，B 按
+  “原包→增量” 顺序读取，禁止原地覆盖；原包重演、严格重评、加入 2.4 三条轨道分开。
+- 首批（本批）产物：`CORE_PROVENANCE.csv`、`METHOD_GEOMETRY_PAIRS.csv`、
+  `QUANTITY_CLASSIFICATION.csv`、`CONTEXT_SELECTION.csv`、`QC_EXCLUSIONS.csv` 等；
+  `docs/cross_repo_v1_1/CR129_134_REPORT.md`。脚本见 `scripts/cross_repo_v1_1/README.md`。
+
