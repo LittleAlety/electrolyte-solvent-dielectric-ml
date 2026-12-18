@@ -1,6 +1,6 @@
 # DESIGN-08 COMPLETION REPORT
 
-- Date: 2026-12-18T08:31:10Z; branch design08 from f1fe696. A v1.0 imported; A v1.1 increment absent (BLOCKED_INPUT); A 2.4 8346572 excluded from v1.0; no new blind/prospective.
+- Date: 2026-12-18T08:31:10Z; branch design08 from f1fe696. A v1.0 imported; A v1.1 increment imported after initial DESIGN-08 run (4 p24 features/6 molecules; H801 unaffected) (BLOCKED_INPUT); A 2.4 8346572 excluded from v1.0; no new blind/prospective.
 - **What is known**:
   - H = historical: D06/D07 counts/weights/R42/H703 audited; D06 368 curves/124 pairs/37 DOI/36 components/5190 points/4323 forward/1104 inverse; D06.1 synthetic MSE 5.75; R42 selected λ unchanged; H703 oracle identity.
   - Theory: Lipschitz envelope, compatibility, midpoint minimax radius L/(12√3) (classical), R(m), endpoint box propagation, decision statuses, sign-pattern LP pair ranking, fixed/sequential acquisition demo; 16 theory checks pass; b=0 without anchor -> UNBOUNDED; assumption conflict detected; same observation opposite decisions verified.
@@ -13,3 +13,8 @@
 - **Next best information**: v1.1 increment with 2.4 qualified features and broader ensemble; a new independent DOI full composition curves + prospective midpoint + distinct recommended composition measurement to test B09 release/failure; measured L/error distribution for target families; cost accounting.
 - **Gates**: G0 PASS, G1 PASS_THEORY, G2 PASS_THEORY, G3 PARTIAL, G4 FAIL, G5 PARTIAL, G6 FAIL/BLOCKED, G7 PARTIAL, G8 NOT_TESTED, G9 NOT_TESTED, G10 PASS after tests.
 - **Commits**: local design08 commit to be reported after commit; B branch design08; no main merge/force push.
+
+## A v1.1 addendum
+
+- After DESIGN-08 ran, A published v1.1 increment `eee35fc17d2beb6449c96a2437a7baff09b24e7e` / manifest `ae41cdcb7a1952c453951d96387fc9970e08b0d76d6315f117571a6300ec57a7` (parent v1.0 23149a3/6fde87c3; A_RECEIPT a2d3498; A HEAD f409f70e87fc60cf153c9f0342cdb6819185ac6f; 4 p24 features/24 values/6 neutral molecules; no new identities; 2.4 forbidden items excluded). B verified READY_IMPORT_VERIFIED.
+- H801 is unchanged: it uses D06/D07 M09 inverse tasks, not A features; H801 remains FAIL (3/1104 released, 2 failures, diff 0.09pp CI [0,0.32pp]). H804 becomes PARTIAL_IMPORTED (B P0 overlap 5/6, P4 2/6; exploratory n=5 only). CR-H1 remains NOT_ESTIMABLE; no new blind/prospective.

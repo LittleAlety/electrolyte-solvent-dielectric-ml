@@ -87,18 +87,44 @@ def test_source_robustness_and_core_blocks():
     assert up["cost_units"].isna().all()  # actual cost not recorded; no cost-normalized claim
 
 
-def test_sentinels_v1_1_increment_blocked_and_v1_0_import():
+def test_sentinels_v1_1_increment_imported_and_v1_0_import():
     rc = json.loads((OUT / "IMPORT_RECEIPT_1_1.json").read_text(encoding="utf-8"))
     assert rc["v1_0"]["status"] == "READY_IMPORT_VERIFIED" and rc["v1_0"]["validation_ok"] is True
     assert rc["v1_0"]["release_commit"] == "23149a307be304539b5921cf008c8077bfa94a62"
     assert rc["v1_0"]["manifest_sha256"] == "6fde87c380aa4b4eefd667abe29c5b33c6a2e375712259d1b987376ec084acc8"
-    assert rc["v1_1_increment"]["status"] == "BLOCKED_INPUT" and rc["v1_1_increment"]["found"] is False
+    inc = rc["v1_1_increment"]
+    assert inc["status"] == "READY_IMPORT_VERIFIED" and inc["found"] is True
+    assert inc["release_commit"] == "eee35fc17d2beb6449c96a2437a7baff09b24e7e"
+    assert inc["manifest_sha256"] == "ae41cdcb7a1952c453951d96387fc9970e08b0d76d6315f117571a6300ec57a7"
+    assert inc["parent_v1_0_release_commit"] == "23149a307be304539b5921cf008c8077bfa94a62"
+    assert inc["files_verified"] == 15 and inc["checks"]["ok"] is True and inc["checks"]["n_errors"] == 0
     s = pd.read_csv(DOC / "SENTINEL_TESTS.csv").set_index("sentinel_id")
-    assert s.loc["S-01", "status"] == "BLOCKED_INPUT" and s.loc["S-11", "status"] == "BLOCKED_INPUT"
-    for sid in ["S-03", "S-04", "S-05", "S-06", "S-07", "S-10"]:
-        assert s.loc[sid, "status"] == "PASS", sid
-    ret = pd.read_csv(DOC / "RETURN_TO_A.csv")
-    assert set(ret.issue_id) >= {"RTA-1.1-001"} and ret.query("issue_id=='RTA-1.1-001'").status.iloc[0] == "OPEN_BLOCKING"
+    for sid in ["S-01", "S-02", "S-03", "S-04", "S-05", "S-06", "S-07", "S-08", "S-09", "S-10", "S-11", "S-12", "S-13", "S-14"]:
+        assert s.loc[sid, "status"] in ("PASS", "PASS_ISOLATED", "PASS_WITH_EXPLANATION"), (sid, s.loc[sid, "status"])
+    assert s.loc["S-15", "status"] == "PASS_WITH_LIMIT"
+    ret = pd.read_csv(DOC / "RETURN_TO_A.csv").set_index("issue_id")
+    assert ret.loc["RTA-1.1-001", "status"] == "RESOLVED"
+    assert ret.loc["RTA-1.1-002", "status"] == "RESOLVED_PARTIAL"
+    assert ret.loc["RTA-1.1-005", "status"] == "OPEN"
+
+
+def test_a_1_1_increment_semantics_and_n_track_limit():
+    v = json.loads((OUT / "import/a_1_1/VERIFICATION.json").read_text(encoding="utf-8"))
+    assert v["checks_ok"] and v["n_errors"] == 0 and len(v["manifest_files"]) == 15
+    assert v["counts"]["new_features"] == 4 and v["counts"]["new_feature_values"] == 24 and v["counts"]["new_identities"] == 0
+    assert v["selection"]["actions"] == {"KEEP": 6999, "REVIEW": 131, "EXCLUDE": 4467}
+    assert v["selection"]["duplicate_keep_task_keys"] == 0
+    assert v["n_track"]["n_molecules"] == 6 and v["n_track"]["in_B_eps_P0"] == 5 and v["n_track"]["in_B_eps_P4"] == 2
+    nt = pd.read_csv(DOC / "N_TRACK_2_4.csv")
+    assert len(nt) == 2 and set(nt.target) == {"eps", "eta"} and (nt.n == 5).all()
+    assert (DOC / "A_1_1_IMPORT_REPORT.md").exists()
+    # primary panels/CR-H1/H801 unchanged by increment
+    pan = pd.read_csv(DOC / "PANEL_MANIFEST.csv")
+    assert int(pan.query("target=='eps' and panel=='P1_core17_complete_legal'")["n"].iloc[0]) == 106
+    h1 = json.loads((OUT / "metrics/CR_H1_VERDICT.json").read_text(encoding="utf-8"))
+    assert h1["status"] == "NOT_ESTIMABLE"
+    h = json.loads((D8O / "metrics/H801_results.json").read_text(encoding="utf-8"))
+    assert h["arms"]["primary_tol1"]["H801_primary_met"] is False
 
 
 def test_h801_and_design08_docs():

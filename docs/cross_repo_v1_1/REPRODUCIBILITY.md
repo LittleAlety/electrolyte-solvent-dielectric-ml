@@ -6,3 +6,4 @@
 - Seeds: 20261217/20261218; no Python hash; LF .gitattributes; fixed gzip where present; no old hash refreshed.
 - Tests in delivery: cross_repo_v1_1 7 passed; design08 10 passed; cross_repo_v1 regression 11 passed; affected D04-D07 regression results listed in FINAL_REPORT.
 - No force push/main merge; A read-only.
+- A v1.1 import: `python scripts/cross_repo_v1_1/integrate_a_1_1.py`; `python scripts/cross_repo_v1_1/sentinel.py`; release eee35fc / manifest ae41cdcb; tests updated for READY_IMPORT_VERIFIED.
