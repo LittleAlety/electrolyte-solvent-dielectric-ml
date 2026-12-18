@@ -1,0 +1,29 @@
+schema: design07.targets/v1
+primary:
+  x_mole_fraction: x_A
+  phi: x_A*V_A/(x_A*V_A+(1-x_A)*V_B)
+  target: eps_B + f*(eps_A-eps_B)
+  f:
+  - 0.25
+  - 0.5
+  - 0.75
+  tolerance_primary: 1.0
+  tolerance_secondary: 0.5
+  x_range:
+  - 0.05
+  - 0.95
+  swap: swap A/B simultaneously swaps x -> 1-x and f -> 1-f (f=0.5 invariant)
+primary_metric: true held-out measured-composition grid all-task success; abstention
+  = failure; report acceptance, accepted-hit, reachable upper bound, wrong abstention,
+  not-evaluable; historical per-task mean primary, equal-DOI/pair/family sensitivity
+budgets:
+  b_definition: number of distinct mixture compositions with measured epsilon per
+    (pair,T)
+  calibration_order:
+  - 0.5
+  - 0.25
+  - 0.75
+  common_decision_rule: accept if predicted minimum margin <= tolerance and inverse
+    valid; otherwise abstain (TARGET_UNREACHABLE/INVALID_INVERSE); same rule all representations;
+    no model-specific fitted thresholds
+  primary_budget: 1
