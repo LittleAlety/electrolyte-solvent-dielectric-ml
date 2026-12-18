@@ -33,3 +33,17 @@ def numerical_values_close(
         rel_tol=rtol,
         abs_tol=atol,
     )
+
+
+def parse_float(value: object) -> float | None:
+    """Return a float, or None when the value cannot be parsed."""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_finite_float(value: object) -> float | None:
+    """Return a finite float, treating NaN and infinities as missing."""
+    number = parse_float(value)
+    return number if number is not None and math.isfinite(number) else None

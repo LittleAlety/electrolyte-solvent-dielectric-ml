@@ -1,0 +1,105 @@
+{
+  "schema": "commit_scope.v1",
+  "purpose": "提交范围校验的白名单分组（t16）。check_commit_scope.py 按顺序取第一个匹配的组；未匹配任何组的路径记 unclassified（等同 foreign）。",
+  "match_rule": "fnmatch 匹配（'*' 跨 '/'），按 groups 的书写顺序取第一个命中；一个路径只归属一个组。",
+  "groups": {
+    "wp3": [
+      "outputs/physics_completion/production/wp3_*",
+      "scripts/production/wp3/*",
+      "tests/test_wp3_*"
+    ],
+    "shared_docs": [
+      "docs/65_repo_layout.md"
+    ],
+    "wp0f_commit_scope": [
+      "scripts/production/validation/check_commit_scope.py",
+      "tests/test_check_commit_scope.py"
+    ],
+    "wp3f_geometry_backfill": [
+      "scripts/production/validation/build_wp3f_geometry_backfill.py",
+      "outputs/physics_completion/production/wp3f_summary.json",
+      "outputs/physics_completion/production/WP3F_geometry_backfill_report.md",
+      "outputs/physics_completion/production/producer_opt_evidence.csv",
+      "outputs/physics_completion/production/strict_geometry_backfill_v1.csv",
+      "outputs/physics_completion/production/opt_evidence_recoverability.csv",
+      "outputs/physics_completion/production/opt_evidence_calibration.csv"
+    ],
+    "t4_wp0c": [
+      "outputs/physics_completion_v2/wp0c_dec_adiabatic/*",
+      "scripts/production/validation/build_wp0c_thermo_definition_audit.py"
+    ],
+    "wp2_labels": [
+      "outputs/physics_completion/free_states/*",
+      "outputs/week39/*",
+      "scripts/build_physics_completion_batch.py",
+      "scripts/production/ingest/emit_wp2.py",
+      "docs/60_week39_wp2_free_energy_labels.md"
+    ],
+    "wp0_evidence": [
+      "evidence/*",
+      "outputs/physics_completion_v2/wp0b_opt_qc/*",
+      "scripts/production/validation/build_a00_v2_*.py",
+      "scripts/production/validation/verify_a00_v2_snapshot.py",
+      "scripts/production/validation/opt_converged_qc.py"
+    ],
+    "wp4_li": [
+      "outputs/physics_completion/li_coordination/*",
+      "scripts/wp4_li_coordination/*"
+    ],
+    "wp5_ml": [
+      "outputs/physics_completion/active_learning/*",
+      "scripts/production/analysis/build_wp5_*.py",
+      "scripts/production/analysis/analyze_wp5_replay.py",
+      "scripts/production/analysis/run_wp5_*.py"
+    ],
+    "config_shared": [
+      "config/*",
+      ".gitattributes",
+      "scripts/production/validation/commit_scopes.json"
+    ],
+    "t37_a00_recheck": [
+      "scripts/production/validation/build_a00_v2_recheck.py",
+      "scripts/production/validation/finalize_a00_v2_recheck.py",
+      "scripts/production/registry.json",
+      "scripts/production/SCRIPT_INDEX.md",
+      "tests/test_a00_v2_recheck_scripts.py"
+    ]
+  },
+  "incidents": [
+    {
+      "commit": "f2cd883",
+      "subject": "WP3 pilot package (accidentally committed the whole shared index)",
+      "allowed_groups": [
+        "wp3",
+        "shared_docs"
+      ],
+      "total": 37,
+      "counts": {
+        "wp3": 24,
+        "shared_docs": 1,
+        "t4_wp0c": 5,
+        "wp2_labels": 7
+      },
+      "owned": 25,
+      "foreign": 12,
+      "foreign_paths": [
+        "docs/60_week39_wp2_free_energy_labels.md",
+        "outputs/physics_completion/free_states/production_redox.csv",
+        "outputs/physics_completion_v2/wp0c_dec_adiabatic/DEC_M_adiabatic_withdrawal.json",
+        "outputs/physics_completion_v2/wp0c_dec_adiabatic/WP0C_report.md",
+        "outputs/physics_completion_v2/wp0c_dec_adiabatic/thermodynamic_definition_ledger.csv",
+        "outputs/physics_completion_v2/wp0c_dec_adiabatic/wp0c_summary.json",
+        "outputs/week39/manifest.json",
+        "outputs/week39/wp2_free_energy_labels.json",
+        "outputs/week39/wp2_summary.md",
+        "scripts/build_physics_completion_batch.py",
+        "scripts/production/ingest/emit_wp2.py",
+        "scripts/production/validation/build_wp0c_thermo_definition_audit.py"
+      ],
+      "record": "37 = 12 外来 + 25 自有（24 含 wp3 路径 + 1 仓库骨架文档 docs/65_repo_layout.md）",
+      "root_cause": "成员用不带路径的 `git commit -F -` 提交了整个共享索引；wp0 当时已 git add t4 未 commit，被一并带走。根因是提交方式，不是内容。",
+      "ruling": "不做 rebase（历史已成立即接受）；从该提交起强制 path-scoped 提交；本脚本用于提交前 --staged 自检与事后 --commit 审计。",
+      "hook_decision": "暂不默认安装 pre-commit 钩子：钩子不随仓库分发（需 core.hooksPath 配置），且默认拦截可能卡住队友的无关提交；等本轮冲刺收尾再议。"
+    }
+  ]
+}
