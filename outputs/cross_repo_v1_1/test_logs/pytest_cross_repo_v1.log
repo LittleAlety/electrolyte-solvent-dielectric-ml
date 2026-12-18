@@ -1,0 +1,59 @@
+........FF.                                                              [100%]
+================================== FAILURES ===================================
+_____________________ test_cross_process_reproducibility ______________________
+
+    def test_cross_process_reproducibility():
+        p = ROOT / "scripts/cross_repo_v1/d7_logfix.py"
+        before = hashlib.sha256((AUD / "d7_r42_logfix.json").read_bytes()).hexdigest()
+        for _ in range(2):
+            r = subprocess.run([sys.executable, str(p)], cwd=ROOT, capture_output=True, text=True)
+            assert r.returncode == 0
+            h = hashlib.sha256((AUD / "d7_r42_logfix.json").read_bytes()).hexdigest()
+>           assert h == before
+E           AssertionError: assert 'da553e064a10...aa5970c4aa123' == '2e4cb73924cc...6e2b3c163df21'
+E             
+E             - 2e4cb73924cc73cad5c4e44bd049e7244b4459536e23eee23f06e2b3c163df21
+E             + da553e064a1060a0e2f1e74381479ab5180ffa2d8f8dcb7449caa5970c4aa123
+
+tests\cross_repo_v1\test_cross_repo_v1.py:142: AssertionError
+_____________ test_end_to_end_docs_gates_and_frozen_immutability ______________
+
+    def test_end_to_end_docs_gates_and_frozen_immutability():
+        for f in ["CROSS_REPO_CONTRACT_v1.md", "ERRATUM.md", "PREREGISTRATION.md", "GATE_REASSESSMENT.csv", "IMPACT_MATRIX.csv",
+                  "RETURN_TO_A.csv", "DESIGN08_RELEASE_MATRIX.csv", "REPRODUCIBILITY.md", "FINAL_REPORT.md", "SHA256SUMS.txt"]:
+            assert (DOC / f).exists()
+        g = pd.read_csv(DOC / "GATE_REASSESSMENT.csv")
+        assert "D4-G5 / H405" in set(g.gate) and "D5-G3/H508" in set(g.gate)
+        # original historical gates retained as FAIL, new scheme not retroactively promoted
+        assert (g["historical_gate_action"].astype(str).str.contains("original FAIL retained")).all()
+        rel = pd.read_csv(DOC / "DESIGN08_RELEASE_MATRIX.csv")
+        assert "BLOCKED_INPUT" in set(rel.status) and "WP29-WP30" in set(rel.wp_or_branch)
+        ret = pd.read_csv(DOC / "RETURN_TO_A.csv")
+        assert "RTA-001" in set(ret.issue_id) and ret.loc[ret.issue_id == "RTA-001", "status"].iloc[0] == "RESOLVED"
+        rc = json.loads((IMP / "IMPORT_RECEIPT.json").read_text(encoding="utf-8"))
+        assert rc["status"] in ("BLOCKED_INPUT", "READY", "READY_IMPORT_VERIFIED")
+        assert rc["synthetic_contract_tests"]["all_rejected"] and rc["synthetic_contract_tests"]["all_expected_found"]
+        assert rc["contract_sha256"] == hashlib.sha256((DOC / "CROSS_REPO_CONTRACT_v1.md").read_bytes()).hexdigest()
+        # anchors: n reproduced, MAE not exactly, no retroactive pass
+        anc = pd.read_csv(MET / "anchor_reconciliation.csv")
+        assert "NOT_EXACTLY_REPRODUCIBLE" in set(anc.status)
+        # frozen originals unchanged vs baseline
+        r = subprocess.run(["git", "diff", "--quiet", "6b13726", "--", "scripts/design04", "scripts/design05",
+                            "data/dielectric_v04.csv", "data/viscosity_v02.csv", "outputs/design04", "outputs/design05",
+                            "outputs/design06"], cwd=ROOT, capture_output=True)
+        assert r.returncode == 0, "frozen historical files were modified"
+        # docs SHA verify
+        for line in (DOC / "SHA256SUMS.txt").read_text(encoding="utf-8").strip().splitlines():
+            h, p = line.split("  ", 1)
+>           assert hashlib.sha256((ROOT / p).read_bytes()).hexdigest() == h, p
+E           AssertionError: docs/cross_repo_v1/DESIGN08_RELEASE_MATRIX.csv
+E           assert '363bc3d03b84...ea6b8f294340b' == '541154802726...69c78b5cb087d'
+E             
+E             - 5411548027260a2949c048ff5a3ed5ec1aa369467ad5a8d285169c78b5cb087d
+E             + 363bc3d03b84e7c038a751e17d5eb8c065a1b6ae38bf56bd32bea6b8f294340b
+
+tests\cross_repo_v1\test_cross_repo_v1.py:172: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/cross_repo_v1/test_cross_repo_v1.py::test_cross_process_reproducibility
+FAILED tests/cross_repo_v1/test_cross_repo_v1.py::test_end_to_end_docs_gates_and_frozen_immutability
+2 failed, 9 passed in 10.57s

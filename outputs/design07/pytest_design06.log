@@ -1,0 +1,32 @@
+.........F.                                                              [100%]
+================================== FAILURES ===================================
+_________________________ test_cross_process_and_cli __________________________
+
+    def test_cross_process_and_cli():
+        args = [sys.executable, str(ROOT / "scripts/design06/design06_design.py"), "--T", "303",
+                "--eps-a", "33", "--eps-b", "2.3", "--Va", "40", "--Vb", "107", "--target", "10",
+                "--tol", "1", "--cal", "0.5:14.5", "--remaining-budget", "1"]
+        outs = []
+        for _ in range(2):
+            r = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, timeout=60)
+            assert r.returncode == 0, r.stderr
+            outs.append(r.stdout)
+        assert outs[0] == outs[1]
+        j = json.loads(outs[0])
+        assert j["probability_calibration"] == "NOT_CALIBRATED"
+        assert "p_success" not in j and "calibrated_probability" not in j
+        assert j["state"] == "RECOMMENDATION_UNCALIBRATED"
+        assert "x" in j["recommendation"]
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/design06/run.py"), "--stage", "blind"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=120)
+        assert r.returncode == 0
+        b = json.loads(r.stdout)
+>       assert b["status"] == "NOT_TESTED" and b["freeze_manifest_ok"] is True
+E       AssertionError: assert ('NOT_TESTED' == 'NOT_TESTED'
+E         
+E           NOT_TESTED and False is True)
+
+tests\design06\test_design06.py:169: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/design06/test_design06.py::test_cross_process_and_cli - Assertio...
+1 failed, 10 passed in 14.33s

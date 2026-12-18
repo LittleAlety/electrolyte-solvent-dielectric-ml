@@ -1,0 +1,32 @@
+.......F..                                                               [100%]
+================================== FAILURES ===================================
+___________________ test_cache_resume_seed_hash_equivalence ___________________
+
+    def test_cache_resume_seed_hash_equivalence():
+        # resume/cache semantics: 'all --resume' does not rewrite completed outputs
+        before = (OUT / "metrics/h701_contrast.json").stat().st_mtime_ns
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/design07/run.py"), "--stage", "all", "--resume"],
+                           cwd=ROOT, capture_output=True, text=True)
+        assert r.returncode == 0 and "blind not triggered" in r.stdout
+        after = (OUT / "metrics/h701_contrast.json").stat().st_mtime_ns
+        assert before == after
+        # deterministic shared bootstrap: same seed returns same CI; check saved CIs identical on reread
+        h1 = json.loads((OUT / "metrics/h701_contrast.json").read_text(encoding="utf-8"))
+        h2 = json.loads((OUT / "metrics/h701_contrast.json").read_text(encoding="utf-8"))
+        assert h1["diff_ci95_pp"] == h2["diff_ci95_pp"]
+        # hashes / equivalence
+        eq = json.loads((OUT / "metrics/audit_equivalence.json").read_text(encoding="utf-8"))
+        assert eq["equivalence_forward"]["allclose_1e-8"] is True
+        assert eq["equivalence_inverse"]["hit_agreement"] == 1.0
+        assert eq["equivalence_inverse"]["x_star_max_abs_diff"] == 0.0
+        # prereg hashes verified
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/design07/run.py"), "--stage", "blind"],
+                           cwd=ROOT, capture_output=True, text=True)
+        b = json.loads(r.stdout)
+>       assert b["prereg_manifest_ok"] and b["d7_input_lock_ok"]
+E       assert (False)
+
+tests\design07\test_design07.py:219: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/design07/test_design07.py::test_cache_resume_seed_hash_equivalence
+1 failed, 9 passed in 13.11s

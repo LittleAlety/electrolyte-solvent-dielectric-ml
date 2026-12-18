@@ -1,0 +1,6 @@
+# DESIGN-08 PREREGISTRATION (frozen before new empirical H801 run)
+
+- Date: 2026-12-18T08:31:10Z; branch design08 from f1fe696; A v1.0 23149a3, A 1A末 619844a, A 2.4 8346572 (not in v1.0); no new blind/prospective.
+- WP09-20 theory: F0=volume-linear; h=(F-F0)/q; Lipschitz |h(u)-h(v)|<=L|u-v|; deterministic observation error delta; b=0 without anchor/amplitude unconstrained; minimax midpoint radius L/(12√3) (classical geometry, not original); R(m)=max q[L|x-m|+delta/q(m)]; endpoint uncertainty conservative box.
+- H801: D06/D07 inverse b=1 M09 tasks, 5 component outer folds; inner component 3-fold fit/calibration; B09 Ridge on log(|target error|+0.01) with features log_contrast, log_volume_ratio, T, frac, midpoint residue, grid_size, cal_x; scale floor 0.05; finite-sample 90% order statistic ceil((K+1)*0.9), m>K -> inf/abstain; baseline global cluster-max q90; release if bound<=tau; primary correct-release difference >=3pp paired CI lower>0; acceptance>=0.50; released failure one-sided 95% upper<=0.10; tolerance 1.0 primary, 0.5 secondary; zero failures use task-level Clopper-Pearson upper; no all-zero bootstrap.
+- H802-H805 separate family; no post-hoc threshold tuning; no historical grouping called blind.

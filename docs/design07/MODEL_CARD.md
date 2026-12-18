@@ -1,0 +1,9 @@
+# DESIGN-07 MODEL CARD
+
+- **Intended use**: neutral binary solvent mixture inverse design with trusted pure endpoints and at least one nearest-midpoint measured static permittivity; target ε in endpoint span with tolerance ±1 (primary); candidate x in [0.05,0.95]; neutral-only; no salt/ternary/battery extrapolation.
+- **Inputs**: InChIKey/pair, T (K), pure endpoints and pure molar volumes (provenance), target, tolerance, measured points, remaining budget; optional viscosity endpoints/cap (eta separate, Pa.s).
+- **Output**: RECOMMEND (x mole fraction of A, predicted ε, feasible interval, multiple feasible points), MEASURE_NEXT (midpoint or asymmetric offset) or ABSTAIN (INVALID_INVERSE / TARGET_UNREACHABLE / INSUFFICIENT_INFORMATION), basis, domain, cost units, uncalibrated uncertainty qualification; probability_calibration = NOT_CALIBRATED.
+- **Recommended representation**: Box-Cox λ=1 (algebraically identical to D06 M09 volume-linear + x(1−x)A0) or equivalently RK1; fixed λ=1 is at least as reliable as task-wise selection (H701 FAIL; R42 75.91% vs M09 76.45%, diff −0.54pp CI [−1.45,+0.27]).
+- **Performance (retrospective, D01–D06)**: b=1 dynamic measured grid, tol1: acceptance 0.842, accepted hit 0.908 (CI [0.8305067773981127, 0.9601945559904437]), all-task success 76.45%; oracle reachability 83.1% (dynamic b=1) / 77.9% (common grid). No blind/new-DOI or prospective validation.
+- **Failure modes**: b=0 zero measurement unreliable; target outside measured/endpoint range; flat/multiple roots; extreme contrast; strong nonideal protic (ether/sulfone success <0.7); invalid inverse for λ<-1/λ >; missing microphysics; no calibrated probabilities (b2/b3 slope fail; common Gaussian scale uncalibrated).
+- **Ethics/limits**: no wet-lab claim; no fabricated DOIs; no salt/electrolyte stability/fast-charge/battery claim from neutral binary data; Repo A read-only.
