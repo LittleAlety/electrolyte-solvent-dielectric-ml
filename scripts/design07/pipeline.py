@@ -310,7 +310,7 @@ def inverse_stage():
                               ("R43", lam43, mae_scores[lam43]), ("R44", lam44, reg_scores[lam44]),
                               ("R45", lam45, fam_scores[lam45])]:
             sel_row = {"fold": k, "config": rid, "selected_lambda": lam, "selected_config_id": C.LAM_ID[lam],
-                       "selection_score": sc, "inner_fold_scores": next(v[1] for v in inner_scores.values()) if rid == "R42" else None}
+                       "selection_score": sc, "inner_fold_scores": inner_scores[lam][1] if rid == "R42" else None}
             for lam2, (sc2, _) in inner_scores.items():
                 sel_row[f"inner_success_{C.LAM_ID[lam2]}"] = sc2
             for lam2, sc2 in fwd_scores.items():
