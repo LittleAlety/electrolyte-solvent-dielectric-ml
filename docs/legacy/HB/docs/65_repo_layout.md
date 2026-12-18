@@ -356,6 +356,7 @@ week36 与 week44 只存在于 part2 镜像。
 | `analysis/build_open_research_2_4_wp2450_retry.py` | **OPEN RESEARCH 2.4 WP2450（新计算）**：AN/DME 水相阴离子重试（正确 SMD(water)+STAB）；DMC 对照 | `.../wp2450_20261218/`、`work/or_2_4/wp2450/` |
 | `analysis/build_open_research_2_4_hpc_ledger.py` | **OPEN RESEARCH 2.4 HPC 台账**：把 2.4 ORCA 作业追加到 `HPC_RESOURCE_LEDGER.csv`（walltime/核时/状态） | `HPC_RESOURCE_LEDGER.csv` |
 | `analysis/build_open_research_2_4_manifest.py` | **OPEN RESEARCH 2.4 清单**：生成 `REPRODUCIBILITY_MANIFEST.json` 与 `SHA256SUMS.txt`（40 个核心/状态文件） | `REPRODUCIBILITY_MANIFEST.json`、`SHA256SUMS.txt` |
+| `analysis/build_open_research_2_5.py` | **OPEN RESEARCH 2.5（零新计算）**：Q1 方法/几何/环境边界（P3.4 检验、代理误差/秩、成对区间、家族外留预警、反例）；Q2 匹配审计、有限场检查、资源成本表；输出 `docs/open_research_2_5/` 六件套与支持表 | `docs/open_research_2_5/` |
 | `analysis/build_open_research_2_3_distance_scan.py` | **OPEN RESEARCH 2.3 WP2311**：Li+ 距离扫描 DMC/DME (1.6–2.5 Å, gas/water, 16 SP) | `.../open_research_2_3/wp2311_20261218/` || `analysis/build_open_research_wp_a3.py` | **OPEN RESEARCH WP-A3**：实验接口分类表（气相 IE/溶液估计/系列 onset/二次汇编；逐类物理定义与可比性） | `.../open_research/wp_a3_20261217/experimental_interface_table.csv` |
 | `analysis/build_open_research_cross_repo_export.py` | **OPEN RESEARCH WP-A4**：CROSS_REPO_EXPORT 交接表（身份/方法/xTB 偶极/响应/几何/质量标志/适用边界） | `.../open_research/wp_a1_20261217/cross_repo_export.csv` |
 | `analysis/build_wpb7_h702_pairs.py` | **WPB7 H702**：19 个台阶对检验区间裕量 `M_k` 能否预判升级后 Top-k 变化（准确率 0.632，FAIL） | `.../wpb7_20261216/h702_pairs.json` |
