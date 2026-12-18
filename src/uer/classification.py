@@ -68,7 +68,9 @@ def is_wp_directory(path: str) -> bool:
         return False
     if WP_OUTPUT_RE.search("/" + p):
         return True
-    return any(WP_DIRECT_RE.match(part) for part in p.split("/"))
+    # directory components only: a file whose *name* starts with UER051_ is a
+    # normal evidence artifact, not a WP storage directory
+    return any(WP_DIRECT_RE.match(part) for part in p.split("/")[:-1])
 
 
 def is_legacy_exception(path: str) -> bool:
