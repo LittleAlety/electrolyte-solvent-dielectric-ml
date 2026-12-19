@@ -56,9 +56,9 @@ def load_all() -> dict[str, dict]:
     return out
 
 
-def dev_mean_from_design06(ik2sm: dict) -> dict:
-    """mean |dev| per unordered SMILES pair from frozen design06 mixture data."""
-    import gzip, csv
+def dev_mean_from_design06(_ik2sm=None) -> dict:
+    """mean |dev| per unordered InChIKey pair from frozen design06 mixture data."""
+    import gzip
     p = WS / "05_code" / "electrolyte-solvent-multiscale" / "outputs" / "design06" / "data" / "points.csv.gz"
     if not p.exists():
         return {}
@@ -66,14 +66,12 @@ def dev_mean_from_design06(ik2sm: dict) -> dict:
         d = pd.read_csv(f)
     d = d.dropna(subset=["eps_meas", "phi_meas", "eps_a", "eps_b"]).copy()
     d["dev"] = d["eps_meas"] - (d["phi_meas"] * d["eps_a"] + (1 - d["phi_meas"]) * d["eps_b"])
-    d["sa"] = d["ik_a"].map(ik2sm)
-    d["sb"] = d["ik_b"].map(ik2sm)
-    d = d.dropna(subset=["sa", "sb"])
-    g = d.groupby(["sa", "sb"]).agg(n=("dev", "size"), meanabs=("dev", lambda s: s.abs().mean()))
+    d = d.dropna(subset=["ik_a", "ik_b"])
+    g = d.groupby(["ik_a", "ik_b"]).agg(n=("dev", "size"), meanabs=("dev", lambda s: s.abs().mean()))
     g = g[g.n >= 5].reset_index()
     out = {}
     for _, r in g.iterrows():
-        out[frozenset((r.sa, r.sb))] = (float(r.meanabs), int(r.n))
+        out[frozenset((r.ik_a, r.ik_b))] = (float(r.meanabs), int(r.n))
     return out
 
 
@@ -142,7 +140,7 @@ def main() -> int:
         "monomers_done": sorted(mono),
         "pending": status,
         "interaction_energies": list(pairs.values()),
-        "synergy": syn.to_dict("records") if len(syn) else [],
+        "synergy": syn,
     }
 
     # correlation with design06 non-ideality, if we have both synergy and dev
@@ -150,29 +148,37 @@ def main() -> int:
     ik2sm = dict(zip(m.standard_inchikey, m.parent_smiles))
     sm2ik = {v: k for k, v in ik2sm.items()}
     dev = dev_mean_from_design06(ik2sm)
-    # need SMILES per monomer name
-    name2sm = {k: v for k, v in {
+    # need InChIKey per monomer name (design06 keys on InChIKey, robust to tautomers)
+    from rdkit import Chem
+    name2sm = {
         "water": "O", "dmso": "CS(C)=O", "formamide": "NC=O", "dmf": "CN(C)C=O",
         "ethanolamine": "NCCO", "nitroethane": "CC[N+](=O)[O-]", "dme": "COCCOC",
-        "ethylene_glycol": "OCCO", "ethanol": "CCO", "acetonitrile": "CC#N"}.items()}
+        "ethylene_glycol": "OCCO", "ethanol": "CCO", "acetonitrile": "CC#N"}
+    def smi2ik(smi):
+        m = Chem.MolFromSmiles(smi) if isinstance(smi, str) else None
+        return Chem.MolToInchiKey(m) if m else None
+    name2ik = {k: smi2ik(v) for k, v in name2sm.items()}
     corr_rows = []
     if len(syn):
         for r in syn:
             a, b = r["pair"].split("+")
-            sa, sb = name2sm.get(a), name2sm.get(b)
-            d = dev.get(frozenset((sa, sb)))
+            ia, ib = name2ik.get(a), name2ik.get(b)
+            d = dev.get(frozenset((ia, ib)))
             corr_rows.append({"pair": r["pair"], "synergy_kcal": r["synergy_kcal"],
                                "dev_mean": d[0] if d else None, "dev_n": d[1] if d else None})
     if corr_rows:
         cdf = pd.DataFrame(corr_rows)
         cdf.to_csv(EVID / "U11_C10_SYNERGY_VS_NONIDEALITY.csv", index=False)
         sub = cdf.dropna(subset=["dev_mean"])
-        if len(sub) >= 4:
+        if len(sub) >= 3:
             from scipy.stats import spearmanr
-            rho, p = spearmanr(sub["synergy_kcal"].abs(), sub["dev_mean"])
+            rho, pv = spearmanr(sub["synergy_kcal"].abs(), sub["dev_mean"])
             summary["nonideality_test"] = {
-                "n_pairs": int(len(sub)), "spearman_rho_abs_synergy_vs_dev": float(rho),
-                "p_value": float(p), "note": "descriptive; tiny n; not causal"}
+                "n_pairs": int(len(sub)),
+                "spearman_rho_abs_synergy_vs_dev": float(rho),
+                "p_value": float(pv),
+                "note": ("descriptive only; n<6 too small for inference; "
+                          "hypothesis-generating, not a causal or predictive claim")}
         print("\nSynergy vs non-ideality:")
         print(cdf.to_string(index=False))
 
