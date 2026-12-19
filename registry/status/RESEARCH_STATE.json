@@ -1,7 +1,8 @@
 {
-  "project": "UER v1.0 Unified Electrolyte Research",
+  "project": "UER v1.1 Unified Electrolyte Research",
+  "previous_version": "v1.0",
   "branch": "research/uer-v1.0",
-  "head": "2f9d912d",
+  "head": "329c2c3b",
   "last_sync": "2026-12-19",
   "status": "active",
   "tests": {
@@ -15,60 +16,70 @@
     "hash_mismatches": 0
   },
   "wp_register": {
-    "total": 130,
-    "done": 108,
-    "partial": 0,
-    "blocked_resource": 22,
-    "pending": 0,
-    "in_progress": 0
+    "v1_0_total": 130,
+    "v1_0_done": 108,
+    "v1_0_blocked": 22,
+    "v1_1_total": 64,
+    "v1_1_phase": "infrastructure_fixes_and_force_field_verification"
   },
-  "evidence": {
-    "uer_ev_range": "UER-EV-001..032",
-    "migration_acceptance": "08_evidence/06_独立审计与历史复验/UER_v1/UER_MIGRATION_ACCEPTANCE.md",
-    "contract_validation": "08_evidence/06_独立审计与历史复验/UER_v1/UER_CONTRACT_VALIDATION.json",
-    "historical_fix_audit": "08_evidence/06_独立审计与历史复验/UER_v1/UER_HISTORICAL_FIX_AUDIT.json"
+  "v1_0_findings": {
+    "completion": "CONDITIONAL_ACCEPTANCE",
+    "gates": "11 PARTIAL, 1 NOT_TESTED",
+    "scientific_status": {
+      "CR-H1": "NOT_ESTIMABLE",
+      "H801": "FAIL",
+      "H804": "PARTIAL",
+      "Li_specificity": "NOT_IDENTIFIABLE",
+      "many_body": "NOT_IDENTIFIABLE",
+      "reduction_axis": "NOT_ESTABLISHED",
+      "independent_validation": "NOT_TESTED"
+    }
   },
-  "gates": {
-    "G00": "PARTIAL",
-    "G01": "PARTIAL",
-    "G02": "PARTIAL",
-    "G03": "PARTIAL",
-    "G04": "NOT_TESTED",
-    "G05": "PARTIAL",
-    "G06": "PARTIAL",
-    "G07": "PARTIAL",
-    "G08": "PARTIAL",
-    "G09": "PARTIAL",
-    "G10": "PARTIAL",
-    "G11": "PARTIAL"
-  },
+  "v1_1_priorities": [
+    "Intermolecular interactions and dielectric non-ideality",
+    "Liquid collective response and dipole correlation",
+    "Independent experimental data",
+    "Electronic state and environment response",
+    "Physical information sufficiency theory"
+  ],
   "blockers": [
-    "UER073-UER081 liquid MD BLOCKED_ENVIRONMENT_INCOMPLETE (no qualifying force field)",
-    "UER119 wet-lab BLOCKED_RESOURCE",
-    "independent blind validation framework exists but NOT_TESTED (UER107-118, UER120 done; UER119 blocked)",
-    "new independent datasets NOT_TESTED (UER113-118)",
-    "conformer decomposition NOT_ESTIMABLE (not_available_in_repo)",
-    "cost curve NOT_ESTIMABLE (actual CPU cost absent)"
+    {
+      "category": "MD_CHARGE_ASSIGNMENT",
+      "description": "am1bcc partial charge assignment unavailable in current environment",
+      "affected_wps": ["U11-D02", "U11-D03", "U11-D04", "U11-D05", "U11-D06", "U11-D07", "U11-D08", "U11-D09", "U11-D10", "U11-D11", "U11-D12"],
+      "root_cause": "OpenFF 2.2.0 requires am1bcc; RDKit wrapper unavailable; NAGL expects .pt files; formal_charge/gasteiger insufficient for MD",
+      "resolution": "Install OpenEye Toolkit or alternative charge assignment tool"
+    },
+    {
+      "category": "MD_BF4_FORCE_FIELD",
+      "description": "OpenFF 2.2.0 lacks B-F parameters",
+      "affected_wps": ["UER073-UER081", "U11-D09"],
+      "root_cause": "BF4- systems require B-F parameters not in OpenFF 2.2.0",
+      "resolution": "Separate BF4- systems from pure solvent MD"
+    },
+    {
+      "category": "WET_LAB",
+      "description": "No wet-lab access",
+      "affected_wps": ["UER119"],
+      "resolution": "Requires laboratory access"
+    },
+    {
+      "category": "INDEPENDENT_DATA",
+      "description": "Independent experimental datasets not yet obtained",
+      "affected_wps": ["UER113-UER118", "U11-E01", "U11-E02"],
+      "resolution": "Literature search and data acquisition"
+    }
   ],
   "dependency_analysis": {
-    "evidence_file": "08_evidence/06_独立审计与历史复验/UER_v1/UER_DEPENDENCY_ANALYSIS.json",
-    "directly_blocked": 10,
-    "indirectly_blocked": 12,
-    "blocked_percentage": 16.9,
-    "doable_partial": 0,
-    "critical_blocked_chains": [
-      {
-        "root": "UER073",
-        "length": 10,
-        "descendants": ["UER073", "UER074", "UER075", "UER076", "UER077", "UER078", "UER079", "UER080", "UER081"],
-        "indirect": ["UER082"]
-      },
-      {
-        "root": "UER119",
-        "length": 12,
-        "descendants": ["UER118", "UER119"],
-        "indirect": ["UER120", "UER121", "UER122", "UER123", "UER124", "UER125", "UER126", "UER127", "UER128", "UER129", "UER130"]
-      }
-    ]
+    "v1_1_recommendation": "Remove UER119 dependency from UER120-UER130",
+    "rationale": "Theory work and data analysis should not depend on wet-lab experiments",
+    "new_dependency_structure": {
+      "U11-C": "Independent - new quantum calculations",
+      "U11-D": "Depends on charge toolkit availability",
+      "U11-E": "Independent - data analysis",
+      "U11-F": "Independent - mathematical theory",
+      "U11-G": "Depends on C, D, E, F",
+      "U11-H": "Depends on all scientific modules"
+    }
   }
 }
