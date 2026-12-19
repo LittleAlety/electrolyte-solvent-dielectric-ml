@@ -50,6 +50,15 @@ def main() -> int:
         ("ASSET-U11-HPC-MANIFEST",
          WS / "07_runs/06_分子间相互作用/u11_interaction_energies/HPC_SUBMISSION_MANIFEST.json",
          "intermolecular", "registry", "QC-B", ["U11-C09"]),
+        ("ASSET-U11-INDEPENDENT-CANDIDATES",
+         WS / "08_evidence/07_分子间相互作用/U11_E01_INDEPENDENT_SOURCE_CANDIDATES.md",
+         "cross", "evidence_report", "QC-B", ["U11-E01", "U11-E02"]),
+        ("ASSET-U11-EA-PLAN",
+         WS / "05_code/electrolyte-solvent-multiscale/docs/UER_V1_1_EA_PLAN.md",
+         "electronic_structure", "specification", "QC-B", ["U11-C07"]),
+        ("ASSET-U11-DEC-PLAN",
+         WS / "05_code/electrolyte-solvent-multiscale/docs/UER_V1_1_DEC_PLAN.md",
+         "electronic_structure", "specification", "QC-B", ["U11-C07"]),
     ]
     added = 0
     for aid, path, domain, atype, level, wps in items:
