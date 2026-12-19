@@ -64,11 +64,17 @@ def main() -> int:
          "electronic_structure", "specification", "QC-B", ["U11-C07"]),
     ]
     added = 0
+    updated = [0]
     for aid, path, domain, atype, level, wps in items:
         if not path.exists():
             print("MISSING", path)
             continue
-        if aid not in reg.assets:
+        if aid in reg.assets:
+            # upsert: keep the asset in sync when a mutable evidence file is updated
+            reg.assets[aid]["canonical_path"] = path.resolve().relative_to(WS.resolve()).as_posix()
+            reg.assets[aid]["content_sha256"] = sha(path)
+            updated[0] += 1
+        else:
             reg.register(dict(
                 asset_id=aid, asset_type=atype, scientific_domain=domain,
                 canonical_path=path.resolve().relative_to(WS.resolve()).as_posix(),
@@ -82,7 +88,7 @@ def main() -> int:
             if not any(l["wp_id"] == wp and l["asset_id"] == aid for l in reg.links):
                 reg.link_wp(wp, aid, "OUTPUT", acceptance_status="pending")
     reg.save()
-    print(f"registered {added} new assets; total {len(reg.assets)}; links {len(reg.links)}")
+    print(f"registered {added} new, refreshed {updated[0]} existing; total {len(reg.assets)}; links {len(reg.links)}")
     return 0
 
 
