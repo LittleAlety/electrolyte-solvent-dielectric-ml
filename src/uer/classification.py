@@ -28,6 +28,15 @@ WP_DIRECT_RE = re.compile(r"(?i)^(?:(?:wp|uer)[-_]?\d+.*|.*_wp\d+.*)$")
 
 # Historical raw directories that predate the rule are legitimate.
 LEGACY_EXCEPTION_CATEGORIES = ("90_migration", "03_ai_logs", "99_local")
+# Migrated pre-UER historical layers keep their original WP-labelled subfolders
+# (rule 4.1 exception: "保留的历史原始目录").
+HISTORICAL_EXCEPTION_PREFIXES = (
+    "08_evidence/06_独立审计与历史复验",
+    "07_runs/01_量子化学/HB/computations",
+    "07_runs/01_量子化学/HB/work",
+    "03_ai_logs",
+    "99_local",
+)
 
 DOMAINS = (
     "molecular_identity", "electronic_structure", "conformational",
@@ -76,7 +85,10 @@ def is_wp_directory(path: str) -> bool:
 def is_legacy_exception(path: str) -> bool:
     """Historical raw directories remain legal (section 4.1 exceptions)."""
     p = _norm(path).strip("/")
-    return any(p == c or p.startswith(c + "/") for c in LEGACY_EXCEPTION_CATEGORIES)
+    if any(p == c or p.startswith(c + "/") for c in LEGACY_EXCEPTION_CATEGORIES):
+        return True
+    return any(p.startswith(prefix + "/") or p == prefix
+               for prefix in HISTORICAL_EXCEPTION_PREFIXES)
 
 
 def classify(path: str) -> dict:
