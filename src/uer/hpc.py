@@ -64,8 +64,11 @@ class HpcLedger:
             return True
         return False
 
-    def record(self, job: HpcJob) -> None:
-        row = job.as_row()
+    def record(self, job: HpcJob | dict) -> None:
+        if isinstance(job, HpcJob):
+            row = job.as_row()
+        else:
+            row = dict(job)
         missing = [k for k in REQUIRED_FIELDS if k not in row]
         if missing:
             raise ValueError(f"missing ledger fields: {missing}")
