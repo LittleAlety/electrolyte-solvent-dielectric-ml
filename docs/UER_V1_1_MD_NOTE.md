@@ -48,3 +48,33 @@ Experimental epsilon(acetonitrile, 25 C) is about 35.9.
   polarisable check before any claim of agreement with experiment.
 
 **Status: capability restored; quantitative dielectric values NOT established.**
+
+## Update — 3 independent seeds at 1 ns (2026-12-19)
+
+| seed | production | epsilon |
+|---|---:|---:|
+| 20261219 | 1000 ps | 22.16 |
+| 777001 | 1000 ps | 20.73 |
+| 777002 | 1000 ps | 19.59 |
+
+Mean **20.83**, seed spread **12.3 %**, deviation vs experiment (35.9) **−42 %**.
+Pre-registered verdict: **NOT_CONVERGED**.
+
+Meanwhile the dipole autocorrelation time is stable across seeds
+(1.32–1.33 ps), so that particular quantity is reproducible.
+
+### Scientific reading
+
+- Reproducibility is acceptable for a single seed-to-seed spread of ~12 %,
+  but neither the spread nor the absolute value meets the pre-registered
+  convergence bar.
+- The ~40 % underestimate is **systematic and in the expected direction for a
+  fixed-charge, non-polarisable model**, and is consistent with the known
+  limitation that such models underestimate the dielectric constant of polar
+  liquids.
+- Therefore: this MD capability is fit for **relative/structural questions**
+  (dipole correlation time, RDFs, diffusion) but **not** for absolute epsilon
+  comparison, which would need a polarisable model and much longer NPT runs.
+
+**Do not use these epsilon values as a prediction of the experimental
+dielectric constant.**
