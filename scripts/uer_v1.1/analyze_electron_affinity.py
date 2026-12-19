@@ -45,14 +45,18 @@ def main() -> int:
     for s in SOLV:
         for kind in ("neutral", "anion"):
             d = RES/f"ea_{s}_{kind}"
-            rows.append({"solvent": s, "kind": kind, "job": d.name, **parse(d/"job.out")})
+            pr = parse(d/"job.out")
+            rows.append({"solvent": s, "kind": kind, "job": d.name,
+                          "ok": pr.get("ok", False), "E": pr.get("E"),
+                          "zpe": pr.get("zpe"), "imag_min": pr.get("imag_min"),
+                          "n_imag": pr.get("n_imag", 0), "conv": pr.get("conv", False)})
     df = pd.DataFrame(rows)
     df.to_csv(EVID/"U11_C07_EA_JOB_STATUS.csv", index=False)
     out = []
     for s in SOLV:
         n = next((r for r in rows if r["solvent"]==s and r["kind"]=="neutral" and r["E"]), None)
         a = next((r for r in rows if r["solvent"]==s and r["kind"]=="anion" and r["E"]), None)
-        if not (n and a):
+        if not (n and a and n.get("E") and a.get("E")):
             out.append({"solvent": s, "status": "PENDING"}); continue
         de = a["E"] - n["E"]
         ea_ev = -de * H2EV  # EA positive = bound anion
