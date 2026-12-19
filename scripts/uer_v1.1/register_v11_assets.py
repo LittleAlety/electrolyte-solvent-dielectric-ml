@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Register UER v1.1 scientific evidence as assets and link to WPs."""
+from __future__ import annotations
+
+import hashlib
+import os
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+WS = Path(os.environ.get("UER_WORKSPACE_ROOT", REPO.parents[1])).resolve()
+sys.path.insert(0, str(REPO / "src"))
+from uer.registry import AssetRegistry  # noqa: E402
+
+REG = REPO / "registry"
+
+
+def sha(p: Path) -> str:
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def main() -> int:
+    reg = AssetRegistry(REG)
+    items = [
+        ("ASSET-U11-INTERACTION-ENERGIES",
+         WS / "08_evidence/07_分子间相互作用/U11_C09_C10_SYNERGY.json",
+         "intermolecular", "dataset", "QC-B", ["U11-C09"]),
+        ("ASSET-U11-INTERACTION-CSV",
+         WS / "08_evidence/07_分子间相互作用/U11_C09_INTERACTION_ENERGIES.csv",
+         "intermolecular", "dataset", "QC-B", ["U11-C09"]),
+        ("ASSET-U11-SYNERGY-CSV",
+         WS / "08_evidence/07_分子间相互作用/U11_C10_SYNERGY_VS_NONIDEALITY.csv",
+         "mixtures", "dataset", "QC-B", ["U11-C10"]),
+        ("ASSET-U11-INTERACTION-NOTE",
+         WS / "08_evidence/07_分子间相互作用/U11_C09_SCIENTIFIC_NOTE.md",
+         "intermolecular", "evidence_report", "QC-B", ["U11-C09", "U11-C10"]),
+        ("ASSET-U11-MD-CAPABILITY",
+         WS / "07_runs/07_液相MD/u11_md_capability/U11_D02_MD_CAPABILITY.json",
+         "collective_response", "evidence_report", "QC-B", ["U11-D01", "U11-D02"]),
+        ("ASSET-U11-DIELECTRIC-ACN",
+         WS / "07_runs/07_液相MD/u11_dielectric/U11_D03_acetonitrile_eps.json",
+         "dielectric", "dataset", "QC-C", ["U11-D03"]),
+        ("ASSET-U11-DIMER-MANIFEST",
+         WS / "07_runs/06_分子间相互作用/u11_interaction_energies/DIMER_GEOMETRY_MANIFEST.json",
+         "intermolecular", "registry", "QC-B", ["U11-C09"]),
+        ("ASSET-U11-HPC-MANIFEST",
+         WS / "07_runs/06_分子间相互作用/u11_interaction_energies/HPC_SUBMISSION_MANIFEST.json",
+         "intermolecular", "registry", "QC-B", ["U11-C09"]),
+    ]
+    added = 0
+    for aid, path, domain, atype, level, wps in items:
+        if not path.exists():
+            print("MISSING", path)
+            continue
+        if aid not in reg.assets:
+            reg.register(dict(
+                asset_id=aid, asset_type=atype, scientific_domain=domain,
+                canonical_path=path.resolve().relative_to(WS.resolve()).as_posix(),
+                storage_scope="external", content_sha256=sha(path),
+                schema_version="1.0", source_asset_ids="", producer_commit="",
+                calculation_id="", observation_id="", qc_status="passed",
+                evidence_level=level, availability="present",
+                license_status="see source", supersedes_asset_id=""))
+            added += 1
+        for wp in wps:
+            if not any(l["wp_id"] == wp and l["asset_id"] == aid for l in reg.links):
+                reg.link_wp(wp, aid, "OUTPUT", acceptance_status="pending")
+    reg.save()
+    print(f"registered {added} new assets; total {len(reg.assets)}; links {len(reg.links)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
