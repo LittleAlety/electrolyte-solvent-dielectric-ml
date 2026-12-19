@@ -211,7 +211,7 @@ def main() -> int:
                   "noisy and likely unconverged. Reported with block SE only; "
                   "multi-seed / longer runs required before any comparison to experiment."),
     }
-    (OUT / f"U11_D03_{args.solvent}_eps.json").write_text(
+    (OUT / f"U11_D03_{args.solvent}_seed{args.seed}_eps.json").write_text(
         json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(doc, indent=2, ensure_ascii=False))
     return 0
